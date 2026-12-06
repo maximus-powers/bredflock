@@ -17,7 +17,7 @@ reproduced here, and are marked so.
 | A clear scalar score per trial, and trials are costly | A bandit (Thompson sampling, LinUCB); (1+1)-ES or CMA-ES (pycma); Optuna's TPE | These spend every trial on finding the answer. This algorithm spends trials on keeping a population alive and selects weakly (section 2) | Reasoned |
 | One sharp optimum | CMA-ES | Local energy selection applies "minimal selection pressure" (Menczer, Degeratu and Street 2000, abstract) | Reasoned |
 | A sparse or needle signal | Nothing finds it without stepping stones; a designed curriculum or a shaped signal is needed | With only the hard function rewarded, 0 of 50 Avida populations found it, against 23 of 50 when simpler functions were also paid (Lenski et al. 2003) | Established for Avida |
-| A deceptive objective | Novelty search; MAP-Elites (pyribs, published as `ribs`) | An objective can lead search into dead ends (Lehman and Stanley 2011). A shared flow weighted by signal is an objective | Reasoned |
+| A deceptive objective | Novelty search; MAP-Elites (pyribs, published as `ribs`) | An objective can lead search into dead ends (Lehman and Stanley 2011). A shared flow weighted by reward is an objective | Reasoned |
 | A drifting signal over a few discrete choices | Sliding-window or discounted UCB; Thompson sampling | These come with regret bounds for changing rewards (Garivier and Moulines 2011). This algorithm has none | Established for the baselines |
 | A goal that belongs to the whole population | Difference rewards; cooperative coevolution | Aligned evaluations beat a global evaluation on a multi-rover task (Agogino and Tumer 2004). Without aligned credit, selection favors each line over the whole (section 4) | Measured in the origin project |
 | Network intrusion detection | Rule engines, threat feeds and canaries; for anomalies, an online detector such as Kitsune or plain statistics, under thresholds a person sets | Immune-inspired detectors did not scale or did not beat simpler methods ([`applications.md`](applications.md), section 3) | Established |
@@ -62,7 +62,7 @@ clear signal. This algorithm is weaker selection than that, so its cost should b
   wrong act is the normal way to learn.
 - **Anything that needs a guarantee, an explanation or fast convergence.** The algorithm gives none of the three.
 - **Anything where an adversary shapes the signal.** A learner that adapts to what it sees can be steered by what it is shown
-  (Kloft and Laskov 2012, abstract). A population paid by signal will follow whoever controls the signal.
+  (Kloft and Laskov 2012, abstract). A population paid by reward will follow whoever controls the reward.
 - **Network security in control.** It must never decide what a network allows ([`applications.md`](applications.md)).
 - **A task whose whole matters more than each actor's share**, unless the host accepts that the population will serve its
   lines and wants that measured. That is the finding in section 4.
@@ -94,8 +94,10 @@ predict the real line. "Lost the page" means some piece of the page had no livin
 **What these results say.** Each of them is the result the levels-of-selection literature predicts for a one-level world in
 which the whole has no offspring (Okasha 2005; Waibel, Keller and Floreano 2009, abstract). The rules that made the bred
 flock keep the page are the ones the theory files as the designer's hand: the price on rarity, income by what a cell carries,
-and restocking with outsiders. *Ours:* the recommended line keeps them out of the sealed core and keeps them as the origin
-project's world, with this evidence attached. Open: the author has not yet ruled on this.
+and restocking with outsiders. By the author's ruling on the boundary ([`position.md`](position.md), section 3), they are not
+laws of the package. They are rules of the origin world, built on the package's tariff, reward and sowing
+([`boundary.md`](boundary.md)), with this evidence attached. A host that wants the same effect in another world must build its
+own mediator in the same way, and the measures will report what it does.
 
 **What these results do not say.** They come from one world, one model and a few seeds per setting. They are evidence about
 that world. They do not show how the algorithm does on another signal. Section 5 is the test for that.
@@ -131,7 +133,26 @@ same-genome algorithm on both tasks, or does not beat its neutral shadow on Task
 user can measure, and the package is a toolkit for studying emergence and nothing more. If both readings hold, "no" wins.
 Losing Task A to the bandit and to CMA-ES is expected and does not count against it.
 
-## 6. Claims this repository does not make
+## 6. What the boundary costs other uses
+
+The package holds a concept only if the origin project and at least one unrelated use need it, and where the origin's exact
+behavior and another use pull opposite ways, the origin wins ([`boundary.md`](boundary.md), section 1). Five hosts written to
+test the boundary ([`use-cases.md`](use-cases.md)) pay for that in these ways. **[ours]**.
+
+| What a host does not get | Who wanted it | What it does instead, and what that costs |
+|---|---|---|
+| A third answer, neither home nor lost | Four of five: a cancelled call, an outage, a stale flag, a judge that timed out, a request lost in a crash | It answers `home` with a weight of zero in a place of its own. The cell meets no one, earns nothing and pays its next fare, but the record counts an answer survived, so the measures see it as one. A host that wants these counted apart keeps its own count. |
+| A growing vocabulary | Three of five, whose features change every few weeks | A new sense or act starts a new run, sown from the old strands. What the population learned in its energy, its lineages and its record does not carry over. A long-lived service pays this at every release that adds a sense. |
+| Migration of a living cell | One of five | Two populations stay two populations. Done by `lost()` and `sow()`, a move records a death and a sowing that did not happen and makes energy on the far side. |
+| A refusal of sown copies | None asked; it would have closed a way to keep elites | The origin world sows a whole flock from a pool of strands with repeats, so a host can sow copies of the cells it ranks highest. The record marks every copy and counts sown energy apart, and that is all. |
+| A purse on gifts | None asked; it would have bounded energy given at a sowing | The purse bounds income only, as in the origin, so a host can sow a cell with any energy it likes. It is counted apart from income. |
+| A child that pays its first act in full | None asked | A child priced below its first act starts with nothing and its first act is partly unpaid, as in the origin, where it was 30% of births. A host whose child tariff is zero breeds for free. |
+| An act price set by the act just answered | Four of five | The host keeps what the act did in the payload, and its tariff reads it at the answer. One more line in each host, and the law reads "paid at the answer before it" in a world where the price follows the act. |
+| An asynchronous hook | One of five | A slow computation for a child is the host's own work before the child's first act, and the measures do not see it as variation. |
+
+None of these touches the laws. Each is a place where the package is less convenient than a library built for that use alone.
+
+## 7. Claims this repository does not make
 
 - That the algorithm is a general learner. Nothing shows it, and the evidence in this document points the other way.
 - That it "gets better over time" on any task. Section 4 shows level losses over 24 hours.

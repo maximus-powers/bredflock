@@ -116,41 +116,45 @@ axioms cost or buy over ordinary central selection with the same representation.
 
 ### 4.3 The population
 
-**F, the population as the package builds it.** The package's sealed core at the tagged commit, with its defaults, on the
-strand genome of 4.1.
+**F, the population as the package builds it.** The package at the tagged commit, with its laws and its plain defaults, on
+the strand genome of 4.1. F supplies nothing the package does not ask for: no tariffs of its own, no payload, no appeal of its
+own, no places.
 
-1. **Who acts.** At each trial the harness asks the population for a cell, by the core's own rule (`pop.ask()`). If the core
-   has none free, the trial is acted by the read-out (`pop.consult`), its outcome is delivered to no cell, and its regret
-   counts, as for the incumbents of B5 and B7.
-2. **Outcomes.** A signal is delivered to the cell as `signal`, a loss as `lost`. Meetings are by arrival order: a cell whose
-   outcome arrives meets the cell whose outcome arrived just before it.
-3. **Time.** The core's only time is the order of arrivals. The inflow of energy is fixed per arrival and shared among the living
-   by signal, and every living cell pays a tax at each arrival that grows with its strand's length, as the core defines them
-   ([`axioms.md`](../../axioms.md), law 2).
-4. **Sowing.** The population is sown with 50 cells. If it falls below 2 living cells, the harness calls `sow(50)`. Every sowing
-   is counted and reported.
-5. **Absent from F, on the recommended line:**
-   - No price on a child by the rarity of its contents, and no income by what a cell carries. These tasks give cells nothing to
-     carry, so neither rule has a counterpart here. Open: the author has not yet ruled on this.
-   - No automatic restocking with outsiders. The host's explicit, counted `sow` above is the only restocking.
-     Open: the author has not yet ruled on this.
-   - No squeeze (a flow that tightens while a goal is met). Open: the author has not yet ruled on this.
-   - No aging and no cost of holding energy. These are tested only in arm F+ below. Open: the author has not yet ruled on this.
-   - No built-in sense of a mate's standing, and no difference reward.
+1. **Who acts.** At each trial the harness asks the population for a cell, by the package's own rule (`pop.ask()`). If the
+   package has none free, the trial is acted by the read-out (`pop.consult`), its outcome is delivered to no cell, and its
+   regret counts, as for the incumbents of B5 and B7.
+2. **Outcomes.** A signal *v* is delivered to the cell as `home({ reward: v })`, a loss as `lost()`. Meetings are by arrival order in one place: a cell whose outcome arrives meets the cell whose outcome
+   arrived just before it, if that cell lives ([`axioms.md`](../../axioms.md), law 4).
+3. **Economy.** The package's laws with their defaults ([`axioms.md`](../../axioms.md), laws 2, 3 and 6;
+   [`interface.md`](../../interface.md)). A cell is paid at its answer the flow times its share, its share being its last reward
+   over the sum of the living cells' last rewards. It pays for its next act at the default tariff (1, and 1/64 more for each
+   gene). A child costs three times its first act, half from each parent. The appeal is the default, `unlike`. The flow is fixed
+   for the run, set by the calibration of 4.6.
+4. **Sowing.** The population is sown with 50 cells by the package's default sowing. If it falls below 2 living cells, the
+   harness calls `sow(50)`. Every sowing is counted and reported.
+5. **Absent from F.** By the author's ruling on the boundary, none of the origin world's rules is a law of the package, so none
+   is in F: no price on a child by the rarity of its contents, no income by what a cell carries (these tasks give cells nothing
+   to carry), no automatic restocking with outsiders (the explicit, counted `sow` above is the only restocking), no change of
+   the flow, no aging and no cost of holding energy. There is no sense of a mate's standing and no difference reward.
 
-If the author rules before the first run that any of these belongs in the core, this file is amended before the first run and
-F is defined by the ruling. After the first run, F does not change.
+**F+, labeled "origin-world tariffs" (secondary).** F, with those rules of the origin world that have a counterpart on these
+tasks, built as a host world on the package exactly as [`boundary.md`](../../boundary.md) builds them: an act tariff that is
+the default multiplied by 1 + answers survived / 300, plus 1% of the cell's energy (aging and the cost of holding energy), and a
+purse of 8,000 / 3,600 times the default price of a child (the origin's purse, in the origin's ratio to a child's price).
+Restocking with outsiders needs no counterpart: F already sows fresh genes, never the survivors'. The price on rarity, income
+by piece and the squeeze have no counterpart on these tasks and are not in F+. F+ is reported in full and does not enter the
+thresholds. It shows what the origin world's tariffs do on an unrelated task. It is not the package's default.
 
-**F+, the population with the origin world's general laws (secondary).** F, plus aging (a cell's tax multiplied by 1 + acts
-made / 300) and a cost of holding energy (1% of a cell's energy at each act). F+ is reported in full and does not enter the thresholds.
-It exists so that the author's open decision can be made with a measurement.
+This section was amended before any run, to follow the author's ruling on the boundary between the package and a host's
+world. A second amendment, also before any run, removed the term for the time an act took from the package's pay (every act
+here took one unit, so nothing changes for F) and named the ablations S and I as the package's test builds.
 
 ### 4.4 Ablations of F
 
 | # | Ablation | What it removes | Ledger |
 |---|---|---|---|
-| S | **No-heredity shadow** | heredity: every child's genes are drawn fresh, as a sown cell's are (`HEREDITY 0`). In the terms of [`measures.md`](../../measures.md) it is a partial shadow, not the full neutral shadow. | [ours] |
-| I | **Inert genes** | the effect of every gene beyond the sown ones (`INERT 1`) | [ours] |
+| S | **No-heredity shadow** | heredity: every child's genes are drawn fresh, as a sown cell's are (`HEREDITY 0`; the package's test build `{ fresh: true }`). In the terms of [`measures.md`](../../measures.md) it is a partial shadow, not the full neutral shadow. | [ours] |
+| I | **Inert genes** | the effect of every gene beyond the sown ones (`INERT 1`; the test build `inert`, naming the `always` gene to each act and to `choosy`) | [ours] |
 | P | **Random pairing** | meeting by arrival order: an arriving cell meets a living cell drawn uniformly | [ours] |
 
 The full neutral shadow of [`measures.md`](../../measures.md), section 2, runs inside every F, F+, S, I and P run for the
@@ -165,7 +169,7 @@ measures. It does not act on the world and does not enter the thresholds.
 
 ### 4.6 The one calibration
 
-The host's flow (the one size a host declares, [`interface.md`](../../interface.md)) is set once so that F, on the smoke task,
+The host's flow ([`interface.md`](../../interface.md)) is set once so that F, on the smoke task,
 holds a median of 50 ± 10 living cells over trials 5 × 10⁴ to 10⁵ across seeds 900 to 904. This is the only setting fixed by looking at a run. The values found are written into this file
 by an amendment before the first run, and they hold for F, F+, S, I and P.
 
@@ -185,7 +189,8 @@ the trial was lost or not.
 **Secondary measures** (reported, not judged):
 
 - regret over time, for every arm.
-- for F, F+, S, I and P: population size, births, deaths by loss and by starvation, sowings, strand length, choosiness, and the
+- for F, F+, S, I and P: population size, births, refusals and poor pairs, deaths by loss and by starvation, sowings, strand
+  length, choosiness, and the
   measures of [`measures.md`](../../measures.md) section 5 against the full shadow, with the Price decomposition of choosiness
   and of strand length.
 - wall-clock time per arm.

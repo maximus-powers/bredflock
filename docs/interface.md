@@ -1,12 +1,13 @@
 # Interface
 
 **This is a design to be built. None of it is implemented yet.** It is the working reference for the first build: the calls,
-what each one does, and what each one refuses. Names may change while it is built. The laws behind the calls are in
-[`axioms.md`](axioms.md), the layout and its walls in [`design.md`](design.md). Ledgers: **established**, **adapted**,
-**ours**.
+the hooks a host may give, what each one does, and what each one refuses. Names may change while it is built. The laws behind
+the calls are in [`axioms.md`](axioms.md), the layout and its walls in [`design.md`](design.md), the line between the package
+and a host's world in [`boundary.md`](boundary.md), and five hosts written against it in [`use-cases.md`](use-cases.md).
+Ledgers: **established**, **adapted**, **ours**.
 
 The shape is ask, act, answer, the shape of pycma, Nevergrad and Optuna **[established]**. The host asks for a cell, the cell
-acts on what the host lets it sense, and later, in any order, the host answers: the cell came back, or it was lost. Answers in
+acts on what the host lets it sense, and later, in any order, the host answers: the cell came home, or it was lost. Answers in
 any order are not a distinction of this design. Nevergrad already allows them.
 
 ## Creating a population
@@ -16,157 +17,263 @@ import { flock } from "bredflock"
 
 const pop = flock({
   senses: { load: [0, 100], hour: [0, 24] },             // or ["load", "hour"] for senses already in 0..1
-  acts:   { threshold: { base: 0.5, span: 0.3, min: 0, max: 1 } },
-  flow:   64,                                            // energy entering with each answer
-  sow:    48,                                            // cells sown at the start (counted)
+  acts:   { timeout: { base: 2, span: 1.5, min: 0.1, max: 10 } },
+  flow:   40,                                            // energy shared among the cells that answer, per round of answers
   seed:   1,
 })
+pop.sow(48)                                              // cells from nothing, counted
 ```
 
 | Option | Meaning | Default |
 |---|---|---|
-| `senses` | What a cell can perceive of the host's world. An array of names (each already in 0..1) or an object of name to `[lo, hi]`, which the core scales to 0..1. | `[]` |
-| `acts` | What the host reads from a cell. Each has `base` (the value with no gene for it), `span` (how far one full-strength gene moves it), and optional `min`, `max`. | required |
-| `flow` | Energy entering the population with each answer, in units of the tax a cell with no genes pays per answer. The population settles near the number of cells this flow can pay for, fewer when strands are long. Fixed for the run. | required |
-| `sow` | How many cells to sow at creation. | `0` |
-| `ttl` | Answers to wait for an act's answer before the cell is counted dead as "unanswered". A number, or omitted for ten times the living population at the time of the ask. | omitted |
-| `places` | Off, or `{ split, most }`: cells live in places, meet only in their own place, a place that reaches `split` cells divides in two, and when `most` places exist a place chosen by chance is emptied. | off |
+| `senses` | The host's senses. An array of names (each already in 0..1) or an object of name to `[lo, hi]`, which the package scales to 0..1 and clamps. | `[]` |
+| `acts` | The host's acts. Each has `base` (its value with no gene for it), `span` (how far one full-strength gene moves it), optional `min` and `max`, and optional `slip` (the standard deviation of a slip at birth, in 127ths of a full gene). | required |
+| `flow` | The energy a cell with a share of one is paid at its answer. With equal weights, a round in which every living cell answers once pays out the flow. It may be changed later with `pop.flow = x`. | required |
+| `purse` | Income that would take a cell above this is lost. It does not bound what a cell is given at its birth or its sowing. | `Infinity` |
+| `rich` | The energy at which the built-in sense `rich` reads one half. | `3` |
+| `appeal` | The name of the sense that is a mate's appeal (law 5). | `"unlike"` |
+| `meet(a, b)` | What each of two meeting cells senses of the other. Returns `[sensesOfA, sensesOfB]`, each an object of host sense values. A sense left out reads 0. `a` is the answering cell, `b` the cell it meets. The host may update the two payloads here. | no host senses at a meeting |
+| `birth({ a, b, child })` | The child's payload. `a` and `b` are views of the parents, each with `acts` as they were read with the senses of the meeting. `child` is a view with its new genes and no `acts()`. | `undefined` |
+| `tariff.act(cell)` | The price of the cell's next act: a finite number, zero or more. | `1 + genes / 64` |
+| `tariff.child({ a, b, child })` | The child's price, as `[a's part, b's part]`, or one number split in half, each part finite and zero or more. `Infinity` forbids the child. `child` has its genes and payload and no `acts()`. | three times the child's first act, half each |
+| `reward.weight(cell)` | A cell's weight in the share of the flow: finite, zero or more. Called for the answering cell, and for every living cell only when the host gives no `reward.total`. | the weight last given with the cell's answer, or 1 |
+| `reward.total()` | The total weight the share is taken over, when the host knows it. | the sum of the living cells' weights |
+| `ttl` | Answers to wait for an act's answer before the cell is counted dead as "unanswered". `Infinity` turns it off. | ten times the living population at the ask |
+| `test` | One of the four test builds ([`axioms.md`](axioms.md)): `{ fresh: true }` or `{ fresh: () => genes }`, `{ inert: [[sense, act], ...] }`, `{ fixed: { act: value } }`, `{ still: [act, ...] }`. | none |
 | `seed` | Seed of the random source. | `0` |
 
-The host sets no tax, no price, no rate of variation and no population size. Those are laws of the world, fixed in the
-package and recorded with every saved population.
+The host sets no rate of variation and no population size. Those follow from the laws and the constants, which are fixed in
+the package and recorded with every saved population.
 
-Every cell also has the built-in senses and acts, which the host neither declares nor reads:
+Every cell also has built-in senses and acts, which the host does not declare:
 
 | Built-in sense | Value, 0..1 |
 |---|---|
 | `always` | 1. |
 | `age` | Answers the cell has survived, `a / (a + 64)`. |
-| `rich` | The cell's energy against a child's base price, `e / (e + price)`. |
-| `markAlike` | At a meeting, one less the distance between the mate's mark and the cell's own. 0 at an act. |
+| `rich` | The cell's energy, `e / (e + rich)`. |
+| `kin` | At a meeting, how alike the two strands are. 0 at an act. |
+| `unlike` | At a meeting, `1 − kin`. 0 at an act. Present only when the host names no appeal of its own. |
 
 | Built-in act | What it sets |
 |---|---|
-| `choosy` | How seldom the cell agrees to bear when it meets a mate (0 agrees always, 1 never). |
-| `give` | How much the cell pays toward a child, as a multiple of half the base price. The child starts with what both parents paid. |
-| `mut` | How far the cell's children's genes slip, as a power of two. |
-| `if` | A gate on the genes after it on the strand, until the next `if`. Does nothing itself. |
-| `mark` | The value the cell displays to the cells it meets and to the host. |
-
-At a meeting, a cell senses the host's senses as they were at its last act, its own built-in senses, and `markAlike`.
+| `choosy` | The power to which a cell raises its appeal for a mate to get its chance of agreeing (law 5). 0 agrees with any mate whose appeal is above zero. |
+| `mut` | How far its children's genes slip, as a power of two, averaged over the two parents, each read with the senses of the meeting. |
+| `if` | A gate on the genes after it on the strand, until the next `if`. Does nothing itself. The formula is in [`axioms.md`](axioms.md). |
 
 ## Asking, acting, answering
 
 ```js
-const cell = pop.ask()                    // the living cell that has waited longest, or null if none is free
-const out  = cell.act({ load: 72, hour: 9 })   // { threshold: 0.71 }: its strand read in order against what it senses
+const cell = pop.ask()                         // the living cell that has waited longest, or null if none is free
+const out  = cell.act({ load: 72, hour: 9 })   // { timeout: 2.6 }: its strand read in order against what it senses
 // ... the host's own code, as slow and as out of order as it likes ...
-cell.signal(0.8)                          // it came back, and 0.8 weighs its share of the flow
+cell.home({ reward: 0.8 })                     // it came home, with weight 0.8
 // or
-cell.lost()                               // the world took it
+cell.lost()                                    // the world took it
 ```
 
 | Call | What it does | Refuses |
 |---|---|---|
-| `pop.ask({ ttl? })` | Hands out the living cell that has waited longest, or `null` if every living cell is in flight or the population is extinct. The host does not choose which cell. | Nothing. |
-| `cell.act(senses)` | Reads the cell's strand in order against the senses and returns the declared acts. Emits `"act"`. A sense outside its range is clamped and counted in the census. A declared sense that is missing counts as 0. | A second call on the same handle. An undeclared sense name. A value that is not a finite number. |
-| `cell.signal(x = 1)` | The answer "came back". The clock moves one answer. The cell is paid `flow × x / mean`, where `mean` is a running mean of recent signals. Every living cell pays its tax. The cell meets the cell that answered before it (in the same place, with places on). If both agree and both can pay, a child is born and waits to be asked. | A negative or non-finite `x`. An answer on a spent handle. |
-| `cell.lost()` | The answer "lost". The clock moves one answer, every living cell pays its tax, the cell dies with its genes and its energy. It meets no one. | An answer on a spent handle. |
+| `pop.ask({ ttl? })` | Hands out the living cell that has waited longest, or `null` if every living cell is in flight or the population is extinct. The host does not choose which cell. A cell that is handed out has already paid for this act. A host may take every free cell at once and use them in its own order. | Nothing. |
+| `cell.id` | The cell's id, for `pop.view(id)` and the events. | |
+| `cell.act(senses)` | Reads the cell's strand in order against the senses and the built-in senses, and returns the host's acts. Emits `"act"`. A sense outside its range is clamped and counted. A declared sense that is missing reads 0. A host that needs no acts may skip this call. | A second call on the same handle. An undeclared sense. A value that is not a finite number. |
+| `cell.home({ reward?, place? })` | The answer "came home". The steps are listed below. Returns `{ met, child, starved }`: the id of the cell it met or `null`, the id of the child or `null`, and whether it died for want of its next fare. | A `reward` that is negative or not finite. An answer on a spent handle. |
+| `cell.lost()` | The answer "lost". The clock moves one answer. The cell dies with its genes, its energy and its payload. It meets no one, and leaves any place it was held in. | An answer on a spent handle. |
 
-A handle answers once. After `signal` or `lost` it is spent.
+A handle answers once. After `home` or `lost` it is spent. A cell that comes home and lives waits to be asked again.
 
-**The signal is optional, and the bare form is the one the theory supports best.** A host that only ever calls `signal()` with
-no value and `lost()` runs a pure minimal-criterion world: a cell lives while it comes back and can pay, and nothing judges how
-well it did (Soros and Stanley 2014, *Chromaria*) **[established]**. A graded signal turns the world into a reward-weighted one.
-That is where the host's goal enters, and it is relative fitness under another name. Use it knowing that **[established]**:
-an objective can mislead a search away from its stepping stones (Lehman and Stanley 2011, *Abandoning objectives*), and a
-signal that does not pay for partial progress may never be found (Lenski et al. 2003, *Evolutionary origin of complex
-features*).
+### What `home` does, in order
 
-## Answers that never come
+These are the origin algorithm's steps at a landing, in its order **[ours]**.
 
-An act whose answer has not come after `ttl` answers is closed by the core. The cell is dead, the cause is `"unanswered"`, and
-the handle is spent. A later `signal` or `lost` on it throws. This keeps the record honest about the difference between a cell
-the world took and a cell the host forgot, as Gymnasium separates `terminated` from `truncated` and Optuna separates `FAIL` from
-`PRUNED` **[adapted]**. The default (ten times the living population, counted in answers) is **[ours]** and untested.
+1. **The clock moves one answer**, and the cell's count of answers survived rises by one.
+2. **It is paid.** If `reward` is given and the host gave no `reward.weight`, the cell's stored weight becomes `reward`. Its
+   energy rises by `flow × min(1, weight / total)`, and income above the purse is lost (law 2).
+3. **It meets**, if another living cell is held in the same place and that cell is not itself (law 4). The package calls
+   `meet(a, b)`, reads both strands against the senses each has of the other, and each cell agrees with chance
+   `appeal ^ choosy` (law 5). If both agree:
+   1. the child's genes are made from the two strands, with `mut` read with the senses of the meeting (law 8);
+   2. the package calls `birth` for the child's payload;
+   3. the package calls `tariff.child` for the two parts of its price;
+   4. before anyone pays, the package checks that the answering cell holds at least its part plus `tariff.act` of itself, and the
+      other at least its part (law 6). If not, or if the price is infinite, there is no child, and `"poor"` is emitted;
+   5. both pay. The child holds what they paid, the package calls `tariff.act` of the child, and the child starts with what is
+      left after its first act, never less than zero (law 3). It waits to be asked. Emits `"birth"`.
+4. **It pays for its next act.** The package calls `tariff.act` of the cell, on its energy after any part it paid. If its
+   energy is less, it dies, cause `"starved"` (laws 1 and 3), and it does not take the place: the cell held there stays held.
+5. **It is held** in its place until the next answer in that place.
+
+So `tariff.act` is called at a sowing, at the check of step 3.4, for a child at step 3.5, and at step 4. A tariff that reads a
+cell's energy gives a different price at each call, as the origin world's does.
+
+## Answers that never come, and answers that count for nothing
+
+An act whose answer has not come after `ttl` answers is closed by the package. The cell is dead, the cause is `"unanswered"`,
+and the handle is spent. A later `home` or `lost` on it throws. This keeps the record honest about the difference between a
+cell the world took and a cell the host forgot, as Gymnasium separates `terminated` from `truncated` and Optuna separates
+`FAIL` from `PRUNED` **[adapted]**. The default (ten times the living population, counted in answers) is **[ours]** and
+untested. A host that judges losses itself, as the origin world does, calls `lost()` only when it is sure, and sets `ttl` to
+`Infinity` or well beyond its own limit. Until it answers, such a cell is alive for the package: `pop.size`, the census, the
+default total of weights and `"extinct"` all count it. A host that gives cells up before it reports them keeps its own count.
+
+Some answers are neither a success nor a loss: a cancelled call, an outage, a judge that timed out, a crash that lost the
+request. The package has no third answer, because the origin does not need one ([`boundary.md`](boundary.md), section 3). A host
+gives such an answer as `home` with a weight of zero and a place of its own, such as a fresh object. The cell is paid nothing,
+meets no one, and pays for its next act as after any answer. The record counts it as an answer survived, and the host counts it
+apart if it wants it apart. A host that knows on its own clock that an answer will never come does the same, or calls `lost()`
+if the failure was the cell's.
+
+## Rewards
+
+**A reward is optional, and the bare form is the one the theory supports best.** A host that gives no reward runs a world in
+which every living cell weighs one and the only verdicts are loss and starvation: a minimal-criterion world with an economy
+(Soros and Stanley 2014, *Chromaria*) **[established]**. A weight that differs between cells makes the world reward-weighted.
+That is where the host's goal enters, and it is relative fitness under another name. Use it knowing that
+**[established]**: an objective can mislead a search away from its stepping stones (Lehman and Stanley 2011, *Abandoning
+objectives*), and a reward that does not pay for partial progress may never be found (Lenski et al. 2003, *Evolutionary origin
+of complex features*).
+
+Two forms. A host with one number per answer gives `reward` with `home`. A host whose weights depend on the whole population,
+or on facts it keeps in the payload, gives `reward.weight`, and `reward.total` if the total is known in closed form. With
+`reward.total` given, only the answering cell's weight is read. Without it, every living cell's weight is read at each answer.
+
+The weight is where a host puts anything else it pays for. Pay for time away is the time in the weight, as in the origin
+world. An absolute amount, such as food eaten, is the amount as the weight over a constant total. Credit that arrives after an
+answer is kept in the payload and read by the weight at the cell's next answer. A share is never more than one, and the census
+reports the income paid against the flow, so that a total below the real sum shows.
 
 ## Reading out what was learned
 
 ```js
-const advice = pop.consult({ load: 72, hour: 9 })            // { threshold: 0.69 }
+const advice = pop.consult({ load: 72, hour: 9 })            // { timeout: 2.5 }
 const wider  = pop.consult({ load: 72, hour: 9 }, { eldest: 16 })
 ```
 
 `pop.consult(senses, { eldest = 8 })` asks the eldest living cells (by answers survived) to act on the senses and returns, for
-each declared act, the median of their values. It charges no energy, adds no age, makes no meeting, moves no clock and emits no
+each host act, the median of their values. It charges no energy, adds no age, makes no meeting, moves no clock and emits no
 `"act"`. It is the only global view of the population, and it is read-only. **[ours]**: learning is local, only reading is
-global. The eldest are the cells that have survived longest, which is not the same as the best, and a run should say how far
-consulted acts differ from acts drawn from the whole population.
+global. The eldest are the cells that have survived longest, which is not the same as the best. Where doing nothing is safe,
+they are the least active cells. A run should say how far consulted acts differ from acts drawn from the whole population. A
+host whose result is a payload reads `pop.cells()` instead.
 
 ## Sowing
 
 ```js
-pop.sow(20)                                                  // 20 cells with sown strands
-pop.sow(4, { genes: [["load", "threshold", 0.5], ["always", "choosy", -0.2]] })
+pop.sow(20)                                                  // 20 cells with the default sowing
+pop.sow(4, {
+  genes:   [["load", "timeout", 0.5], ["always", "choosy", -0.2]],
+  energy:  2,
+  payload: i => ({ seeds: frontier.slice(i * 10, i * 10 + 10) }),
+})
 ```
 
-`pop.sow(n, { genes? })` adds `n` cells from nothing and returns their ids. A sown cell's strand, unless given, holds one gene
-`always → act` of small random strength for each declared act. Given genes are `[sense, act, strength]`, strength in -1..1, in
-the order they are to be read. Each sown cell starts with the energy of a child of two parents each giving the base amount.
-Every sowing is counted in the census and emitted as `"sown"`.
+`pop.sow(n, { genes?, energy?, payload? })` adds `n` cells from nothing and returns their ids. Each option is a value, or a
+function of the cell's index that returns one. Genes are `[sense, act, strength]`, strength in −1..1, in the order they are to
+be read. Sowing a view's genes reproduces its strand exactly. By default a sown cell has one gene `always → act` for each host
+act and for `choosy`, of strength drawn evenly from −0.5 to 0.5, and starts with energy `rich / 2`. The payload is set first.
+Then the cell pays for its first act from its energy, as far as that goes, and starts with what is left (law 3). The purse does
+not bound a sown cell's energy. Every sowing is counted in the census and emitted as `"sown"`, with the energy given and, for
+each new cell, whether its strand is a copy of a living cell's or of another in the same sowing. Sown energy is counted apart
+from income.
 
-The core never sows by itself. When the last cell dies it emits `"extinct"`, `pop.ask()` returns `null`, and what happens next
-is the host's to decide. **[ours]**: the host is a seed bank, not a keeper. Restocking with fresh genes after the host's goal
-fails is the host's call, made on purpose and counted. It is not a law of the core. Open: the author has not yet ruled on this.
+The package never sows by itself. When the last cell dies it emits `"extinct"`, `pop.ask()` returns `null`, and what happens
+next is the host's to decide. **[ours]**: the host is a seed bank, not a keeper. Restocking after the host's goal fails, with
+whatever genes, is the host's call, made on purpose and counted.
+
+## The flow
+
+```js
+pop.flow                       // the flow now
+pop.flow = 30                  // emits "flow"; counted
+```
+
+The flow may change at any time. Every change is emitted and counted, so a reader of a run sees how the host's world moved its
+supply of energy. A flow keyed to an outcome (the origin world's squeeze) is the host's regulator, and the documents describe it
+as the strictness of a criterion (Soros, Cheney and Stanley 2016), never as the edge of chaos (Mitchell, Hraber and Crutchfield
+1993) **[established]**.
+
+The flow is also how a host sets the size of its population, since the package has no size option. A host that needs a number
+of cells free (for example, at least as many as its calls in flight) moves the flow a little toward that number at intervals:
+
+```js
+setInterval(() => { pop.flow *= pop.size < want ? 1.05 : 0.99 }, 10_000)
+```
+
+## Places
+
+`home({ place })` puts the answer in a place, any value compared by identity. A cell meets only the cell held in its own place,
+and one cell is held in each place. A cell that lives through its answer is held in that place and leaves any place it was held
+in before. A cell that dies, by any cause, leaves its place, and the place is then empty. A cell that dies at its answer does
+not take the place. A cell that answers where it is itself held meets no one. A place is the host's notion of where cells
+meet: a region of an arena, a server, or a window in time. With no place, every answer is in one place. A place holds the last
+cell to answer there, not the cells that are there now, so a host whose cells move answers in an order that suits its world.
+The package holds no other structure: no group splits, and no place is removed.
 
 ## Saving and restoring
 
 ```js
-const saved = pop.toJSON()                    // a plain value: store it anywhere
-const again = flock.from(saved)               // the same population, the same laws, the same random state
-const cell  = again.cell(id)                  // a handle to a cell that was in flight when it was saved, or null
+const saved = pop.toJSON()                         // a plain value: store it anywhere
+const again = flock.from(saved, options)           // the same population, laws and random state; the host's hooks again
+const cell  = again.cell(id)                       // a handle to a cell that was in flight when it was saved, or null
 ```
 
-A saved population holds every living cell (strand, energy, age, place, mark, whether in flight), the clock, the counts, the
-random state, the shadow, and the laws and constants it lived under. `flock.from` refuses a saved population whose laws differ
-from the package's: one history, one algorithm **[ours]**. Cells in flight at the save are restored in flight. `again.cell(id)`
-gives a handle to answer for one. Cells nobody answers for die as `"unanswered"` when their time-to-live runs out.
+A saved population holds every living cell (strand, energy, answers survived, stored weight, payload, whether in flight), the
+place each held cell is held in, the flow, the clock, the counts, the random state, the shadow, and the laws, constants and
+test build it lived under. A host that saves must keep its payloads plain data. A host that never saves may keep anything in
+them. Functions are not saved: `flock.from` takes the host's options again, and refuses a saved population whose laws,
+constants, test build, senses or acts differ: one history, one algorithm **[ours]**. Cells in flight at the save are restored
+in flight. A host that knows they will never answer gives each the answer that counts for nothing, or `lost()`.
 
 ## Seeds
 
 Every random draw goes through one seeded source. The same seed, the same options and the same sequence of calls give the
-same run, answer for answer. A host whose answers arrive in an order it does not control (a network, a thread pool) will not
-repeat a run exactly, and should record its own sequence of calls if it needs to. **[established]** practice: Gymnasium's
-`reset(seed=)`, evosax's threaded key.
+same run, answer for answer. A host's own functions must not draw from it. A host whose answers arrive in an order it does not
+control (a network, a thread pool) will not repeat a run exactly, and should record its own sequence of calls if it needs to.
+**[established]** practice: Gymnasium's `reset(seed=)`, evosax's threaded key.
+
+## Read-only views
+
+The hooks, `pop.view(id)` and `pop.cells()` give read-only views of cells: `id`, `answers`, `energy`, `weight`, `parents` (two
+ids, or `null` for a sown cell), `born` (the clock at birth), `genes` as `[sense, act, strength]` triples, `payload`, and
+`acts(senses)`, its acts on any senses without effect. `pop.cells()` iterates over the living. At a meeting and a birth, a
+parent's view also has `acts` as they were read with the senses of the meeting. A child's view in `birth` and `tariff.child` has
+no `acts()`. A host may change a payload it owns. It cannot change anything else through a view.
 
 ## Events
 
 ```js
-const off = pop.on("death", ({ id, cause, age }) => log(id, cause))
+const off = pop.on("death", ({ id, cause, answers }) => log(id, cause))
 ```
 
 | Event | Payload |
 |---|---|
-| `"act"` | `{ id, strand, values }`. `strand` is a hash of the cell's genes, `values` the declared acts it returned. Enough for a host to keep a log of acts and evaluate another policy off line, as with Vowpal Wabbit's logged bandit data **[established]**. |
-| `"birth"` | `{ id, parents: [a, b], place }`. |
-| `"death"` | `{ id, cause, age }`, cause one of `"lost"`, `"unanswered"`, `"starved"`, `"place"` (its place was emptied). |
-| `"sown"` | `{ ids }`. |
+| `"act"` | `{ id, strand, values }`. `strand` is a hash of the cell's genes, `values` the host acts it returned. Enough for a host to keep a log of acts and evaluate another policy off line, as with Vowpal Wabbit's logged bandit data **[established]**. |
+| `"meet"` | `{ a, b, place, appeal: [ofA, ofB], agreed }`, with `agreed` one of `"both"`, `"a"`, `"b"`, `"neither"`. |
+| `"birth"` | `{ id, parents: [a, b], price: [pa, pb], genes }`, where `genes[i]` is `{ from, at, changed }`: the parent the child's i-th gene was copied from, its position there, and whether its sense or act changed. |
+| `"poor"` | `{ a, b, price }`: both agreed, and the child was not born because a parent could not pay or the price was infinite. |
+| `"death"` | `{ id, cause, answers }`, cause one of `"lost"`, `"unanswered"`, `"starved"`. A `"starved"` death also carries the price and the energy. |
+| `"sown"` | `{ ids, energy, copies }`. `copies` lists the new cells whose strand equals a living cell's or another's in the same sowing. |
+| `"flow"` | `{ from, to }`. |
 | `"extinct"` | `{ answers }`, the clock at the moment the last cell died. |
 
-`pop.on` returns a function that removes the listener. A listener that throws does not stop the population.
+In a test build every event also carries `test`. `pop.on` returns a function that removes the listener. A listener that throws
+does not stop the population. A hook that throws, or returns a value the package refuses, stops the call that made it and leaves
+the population as it was before that call.
 
 ## Census and measures
 
 ```js
-pop.size            // living cells
+pop.size            // living cells, including those in flight that have not been answered
 pop.answers         // the clock: answers so far
 pop.census()        // a snapshot
-pop.measures({ trait: cell => myContribution(cell.id) })
+pop.measures({ trait: cell => cell.payload.rare })
 ```
 
-`pop.census()` returns the population's state in aggregate: living cells, cells in flight, answers, births, deaths by cause,
-sowings, total and mean energy, mean strand length, how often each kind of gene (sense, act) is carried, how many lineages are
-alive, how many places, and how many sense values were clamped. A single cell's energy is not in it.
+`pop.census()` returns the population's state in aggregate: living cells, cells in flight, answers, births, refusals and poor
+pairs, deaths by cause (with the starvations where the price was above the purse), sowings and sown energy, copies sown,
+income paid against the flow per window, changes of the flow, total and mean energy, mean strand length, how often each kind of
+gene (sense, act) is carried, how many lineages are alive, how many cells each place has held per window, how often an appeal
+was exactly 0 or 1, and how many sense values were clamped.
 
 `pop.measures({ trait?, window? })` returns the measures that set the population against chance. Each is **[established]** in
 the literature and **[adapted]** here to a population with no generations. [`measures.md`](measures.md) says what changed:
@@ -175,32 +282,17 @@ the literature and **[adapted]** here to a population with no generations. [`mea
   the activity class of the run (Bedau, Snyder and Packard 1998, *Long-term evolutionary dynamics*).
 - `modes`: change, novelty, complexity and ecology, over components that pass a persistence filter (Dolson et al. 2019, *The
   MODES toolbox*).
-- `price`: if the host names a trait (a function from a read-only view of a cell to a number), the change in its mean over the
-  window split into selection and transmission, and with places into a between-place and a within-place part (Frank 2012, *The
-  Price equation*). This is how a host measures whether its cells serve their own lines or the whole. The trait is read, never
-  fed back.
-
-A read-only view of a cell has `id`, `place`, `mark`, `age`, its genes as `[sense, act, strength]` triples, and its acts at rest
-(what it does with every host sense at 0). It has no energy.
-
-## Places and marks
-
-With `places` on, `cell.place` says where a cell lives. The host may use it, for instance to route a cell's acts to one of
-several servers. The host cannot move a cell. With few places the selection between them is weak: in Traulsen and Nowak's
-model (2006, *Cooperation by multilevel selection*) cooperation is favored only if `b/c > 1 + n/m` **[established]**. In the
-origin project, groups that had to hold the whole page all but stopped breeding *(origin record)*. Places are there to ask the
-question, not to fix the answer.
-
-`cell.mark` is the value the cell's genes display. Cells read it on each other through `markAlike`. Nothing in the core says
-that alike marks agree. Whether marks come to mean anything is a result, and a disputed one in the literature (Riolo, Cohen and
-Axelrod 2001 against Roberts and Sherratt 2002, abstracts) **[established]**.
+- `price`: if the host names a trait (a function from a view to a number), the change in its mean over the window split into
+  selection and transmission (Frank 2012, *The Price equation*). This is how a host measures whether its cells serve their own
+  lines or the whole. The trait is read, never fed back.
 
 ## What is not in this interface
 
-No call pays or fines a cell, picks a mate, sets a child's genes, reads one cell's energy, or changes a law during a run. No
-call scores the whole population and pays each cell its difference: that is the designer's credit assignment, and if it ships
-it is a separate module, `bredflock/steer` ([`design.md`](design.md), section 7). There is no step function, no budget and no
-stop rule. The host owns time.
+No call pays or fines one cell outside the tariffs, picks a mate, sets a child's genes, writes a cell's energy, moves a living
+cell to another population, or changes a law or the vocabulary during a run. No hook is asynchronous: a host that needs a slow
+computation for a child does it before the cell's first act, as its own world's work. There are no marks and no groups that
+split and die in the first version: no use case needs them yet ([`boundary.md`](boundary.md), section 3). There is no step
+function, no budget and no stop rule. The host owns time.
 
 ## A complete small example
 
@@ -219,10 +311,10 @@ const best = (x, y) => (x > 0.6 && y < 0.3 ? 0.8 : 0.3)
 const pop = flock({
   senses: ["x", "y"],
   acts: { threshold: { base: 0.5, span: 0.3, min: 0, max: 1 } },
-  flow: 64,
-  sow: 48,
+  flow: 40,
   seed: 1,
 })
+pop.sow(48)
 
 const waiting = []
 for (let t = 0; t < 200_000; t++) {
@@ -236,17 +328,16 @@ for (let t = 0; t < 200_000; t++) {
     const w = waiting[i]
     if (w.due > t) continue
     waiting.splice(i, 1)
-    if (w.miss > 0.4 && rand() < 0.5) w.cell.lost()                    // the world took it
-    else w.cell.signal(Math.max(0, 1 - 4 * w.miss))                    // it came back, weighted
+    if (w.miss > 0.4 && rand() < 0.5) w.cell.lost()                       // the world took it
+    else w.cell.home({ reward: Math.max(0, 1 - 4 * w.miss) })             // it came home, weighted
   }
-  if (pop.size === 0) pop.sow(48)                                      // the host's call, counted
+  if (pop.size === 0) pop.sow(48)                                         // the host's call, counted
 }
 
 console.log(pop.consult({ x: 0.9, y: 0.1 }))        // the eldest cells' threshold here, and nothing learns from this
 console.log(pop.census().sown, pop.measures().shadow)
 ```
 
-To run the same world as a pure minimal-criterion world, replace the weighted `signal(...)` with `signal()`. Then a cell lives
-while it comes back, and the only pressure toward the right threshold is that badly wrong cells are lost. To judge what the
-population learned, run the same world through the baselines in `examples/baselines/` with the same seed for the world's
-randomness.
+To run the same world with no reward, replace the weighted `home(...)` with `home()`. Then every living cell takes an equal
+share, and the only pressure toward the right threshold is that badly wrong cells are lost. To judge what the population
+learned, run the same world through the baselines in `examples/baselines/` with the same seed for the world's randomness.

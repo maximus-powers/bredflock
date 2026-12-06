@@ -58,9 +58,10 @@ stagnation came in every control run with no criterion **[established]**. The se
 misdirect search toward dead ends and fail to reward the stepping stones, and that search for novelty alone beat search for
 the objective on their maze and biped tasks **[established]**.
 
-Two cautions go with this. A graded signal shared out as income is relative fitness under another name, so the moment a host
-gives graded signals, the world is reward-weighted and no longer a pure minimal-criterion world. The design says so and makes
-the bare "came back or did not" the primary call (see [`interface.md`](interface.md)). And a minimal criterion selects only as
+Two cautions go with this. A graded reward shared out as income is relative fitness under another name, so the moment a host
+gives weights that differ between cells, the world is reward-weighted and no longer a pure minimal-criterion world. The design
+says so and makes the bare "came home or did not", with every cell weighing one, the default (see
+[`interface.md`](interface.md)). And a minimal criterion selects only as
 far as death depends on the genes. In the origin world loss in flight was about one flight in five hundred and nearly even
 across far machines, so a death said almost nothing about the genes that died *(origin record)*.
 
@@ -77,14 +78,15 @@ The refusal has a measured price. In the origin project one unscreened crossing 
 tried several crossings and kept the best, and the gap did not depend on the slip rate over a hundredfold range *(origin
 record)*. The author accepts that price. A rule that tests children before birth is a fitness function placed at the door.
 
-### P4. Energy flows in at a fixed rate, and living costs.
+### P4. Energy flows in, and every act and every child is paid for.
 
-A finite flow enters the population. Every cell pays to stay alive, a cell that cannot pay dies, and a child must be paid for
-by its parents. The size of the population is whatever the flow carries. **[adapted]** from Holland's *resource flows* (as
-listed by Smith and Bedau 2000), from Echo's renewing resource and its tax, which kills an agent that cannot pay (Hraber, Jones
-and Forrest 1997, *The ecology of Echo*), and from ELSA, whose fitness stems from "the consumption of finite shared environmental
-resources" (Menczer, Degeratu and Street 2000, *Pareto optimization by local selection*, abstract). What is changed here, and
-why, is in [`axioms.md`](axioms.md).
+A finite flow enters the population. A cell is paid its share when its own answer comes, pays for its next act, and dies if it
+cannot. A child must be paid for by both its parents. The size of the population is whatever the flow carries. **[ours]**: these
+are the origin algorithm's laws. Their earlier names are Holland's *resource flows* (as listed by Smith and Bedau 2000), Echo's
+renewing resource and its tax, which kills an agent that cannot pay (Hraber, Jones and Forrest 1997, *The ecology of Echo*),
+PolyWorld's energy cost for every act (Yaeger 1994), and ELSA, whose fitness stems from "the consumption of finite shared
+environmental resources" (Menczer, Degeratu and Street 2000, *Pareto optimization by local selection*, abstract). The laws say
+that every price is paid. What a price is belongs to the host's world ([`boundary.md`](boundary.md)).
 
 Evidence from the origin project: pay with no ceiling let the cells breed to 952 *(origin record)*. With a fixed flow shared
 among the living, energy set the flock's size as intended: about 18 cells at one income and about 57 at four times it
@@ -112,7 +114,9 @@ the author chose for this world, and the record says so.
 ### P6. A gene is one simple sentence. Sentences stack and are read in order.
 
 A gene says "when I sense this, do that, more or less". A strand holds any number of genes. They are read from first to last,
-and one kind of gene is an "if" that sets how much the genes after it count. A longer strand costs more to live with. **[adapted]**
+and one kind of gene is an "if" that sets how much the genes after it count. In the origin world a longer strand cost more,
+because a gene was two bytes and a flight was paid by the byte. In the package, a strand's length costs what the host's tariff
+says, and the default tariff charges a little for each gene. **[adapted]**
 from Holland's condition-action rules, which Smith and Bedau (2000) gloss as tacit internal models and building blocks, and from
 learning classifier systems (Bull 2014, *A brief history of LCS*), with these changes: one cell carries a whole ordered rule
 list, actions are real-valued and additive, and the "if" gene is the least device that gives a conjunction, which Holland's
@@ -126,14 +130,17 @@ order was neutral: 16 ± 2 against 16 ± 6 losses an hour over six seeds *(origi
 
 ### P7. Learning is local and closed. Only reading is global.
 
-A cell learns only from what happens to it and from the cell it meets. The library sees nothing of the host's world but the
-senses it declares, the acts it reads, and whether each cell came back. A global view is needed only to read out what the
-population has learned. **[ours]**. Its nearest established forms are ELSA's local selection (Menczer, Degeratu and Street 2000,
+A cell learns only from what happens to it and from the cell it meets. The learning is closed: it depends on the cells'
+dynamics among themselves, plus one function the host configures for its task to give the cells a sense of good and bad, the
+reward. The library sees nothing of the host's world but the senses it declares, the acts it reads, whether each cell came
+home, the weights it gives, and the prices it sets. A global view is needed only to read out what the population has learned.
+**[ours]**. Its nearest established forms are ELSA's local selection (Menczer, Degeratu and Street 2000,
 abstract) and embodied evolution, in which no central authority selects parents (Bredeche, Haasdijk and Prieto 2018, *Embodied
 evolution in collective robotics*) **[established]**.
 
 The origin project did not fully keep this rule. Its price on rarity and its income by piece read a global count of how many
-cells carry each piece. That count is the ground's knowledge, not a cell's.
+cells carry each piece. That count is the ground's knowledge, not a cell's. Under the boundary of section 3 this is a choice of
+the origin world, made through its tariff and its reward, and the package neither forbids it nor makes it.
 
 ### P8. When the whole fails, close the open loop at the point of decision.
 
@@ -173,14 +180,24 @@ described in [`measures.md`](measures.md).
 | Add structure where a feedback loop is missing | In Echo, mechanisms installed by fiat produced no complex adaptive structures (Smith and Bedau 2000). Policing must evolve (Frank 1995), and the mediators of the major transitions arose in the evolving units (Michod 2007). | ours, on established grounds |
 | Switch a law by the result of a run | One history, one algorithm. A run whose rules changed partway is not evidence about either set of rules. Every law is fixed before a run, and a change of law starts the run again. | ours |
 | Call any of this the "edge of chaos" | When the evolutionary form of that claim was tested again, the authors found that the interpretation of the original results "is not correct" (Mitchell, Hraber and Crutchfield 1993, *Revisiting the edge of chaos*). The defensible frame is the strictness of the minimal criterion (Soros, Cheney and Stanley 2016). | established |
-| Hand a cell a true reading of another cell's fitness | That is an oracle, and mate choice on it is a selection step done by the cells. A displayed mark that the cell's own genes set, and that others may read, takes its place. Whether marks come to carry standing is then a result (Riolo, Cohen and Axelrod 2001, *Cooperation without reciprocity*, abstract, with the dispute of Roberts and Sherratt 2002, *Does similarity breed cooperation?*, abstract). | adapted |
+| Build a true reading of another cell's fitness into the package | That is an oracle, and mate choice on it is a selection step done by the cells. The package has no such sense. A host may declare one and name it as the appeal, and then its world has a selection step and should say so. A displayed mark that the cell's own genes set is the alternative the documents keep as an option (Riolo, Cohen and Axelrod 2001, *Cooperation without reciprocity*, abstract, with the dispute of Roberts and Sherratt 2002, *Does similarity breed cooperation?*, abstract). | adapted |
 
 The author has not always kept these refusals. In the origin project the author added rules that the theory files as the
 designer's hand: a child priced by how rare its contents are, income by what a cell carries, restocking with outsiders after a
-loss, and a flow that tightens while the page is kept and eases when it is lost. Each was added after the population did
-something the author did not want, and each is recorded with its evidence in [`ledger.md`](ledger.md). This document's line is
-that they leave the sealed core and live on as laws of the origin project's own world.
-Open: the author has not yet ruled on this.
+loss, and a flow that tightens while the page is kept and eases when it is lost. Aging and a cost on holding energy followed,
+because a reader knows them from life. Each was added after the population did something the author did not want, or to make
+the world legible, and each is recorded with its evidence in [`ledger.md`](ledger.md).
+
+**The ruling on the boundary.** The author ruled that nothing specific to how the origin project kept its page in flight
+belongs in the package. The package holds the origin algorithm's laws wherever they are not about the site: every act and every
+child is paid for, both parents agree and both pay, a lost cell is dead, and energy enters as a flow shared by reward. The host's
+world holds the tariffs and the meaning: what a reward is, what an act and a child cost, what a cell carries and what a child is
+given, which sense is a mate's appeal, when to sow, and how the flow changes. The best boundary is the one that supports the
+origin project and the most other uses, with the least change to how the origin project works. So the six rules above are not
+laws of the package. Each is a rule of the origin world, expressible on top of the package's concepts, filed under ours with
+its evidence ([`boundary.md`](boundary.md); [`ledger.md`](ledger.md)). The author also holds that the basics of the algorithm
+are right for the kind of composable complexity wanted here: its laws are simple enough that the population can compose them.
+**[ours]**.
 
 ## 4. The hardest objection: the cells served their own lines
 
@@ -214,33 +231,35 @@ run. It is not a general law, and nothing here states it as one.
    most direct tool for removing it is to pay each agent the difference it makes to the whole: the score with the agent, less the
    score with the agent taken out (Agogino and Tumer 2004, *Evaluation functions for multi-rover systems*). That makes a private
    payoff aligned with the global one by construction **[established]**. It also abolishes the conflict between levels that the
-   author wants measured. So it stays out of the core. If it ships, it ships in a separate module named for what it is, the
-   designer's credit assignment.
+   author wants measured. The package does not build it in. A host may give it as its reward weight, and then its world has
+   removed the conflict by its own choice, and should say so.
 2. *The least orchestrated route to a second level is groups that split and die.* Traulsen and Nowak (2006, *Cooperation by
    multilevel selection*) give the minimal model: groups split when they reach a size and another group is removed, so selection
    between groups arises from individual reproduction and population structure, with no group fitness computed anywhere
-   **[established]**. The design offers this as an optional law (`places`). The author states the evidence against it at full
+   **[established]**. The design documents this as an option, not in the first version until a use needs it, and a host can
+   already give places in which cells meet. The author states the evidence against it at full
    strength. Their condition for cooperation, `b/c > 1 + n/m` (group size `n`, number of groups `m`), asks for a large benefit
    when there are few groups. In the origin model, groups that had to hold the whole page kept it well, but births fell from
    about 3,000 an hour to a few hundred, or under 25 with three groups, the copying between groups did the work, and the genes
-   drifted toward empty *(origin record)*. Places are offered so that the question can be asked, not as a fix.
+   drifted toward empty *(origin record)*. Groups are kept in view so that the question can be asked, not as a fix.
 3. *Measure it in every run.* The Price decomposition of any trait the host names, and the same against a neutral shadow, are
    part of the measures (P9). Whether the cells serve their lines or the whole is then a reported number in every run, under
    every law.
 
-**What the author did, and what is undecided.** In the origin project the author did not leave the conflict alone. The price on
-rarity and income by piece are a designer's mediator, installed after the fact. They lowered the losses (P8), and the theory
-calls them the designer's hand. Under the rules that run there now, no record shows the selfishness measure beyond chance
-*(origin record)*. This document keeps them out of the core and in the origin world. Open: the author has not yet ruled on this.
+**What the author did.** In the origin project the author did not leave the conflict alone. The price on rarity and income by
+piece are a designer's mediator, installed after the fact. They lowered the losses (P8), and the theory calls them the
+designer's hand. Under the rules that run there now, no record shows the selfishness measure beyond chance *(origin record)*.
+By the ruling of section 3 they are the origin world's tariff and reward, not laws of the package. Any host can install a
+mediator the same way, and the measures report what it did.
 
 ## 5. What the theory says to expect, and the limits
 
-- **A fixed signal is a static landscape.** Taylor's fifth requirement asks for a drive that keeps the adaptive landscape
+- **A fixed reward is a static landscape.** Taylor's fifth requirement asks for a drive that keeps the adaptive landscape
   changing, through coevolution, ecosystem engineering or niche construction (Taylor 2015). Soros and Stanley's second condition
   asks that new individuals create new opportunities for others. Kauffman and Johnsen (1991, *Coupled fitness landscapes*) show
   landscapes deformed by the moves of partners **[established]**. These are proposed requirements, not theorems, so the honest
-  verb is "suggests": a host that gives a fixed signal function suggests convergence, not continuing novelty. Emergence is not a
-  property of this library alone. It depends on a world whose signal depends on the population.
+  verb is "suggests": a host that gives a fixed reward function suggests convergence, not continuing novelty. Emergence is not a
+  property of this library alone. It depends on a world whose rewards and prices depend on the population.
 - **Rich laws do not guarantee rich behavior.** Echo had them and showed bounded activity only (Bedau, Snyder and Packard 1998,
   Smith and Bedau 2000) **[established]**. That is why measures ship and claims do not.
 - **The genome's vocabulary is fixed by the host.** A sum of gated sentences over declared senses and acts is a large but
@@ -252,14 +271,14 @@ calls them the designer's hand. Under the rules that run there now, no record sh
   interest waned until accuracy-based XCS (Bull 2014) **[established]**. ELSA, the closest attempt to make local selection on
   shared resources an optimizer, says that local selection "applies minimal selection pressure" (Menczer, Degeratu and Street
   2000, abstract) **[established]**. Avida populations evolved its hardest function in 23 of 50 runs when simpler functions also paid, and in none
-  of 50 when only the hardest paid (Lenski et al. 2003, *Evolutionary origin of complex features*) **[established]**: a signal
+  of 50 when only the hardest paid (Lenski et al. 2003, *Evolutionary origin of complex features*) **[established]**: a reward
   that does not pay for stepping stones will not be found. Populations that live on an energy economy often go extinct: in
   Ackley and Littman's world only 1.8% of populations reached a million steps (Ackley and Littman 1991) **[established]**. We
   found no published test of a consent-and-energy population against a bandit or a simple evolution strategy on the same
-  signal. The experiment that would settle it is pre-registered in
+  reward. The experiment that would settle it is pre-registered in
   [`experiments/001-against-ordinary-methods/PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md).
 - **A plausible reduction, not shown.** Taken out of a world it owns, this design may reduce to a slow steady-state genetic
-  algorithm whose energy sharing is selection in proportion to signal. That is reasoned, not measured, and the same-genome
+  algorithm whose energy sharing is selection in proportion to reward. That is reasoned, not measured, and the same-genome
   steady-state baseline in the planned experiment tests it directly.
 - **The improvement over time the author expected did not come.** In the origin model the losses settled within a few hours at a
   level and stayed there for 24 hours, under every rule set tried *(origin record)*.

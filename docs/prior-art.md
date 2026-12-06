@@ -10,8 +10,10 @@ this algorithm differs is a statement about our design, and the table at the end
 established, adapted or ours. A position the author takes is marked *ours*. Full entries for every citation are in
 [`references.md`](references.md). Where a source was read only in its abstract, the citation says "(abstract)".
 
-**Terms.** A *cell* is one individual. A cell *acts* on senses the host gives it, and the host answers later with a *signal*
-(a non-negative weight) or reports the cell *lost* (dead). Two cells *meet* when their answers arrive one after the other.
+**Terms.** A *cell* is one individual. A cell *acts* on senses the host gives it, and the host answers later that the cell
+came home, with an optional *reward* (a non-negative weight on its share of the flow), or reports the cell *lost* (dead). Two
+cells *meet* when their answers arrive one after the other in the same place. The host's world sets the *tariffs*, the prices
+of an act and of a child ([`boundary.md`](boundary.md)).
 The *origin project* is the system the algorithm grew up in: a web page kept alive in flight as network pings, carried by two
 populations, the bred flock (this algorithm) and the coded flock (an erasure code, with nothing evolving, run beside it as
 the yardstick). [`origin.md`](origin.md) tells that story.
@@ -49,13 +51,13 @@ measure them, not prevent them.
 proportion to its genome length, multiplied by a bonus for each rewarded logic function it computes. Fitness is never
 computed inside the system (Lenski et al. 2003).
 
-**Axiom by axiom.** Energy paid for doing the task: very close to "energy shared by signal". Death: by replacement on a
-full grid, not by a lost signal. Reproduction: asexual in the 2003 study. Genome: variable length. The answer is the
+**Axiom by axiom.** Energy paid for doing the task: very close to "energy shared by reward". Death: by replacement on a
+full grid, not by a loss. Reproduction: asexual in the 2003 study. Genome: variable length. The answer is the
 population.
 
 **What it was used for, and the measured result.** Evolutionary biology. With all nine logic functions rewarded, 23 of 50
 populations evolved the hardest function (EQU). With only EQU rewarded, none of 50 did (Lenski et al. 2003). An energy
-economy reaches a hard target only when the signal also pays for the stepping stones. The paper compares against no other
+economy reaches a hard target only when the reward also pays for the stepping stones. The paper compares against no other
 search method.
 
 **What became of it.** A maintained research and teaching platform. Its repository is a world to run, not a library to
@@ -68,9 +70,9 @@ enter each site at a set rate. Copying a genome costs the resources it is made o
 fights, trades and mating, and mating needs mutual acceptance (Hraber, Jones and Forrest 1997).
 
 **Axiom by axiom.** A renewing resource, a tax for living, death when broke, consent by each agent's own genes, a
-condition-action genome: all the same in spirit. There is no outside signal. Life history (when to reproduce, how much to
-give a child) is a world constant in Echo. Here it is evolvable, through the acts for choosiness and child size and the rule
-that both parents pay.
+condition-action genome: all the same in spirit. There is no outside reward. Life history (when to reproduce, how much to
+give a child) is a world constant in Echo. Here it is evolvable, through the acts for choosiness and the slip rate, through any
+act the host reads at a birth (in the origin world, how small a child to make), and through the rule that both parents pay.
 
 **The measured result.** Smith and Bedau (2000) ran Echo and concluded that it "lacks the diversity of hierarchically
 organized aggregates that typify complex adaptive systems". Every population settled into a simple trading ecology. Higher mutation
@@ -246,9 +248,9 @@ divergence, and stagnation came in every control run without a criterion (Soros,
 working maze agents and varied mazes with no fitness function and no novelty archive (Brant and Stanley 2017, abstract).
 
 **How it compares.** "A cell that does not come back is dead" is a minimal criterion in its purest form: it is interaction
-with the world, and it is not relative. This is the best-founded axiom in the set. The signal is something else: a weight in
-a shared flow is relative, reward-proportional fitness. *Ours:* `lost` is the primary call of the interface and the signal
-is optional, because the theory supports the first and argues against the second (Soros and Stanley 2014 list relative
+with the world, and it is not relative. This is the best-founded axiom in the set. The reward is something else: a weight in
+a shared flow is relative, reward-proportional fitness. *Ours:* the reward is optional and every cell weighs one by default,
+because the theory supports the minimal criterion and argues against relative fitness (Soros and Stanley 2014 list relative
 fitness as what their conditions leave out).
 
 ### 4.2 Novelty search
@@ -281,9 +283,9 @@ benchmark.
 
 **How it compares.** An earlier proposal for this interface paid each cell "the score with it, less the score without it".
 That is the difference reward under another name. It is also the heaviest hand a designer could use: it removes the
-conflict between levels by definition, so the selfishness that the origin project measured cannot appear. *Ours:* it is
-not in the sealed core. If it ships, it ships as a separate, labeled steering module that says it switches emergent conflict
-off.
+conflict between levels by definition, so the selfishness that the origin project measured cannot appear. *Ours:* the
+package does not build it in. Since a reward is the host's, a host may give a difference reward as its weight, and its world
+has then switched the emergent conflict off by its own choice.
 
 ### 5.2 Cooperative coevolution
 
@@ -303,8 +305,9 @@ evolving group and helped make it an individual (Michod 2007).
 **How it compares.** The origin project had one level: the page belonged to the whole population, and the population had no
 offspring. By Okasha's account only MLS1 was possible, so selection could not favor keeping the page except through terms
 the designer put in each cell's fitness. *Established prediction, ours as a measurement:* selection favored a cell's own line
-over the page. *Adapted:* the one structural hook this theory recommends is an optional `place` with groups that split and
-die, and no computed group fitness. A deme scheme in the origin project's model kept the page well but collapsed births and
+over the page. *Adapted:* the one structural hook this theory recommends is groups that split and die, with no computed group
+fitness. The package documents it as an option and leaves it out of the first version until a use needs it. A host can
+already give places in which cells meet. A deme scheme in the origin project's model kept the page well but collapsed births and
 let genes drift, because the ground's copying between groups did the work ([`origin.md`](origin.md)).
 
 ## 6. What each part of this algorithm was called before
@@ -313,33 +316,31 @@ let genes drift, because the ground's copying between groups did the work ([`ori
 |---|---|---|---|
 | No fitness function; the living population is the answer | Endogenous or implicit fitness (Ray 1992; Lenski et al. 2003; Hraber et al. 1997; Yaeger 1994) | The world is the host's system, reached through a callback, not a world the library owns | established |
 | A cell that does not come back is dead | Minimal criterion (Soros and Stanley 2014; Soros, Cheney and Stanley 2016) | None in principle. It is the primary call | established |
-| Energy flows in at a fixed rate; living costs | Renewing resources and a tax (Echo, per Hraber et al. 1997); energy per act (Yaeger 1994); local selection on finite shared resources (Menczer et al. 2000) | The step is one answer, the tax grows with strand length, and the flow is shared among the living by a host's signal | adapted |
-| The flow shared by signal | Reward-proportional fitness, done implicitly (Lenski et al. 2003) | Optional. It is where the host's goal enters, and it makes fitness relative | established |
-| A child only of two that meet and both agree | Mutual mating acceptance (Echo); both express mating (Yaeger 1994) | Each judges the other by its own genes, on senses the host declares | established |
-| Both parents pay | Both parents donate energy, the fraction a gene (Yaeger 1994) | Payment is in the shared currency of the flow, and a parent that cannot pay its part does not bear | adapted |
+| Energy enters as a flow; every act is paid for | Renewing resources and a tax (Echo, per Hraber et al. 1997); energy per act (Yaeger 1994); local selection on finite shared resources (Menczer et al. 2000) | A cell is paid the flow times its share at its own answer, and pays the host's tariff for its next act. The origin algorithm's rule, with pay for the trip moved into the origin world's weight | ours, with these earlier names |
+| The flow shared by reward | Reward-proportional fitness, done implicitly (Lenski et al. 2003) | Optional. It is where the host's goal enters, and it makes fitness relative | established |
+| A child only of two that meet and both agree | Mutual mating acceptance (Echo); both express mating (Yaeger 1994) | Each agrees with chance its appeal for the mate, a sense the host names, to the power of its own choosiness | established as a principle, ours as a form |
+| Both parents pay | Both parents donate energy, the fraction a gene (Yaeger 1994) | The host's world sets the price and each parent's part. A parent that cannot pay its part does not bear | adapted |
 | Meeting is two answers arriving one after the other | Mating on encounter in embodied evolution (Bredeche et al. 2012; Bredeche, Haasdijk and Prieto 2018) | Adjacency in time in place of space, so it works behind an asynchronous callback | adapted; the one structural idea we found in no earlier system |
 | A gene is one condition-action sentence; sentences sum, read in order; an "if" gene gates those after it | Classifier rules (Bull 2014); Pittsburgh-style rule lists in a Michigan-style population | Real-valued, additive acts on declared senses; a gate in place of a matching string | adapted |
 | Crossover on one strand, unequal crossover (a gene doubled or dropped), a gene's kind changed, an evolvable mutation rate | Insertions and deletions (Ray 1992; Lenski et al. 2003); crossover with a mutation-rate gene (Yaeger 1994) | Nothing appears from nothing | established |
-| Genome length costs; no cap | Condition 4 of Soros and Stanley (2014) | The fare grows with the strand | adapted |
-| Marks a cell displays, and a sense of how alike a mate's mark is | Holland's tags (Echo, per Hraber et al. 1997); tag-based cooperation (Riolo et al. 2001), with the dispute (Roberts and Sherratt 2002) | Replaces reading kinship from the genome, so marks can be faked and policed | adapted |
-| Optional `place`, with groups that split and die | Multilevel selection by splitting groups (Traulsen and Nowak 2006) | Used as given: a full group splits, a group chosen at random is removed, and no group fitness is computed | established |
+| Genome length costs | Condition 4 of Soros and Stanley (2014) | A strand's length costs what the host's tariff says (in the origin world, two bytes a gene in every fare). The origin's limit of 64 genes stays | ours |
+| Marks a cell displays, and a sense of how alike a mate's mark is | Holland's tags (Echo, per Hraber et al. 1997); tag-based cooperation (Riolo et al. 2001), with the dispute (Roberts and Sherratt 2002) | An option, not in the first version: no use needs it yet. The built-in sense `kin` reads how alike two strands are, as in the origin | adapted |
+| Groups that split and die | Multilevel selection by splitting groups (Traulsen and Nowak 2006) | An option, not in the first version. A host's places decide only where cells meet | established |
 | Counted sowing by the host | A designer's floor under the population (Yaeger 1994); extinction rates that make it necessary (Ackley and Littman 1991) | An explicit host call, not automatic, and every sowing counted | ours, on established grounds |
 | Measures against a neutral shadow | Evolutionary activity against a shadow (Bedau et al. 1998); persistence-filtered metrics (Dolson et al. 2019); the Price decomposition (Frank 2012) | Counted in windows of answers, with a shadow that matches the run's births and deaths ([`measures.md`](measures.md)) | adapted |
 | Selection favors a cell's line over the whole | Levels of selection (Okasha 2005); team composition and selection level (Waibel et al. 2009) | Measured in a live system beside a coded baseline | established prediction; ours as a measurement |
-| Origin world: a child priced by how rare its contents are | Fitness sharing (named in Menczer et al. 2000); the market for scarce tasks (Haasdijk et al. 2014) | Not in the core. It is the origin project's own world rule | ours, the designer's hand |
-| Origin world: income by what a cell carries | The same family as the price on rarity | Not in the core | ours, the designer's hand |
-| Origin world: restocking with outsiders after a loss | A designer's floor with random newcomers (Yaeger 1994); the "random immigrants" scheme of the literature on changing environments, whose primary paper we have not opened | Triggered by the loss of the whole. Not in the core. The host may sow with any genes it chooses | ours, the designer's hand |
-| Origin world: the flow tightens while the goal is met (the squeeze) | Strictness of the minimal criterion (Soros, Cheney and Stanley 2016) | Not in the core. If kept, it is fixed once as a law of a world that gets harder while you succeed | ours, the designer's hand |
-| Proposed difference pay | Difference rewards (Agogino and Tumer 2004) | Not in the core; a labeled steering module if at all | established |
+| Origin world: a child priced by how rare its contents are | Fitness sharing (named in Menczer et al. 2000); the market for scarce tasks (Haasdijk et al. 2014) | Not in the package. The origin world's child tariff | ours, a rule of the origin world |
+| Origin world: income by what a cell carries | The same family as the price on rarity | Not in the package. The origin world's reward weight | ours, a rule of the origin world |
+| Origin world: restocking with outsiders after a loss | A designer's floor with random newcomers (Yaeger 1994); the "random immigrants" scheme of the literature on changing environments, whose primary paper we have not opened | Triggered by the loss of the whole. Not in the package. The origin world's call to sow | ours, a rule of the origin world |
+| Origin world: the flow tightens while the goal is met (the squeeze) | Strictness of the minimal criterion (Soros, Cheney and Stanley 2016) | Not in the package. The origin world changing its flow, a world that gets harder while it succeeds | ours, a rule of the origin world |
+| Proposed difference pay | Difference rewards (Agogino and Tumer 2004) | Not in the package. A host may give it as its reward, and switches off the conflict between levels by doing so | established |
 
-The four "origin world" rows are rules the author chose in the origin project, each with evidence for it in that project's
-runs ([`origin.md`](origin.md), [`limits.md`](limits.md) section 4). The theory in this document files each one as the
-designer doing what the population would have to compose, so the recommended line is that they leave the sealed core and
-live on as the origin project's world, in the "ours" ledger. Open: the author has not yet ruled on this.
-
-Aging and a cost on held energy were also added in the origin project, because a reader knows them from living things. No
-cited theory needs them, and they changed the population's shape but not its losses there. The recommended line drops them
-from the core. Open: the author has not yet ruled on this.
+The four "origin world" rows, and aging and a cost on held energy, are rules the author chose in the origin project, each with
+evidence in that project's runs ([`origin.md`](origin.md), [`limits.md`](limits.md) section 4). The theory in this document files
+the first four as the designer doing what the population would have to compose. Aging and the cost on held energy were added
+because a reader knows them from living things, and no cited theory needs them. By the author's ruling on the boundary
+([`position.md`](position.md), section 3), none of the six is a law of the package. Each is a rule of the origin world, built on
+the package's concepts ([`boundary.md`](boundary.md)) and filed as ours with its evidence ([`ledger.md`](ledger.md)).
 
 ## 7. The packages that exist, and why none is this
 
@@ -375,11 +376,11 @@ receives one number per cell from outside cannot have that. What it has in their
 of answers decides who meets, and the host's report decides who dies.
 
 Away from such a system, it is reasoned, though not shown, that the axioms reduce to a steady-state genetic algorithm whose
-energy sharing is signal-proportional selection, done slowly. Consent, meeting by arrival and paid births may change that.
+energy sharing is reward-proportional selection, done slowly. Consent, meeting by arrival and paid births may change that.
 The experiment in [`limits.md`](limits.md) section 5 tests it directly against a steady-state algorithm on the same genome.
 
 **Interfaces worth borrowing.** *Adapted:* the shape of the interface follows ask-and-tell (Optuna, Nevergrad, pycma,
 pyribs), Gymnasium's split of a real end from a stop imposed from outside (Gymnasium API), and PettingZoo's stance that the
 environment owns time and the set of agents (PettingZoo AEC API). *Ours:* operator registries in the style of DEAP, where a
-user swaps in selection and variation, are not borrowed. The axioms are sealed, and a host customizes only its senses, acts,
-signal, places and marks.
+user swaps in selection and variation, are not borrowed. The laws are sealed. A host supplies its senses, acts, appeal,
+tariffs, rewards, payloads, places, flow and sowings, and nothing else.

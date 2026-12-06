@@ -13,10 +13,10 @@ show.
 1. **Every figure has a reference run beside it.** A measure is reported as a pair: its value in the run and its value under a
    reference that removes the cause being claimed. A figure with no reference is not reported as evidence. **[ours]**, after
    the neutral-model practice of Bedau, Snyder and Packard (1998) **[established]**.
-2. **The reference sees the same world.** The reference run receives the same stream of contexts, signals, delays and losses
+2. **The reference sees the same world.** The reference run receives the same stream of contexts, rewards, delays and losses
    (common random numbers), so that the difference is the population's and not the world's. **[adapted]**
 3. **Windows are counted in arrivals, not in time or generations.** The package has no clock and no generations. A window is a
-   fixed number of signals or losses. **[ours]**
+   fixed number of answers, home or lost. **[ours]**
 4. **Several seeds, and the spread.** Report the median and the interquartile range over seeds, never one run. **[ours]**
 5. **No word in place of a number.** "Edge of chaos", "open-ended", "emergent intelligence" and the like are not reported as
    findings. When the evolutionary form of the edge-of-chaos claim was tested again, the original interpretation did not hold
@@ -30,7 +30,7 @@ Three references are used. They remove different things, and they are not interc
 | Reference | What it removes | How it is made | Ledger |
 |---|---|---|---|
 | **Shuffled labels** | the link between a cell and its figure | recompute the measure with the cells' labels permuted at random, many times. The band of the permuted values is chance | [ours] as applied in the origin project; a permutation test in general |
-| **Partial shadows** (`HEREDITY 0`, `INERT 1`) | heredity, or the effect of genes beyond the sown ones | `HEREDITY 0`: a child's genes are drawn fresh, as a sown cell's are. `INERT 1`: genes beyond the sown ones are carried, inherited and lost as usual and do nothing. | [ours], partial forms of the neutral shadow |
+| **Partial shadows** (`HEREDITY 0`, `INERT 1`) | heredity, or the effect of genes beyond the sown ones | `HEREDITY 0`: a child's genes are drawn fresh, as a sown cell's are. `INERT 1`: genes beyond the sown ones are carried, inherited and lost as usual and do nothing. In the package these are the test builds "fresh genes" and "inert genes" ([`axioms.md`](axioms.md)). | [ours], partial forms of the neutral shadow |
 | **Neutral shadow** | selection itself | a second population run beside the real one in which the outcome of every selection event is replaced by chance | [established] Bedau and Packard's shadow, as described by Bedau, Snyder, Packard 1998, and [adapted] as below |
 
 **The neutral shadow, adapted to a population with endogenous death.** In the classic form, every selection event is replaced
@@ -63,7 +63,7 @@ host, and the ledger.
 | Measure | Original definition (origin world) | General form | Ledger |
 |---|---|---|---|
 | **Selfishness** (`aligned`) | over the cells that died in the last hour, the rank correlation between the children a cell bore and what the page would have lost without it (the sum over its pieces of one over their copies, averaged over its life) | the Price selection term for a host-named contribution `z` (section 4.3). The rank correlation is kept as a robust check. | [ours], the general form [established] |
-| **Takeover** | the largest share of the flock whose copy of a gene descends from one cell of an hour before | the same, over a window of arrivals | [ours] |
+| **Takeover** | the largest share of the flock whose copy of a gene descends from one cell of an hour before | the same, over a window of arrivals, read from the gene sources that each `"birth"` event reports | [ours] |
 | **Hoarding** | copies of the commonest and of the rarest piece | for a host that gives cells tokens to carry: the same. Without tokens: the spread of energy among the living (largest share held by the richest tenth). | [ours] |
 | **Healing** | how long a piece that fell to half its mean count takes to come back | arrivals until a measure that a perturbation pushed down recovers 90% of its value before | [ours] |
 | **Migration** | the trip the cells prefer against the trip they fly | the act a cell's genes ask for against the act the world lets it take, where the host can refuse an act | [ours], meaningful only where the world constrains acts |
@@ -154,10 +154,13 @@ in one of three classes of long-term dynamics: none, bounded, unbounded.
   **[established]**.
 - **Cannot show:** unbounded activity in principle. A finite run that looks unbounded may level off later.
 
-### 4.5 Groups, if a host gives places
+### 4.5 Groups, when a host gives places
 
-If a host turns on places (a place that reaches a set size splits in two, and a place chosen by chance is emptied when the
-number of places is at its limit), the Price decomposition gains its between-group term. Group selection then arises from individual births and deaths and population
+A host whose cells answer in the same place through their lives, and whose children answer where their parents did, makes
+groups of cells that meet only among themselves. The Price decomposition then gains its between-group term, taken over places.
+A place that changes from answer to answer, such as the origin world's window in time, makes no groups. Groups that split when full and are removed at random, the form the theory recommends,
+are a documented option and not in the first version ([`boundary.md`](boundary.md), section 3). With them, the between-group
+term is the theory's own. Group selection then arises from individual births and deaths and population
 structure, with no group fitness computed (Traulsen and Nowak 2006) **[established]**. A between-group term that is positive
 for `z` while the within-group term is negative is the signature of conflict between levels. With few groups that term is
 weak: cooperation is favored only if the benefit-to-cost ratio exceeds 1 + n/m, with `n` the largest group size and `m` the
@@ -180,7 +183,7 @@ For every population run, per window and at the end:
 | Measure | Ledger | Source | Can show | Cannot show |
 |---|---|---|---|---|
 | Shuffled labels | [ours] | origin record | a pattern is not random | that selection made it |
-| `HEREDITY 0`, `INERT 1` | [ours] | origin record | whether heredity helps, and whether a gene change is selected | selection as such |
+| `HEREDITY 0`, `INERT 1` (test builds) | [ours] | origin record | whether heredity helps, and whether a gene change is selected | selection as such |
 | Neutral shadow | [established], [adapted] | Bedau, Snyder, Packard 1998 | what chance alone does at this size and turnover | which trait was selected |
 | Persistence filter | [established], [adapted] | Dolson et al. 2019 | what is kept, as against produced | why it is kept |
 | Change, novelty, complexity, ecology | [established], [adapted] | Dolson et al. 2019 | the hallmarks of ongoing novelty and growth | open-endedness |

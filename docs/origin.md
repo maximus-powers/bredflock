@@ -51,7 +51,7 @@ together with a later revision that was modeled and run on a local copy but not 
 | 1 | A cell that does not come back is dead. Nothing on the host rebuilds it. | [established] minimal criterion (Soros and Stanley 2014; Soros, Cheney, Stanley 2016) |
 | 2 | Two cells meet when one lands just after the other. The host holds the last cell to land for a moment. | [adapted] embodied evolution's mating on encounter (Bredeche, Haasdijk, Prieto 2018), with arrival order in place of space |
 | 3 | A child is born only if both cells agree. Each judges its mate by its own genes and its own tally of what it has met. | [established] mutual mating consent (Hraber, Jones, Forrest 1997) |
-| 4 | Energy flows in at a fixed rate and is shared among the living. Every flight costs its bytes. A cell that cannot pay its fare is not sent again. | [established] resource flows (Smith and Bedau 2000, after Holland) and a tax that kills an agent that cannot pay (Hraber, Jones, Forrest 1997) |
+| 4 | Energy flows in and is shared among the living, each paid for the trip it comes home from. Every flight costs its bytes. A cell that cannot pay its fare is not sent again. | [ours] the origin's rule; earlier names: resource flows (Smith and Bedau 2000, after Holland) and a tax that kills an agent that cannot pay (Hraber, Jones, Forrest 1997) |
 | 5 | A child costs three times its bytes: its first flight and two more to start life. Both parents pay, each for the pieces the child takes from it. | [adapted] paying from a reservoir (Hraber, Jones, Forrest 1997) and both parents giving energy (Yaeger 1994). Both parents paying is the later revision. |
 | 6 | A gene is one sentence of two bytes: "when this sense is high, do that act more (or less)". A strand holds any number of them, up to 64. | [adapted] condition-action rules (Bull 2014, after Holland) |
 | 7 | The strand is read in order. One kind of gene is an "if" that sets how much the genes after it count. | [adapted] Holland's nonlinearity, as glossed by Smith and Bedau 2000 |
@@ -258,43 +258,45 @@ The rules that brought losses down (findings 7 to 9) each put the whole's intere
 literature on cooperation and the major transitions, self-restraint alone is not enough and policing must evolve (Frank 1995),
 and the conflict mediators of the transition to multicellular life arose in the evolving groups (Michod 2007)
 **[established]**. Smith and Bedau found that Holland's mechanisms, installed by fiat in Echo, built no complex adaptive
-structures (Smith and Bedau 2000) **[established]**. By that standard, four of the origin rules are the designer's hand. The recommended line for this package takes them out of the sealed core and keeps them as
-laws of the origin project's own world, each in the "ours" ledger with the evidence above.
+structures (Smith and Bedau 2000) **[established]**. By that standard, four of the origin rules are the designer's hand. The
+author's ruling on the boundary ([`position.md`](position.md), section 3) settles where they live: none of them is a law of
+the package, and each is a rule of the origin world, built on the package's concepts ([`boundary.md`](boundary.md)) and kept in
+the "ours" ledger with the evidence above.
 
 - **A child priced by how rare its contents are** (rule 10). Earlier names: fitness sharing, and MONEE's market that weights
   tasks by scarcity (Haasdijk, Bredeche, Eiben 2014). Evidence for: finding 7. Against: it is computed from the host's global
-  count (finding 17) and installs the mediator by hand. Open: the author has not yet ruled on this.
+  count (finding 17) and installs the mediator by hand. On the package it is the origin world's child tariff.
 - **Income paid by what a cell carries** (rule 11). Evidence for: finding 8, the control at 324 ± 10. Against: as above, and
   alone it was no clear help (92 to 102 against 118 to 134, within what a change of page moved the figures that day,
-  *record, §21.4d*). Open: the author has not yet ruled on this.
+  *record, §21.4d*). On the package it is the origin world's reward weight.
 - **Restocking with outsiders** (rule 12). Earlier names: random immigrants, and PolyWorld's floor of random newcomers (Yaeger
-  1994). Evidence for: finding 9. Against: it is random immigrants triggered by an outcome,
-  the designer overruling what the population composed. On the recommended line the host sows explicitly, and each sowing is
-  counted. Open: the author has not yet ruled on this.
+  1994). Evidence for: finding 9. Against: it is random immigrants triggered by an outcome, the designer overruling what the
+  population composed. On the package it is the origin world's explicit, counted call to sow.
 - **The squeeze: the flow tightens while the goal is met** (rule 14). Evidence: it does what it says. Asked to tolerate 14 losses
   an hour, it held the flock near 16 *(record, §21.4h)*. Against: it is a regulator keyed to the designer's goal, and its
-  tolerance is a figure set by hand. If kept, it is fixed once as a world that gets harder while one succeeds, described as the
-  strictness of a minimal criterion (Soros, Cheney, Stanley 2016), never as an "edge of chaos" (Mitchell, Hraber, Crutchfield
-  1993). Open: the author has not yet ruled on this.
+  tolerance is a figure set by hand. On the package it is the origin world changing its flow, described as the strictness of a
+  minimal criterion (Soros, Cheney, Stanley 2016), never as an "edge of chaos" (Mitchell, Hraber, Crutchfield 1993).
 
 Two further rules were chosen by the author for legibility, not effect: aging and the cost of holding energy (rule 13). No cited
-theory needs them, and finding 11 shows no effect on the page. The recommended line leaves them out of the core unless a
-measured run needs them. Open: the author has not yet ruled on this.
+theory needs them, and finding 11 shows no effect on the page. On the package both are the origin world's act tariff.
 
-Both parents paying stays in the core on the recommended line. PolyWorld's parents already both gave energy to a child (Yaeger
-1994). Here the payment is in the flow's currency, and it belongs to the axiom that a child comes only of two cells that agree
+Every flight paid for, and both parents paying (rules 4 and 5), are laws of the package, as the origin algorithm had them. The
+package enforces that each is paid. The prices (a byte of energy a byte flown, three a byte for a child, each parent paying for
+what it gives) are the origin world's tariffs. PolyWorld's parents already both gave energy to a child (Yaeger 1994)
 **[adapted]**.
 
 ## 7. What carries into the package
 
-| From the origin world | In the package's core | Ledger |
+| From the origin world | In the package | Ledger |
 |---|---|---|
 | A ping that does not come back | `lost()`: the cell is dead | [established] minimal criterion |
-| A ping that comes back, paid by the piece | a signal, a weight in a fixed shared flow | [established] reward-proportional fitness, on an [adapted] flow |
-| Two cells on the host together | two signals that arrive one after the other | [adapted] mating on encounter, by arrival order |
-| Consent by each cell's own genes, and both pay | the same | [established] / [adapted] |
-| Strands of sentences, the "if", crossover, slips | the same, with the vocabulary declared by the host | [adapted] |
-| The pieces of the page | nothing by default, at most an optional carried token | [ours] |
-| Rarity price, income by piece, outsiders, squeeze, aging, holding cost | outside the core, as the origin world's own laws | [ours], each Open above |
+| A ping that comes back, paid for its trip by the piece | `home()`: paid the flow times its share; the share, the trip times the pieces carried over their carriers, is the origin world's reward weight | [ours] the origin's income rule; reward-proportional fitness [established] |
+| A fare for every flight, starvation when it cannot be paid | the act tariff, paid at each answer; death when it cannot be paid; the fare's size, aging and the cost of holding are the origin world's | [ours], earlier names Echo's tax and PolyWorld's energy per act |
+| Two cells on the ground together | the answering cell meets the cell held in its place; the hold of 0.04 s is the origin world's place | [adapted] mating on encounter, by arrival order |
+| Consent by each cell's own genes, appeal to the power of choosiness | the same; the appeal (rarity by the cell's own tally) is the origin world's sense | [established] / [ours] |
+| Both parents pay; a child's first flight paid from its price as far as it goes | the same; the price and the split are the origin world's child tariff | [adapted] |
+| Strands of sentences, the "if", crossover, slips, a limit of 64 genes | the same, with the world's senses and acts declared by the host | [adapted] |
+| The pieces of the page and the tally | the payload, which the package never reads | [ours] |
+| Rarity price, income by piece, outsiders, squeeze, aging, holding cost | the origin world's tariffs, reward, sowing and flow ([`boundary.md`](boundary.md)) | [ours], rules of the origin world |
 | The coded flock | a baseline run beside the population | [ours] as a method, see [`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md) |
 | The measures of emergent behavior | the measures, against a neutral shadow | see [`measures.md`](measures.md) |

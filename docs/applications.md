@@ -69,8 +69,8 @@ et al. 2003).
 If the host cares about a property of the whole population and not of each cell, plain individual selection works against
 it. That is the origin project's finding and the prediction of the literature (Waibel, Keller and Floreano 2009, abstract).
 The established fix is aligned credit: pay each actor the difference it makes to the whole (Agogino and Tumer 2004). That fix
-is the designer's hand and switches the conflict off. *Ours:* it is not in the sealed core. A host that wants it uses a
-separately labeled steering layer, or a method built for team credit.
+is the designer's hand and switches the conflict off. *Ours:* the package does not build it in. A host that wants it gives
+it as its reward weight and says so, or uses a method built for team credit.
 
 ### 2.4 Generative and art projects
 

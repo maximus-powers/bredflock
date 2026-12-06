@@ -1,116 +1,167 @@
 # Design
 
-How the package is laid out so that the learning is sealed: what a host project can reach, what it cannot, and why each wall
-stands where it does. This is a design to be built. Nothing in it is implemented yet. The laws it implements are in
-[`axioms.md`](axioms.md), the calls in [`interface.md`](interface.md). Ledgers, as everywhere in these documents:
+How the package is laid out: what is sealed, what a host supplies, what a host can reach, and why each wall stands where it
+does. This is a design to be built. Nothing in it is implemented yet. The laws it implements are in [`axioms.md`](axioms.md),
+the calls in [`interface.md`](interface.md), the line between the package and a host's world in [`boundary.md`](boundary.md),
+and the hosts written to test that line in [`use-cases.md`](use-cases.md). Ledgers, as everywhere in these documents:
 **established**, **adapted**, **ours**.
 
 ## 1. The principle of the layout
 
-The core is the laws of the cells' world and nothing else. A host reaches the world only where a real system would touch a
-living population: it says what the cells can sense, it reads what they do, it reports what happened to them, and it may sow
-new ones. Everything about how cells live, meet, breed, pay and die is the population's affair, behind the wall. **[ours]**: this
-is P1 and P7 of [`position.md`](position.md) turned into module boundaries.
+The package holds laws. A host's world holds tariffs and meaning. **[ours]**: this is the author's ruling on the boundary
+([`position.md`](position.md), section 3).
 
-The wall has a second job. It makes the designer's hand visible. Anything that changes who lives or who breeds and is not one
-of the eight laws can only be added outside the sealed face, in code that says what it is. A reader of a run can then tell a
-result of the laws from a result of a hand.
+The package enforces that every act and every child is paid for, that both parents agree and both pay, that a lost cell is
+dead, that energy enters only as a flow shared by weight, that variation is blind, and that nothing ranks. The host says what
+a reward is, what an act and a child cost, what a cell carries and what a child is given, which sense is a mate's appeal, when
+to sow, and how the flow changes. Everything about how cells live, meet, breed, pay and die, given those answers, happens
+behind the wall.
+
+A concept crosses the wall only if the origin project and at least one unrelated use need it. Machinery that changes nothing in
+how cells live (the read-out, saving, seeds, events, measures, the time-to-live) is the interface and is judged by whether a
+host needs it.
+
+The wall has a second job. It makes the designer's hand visible. A host can steer a population only through what it supplies:
+its tariffs, its rewards, its appeal, its places, its payloads, its sowings and its flow. Each of these is a named function or
+a counted call, so a reader of a run can tell the laws' part from the world's part. That is also why the origin project's rules
+moved out of the package and into its world: there they are visible as that world's choices, and the package's laws are the
+same for every host.
 
 ## 2. Files
 
 | Path | What it holds | Reachable from a host |
 |---|---|---|
-| `src/index.js` | `flock(options)` and `flock.from(saved)`: the sealed face. | Yes. The package's main export. |
-| `src/rng.js` | The seedable random source. Every draw in the package goes through it. | Through `parts` only. |
-| `src/strand.js` | Genes: how a strand is read against senses (in order, with "if" genes), how two strands cross, slip, double, drop and change kind. | Through `parts` only. |
-| `src/life.js` | The laws: the flow and the tax, death, meeting by order of answers, consent, payment, birth, places. Holds the population. | No. |
+| `src/index.js` | `flock(options)` and `flock.from(saved, options)`: the sealed face. Checks every option and every value a hook returns. | Yes. The package's only export. |
+| `src/rng.js` | The seedable random source. Every draw in the package goes through it. | No. |
+| `src/strand.js` | Genes: how a strand is read against senses, in order, with "if" genes. How two strands cross, slip, double, drop and change kind, with where each gene came from; `kin`; a strand's hash. | No. |
+| `src/life.js` | The laws: income, fares, death, meeting, consent, payment, birth, sowing, the time-to-live, the four test builds. Holds the population. Calls the host's functions at fixed points. | No. |
 | `src/shadow.js` | The neutral shadow: the same number of births and deaths, falling on cells chosen by chance. | No. Read through measures. |
-| `src/measures.js` | Activity statistics, persistence-filtered metrics, Price decomposition. Reads, never writes. | Through `pop.measures()`, and through `parts`. |
-| `src/parts.js` | Re-exports `rng`, `strand` and `measures` for worlds with other laws. | Yes, as `bredflock/parts`. |
-| `examples/origin/` | The origin project's world, written on `parts` with its own laws. | It is an example, not the package. |
+| `src/measures.js` | Activity statistics, persistence-filtered metrics, the Price decomposition. Reads, never writes. | Through `pop.measures()`. |
+| `examples/origin/` | The origin project's world, written on the package, with all of its own rules in one world file, and a fast-time world to run it in. | An example, and the package's proof (section 6). |
+| `examples/uses/` | The five hosts of [`use-cases.md`](use-cases.md), each with a small made-up world so it runs. | Examples. |
 | `examples/baselines/` | Uniform random, (1+1)-ES, sliding-window Thompson sampling, a steady-state GA on the same genome. | Examples. |
 
-`package.json` exports `.` and `./parts`, and nothing else. There are no dependencies, no install scripts, no build step, and
-no access to the network, the file system, timers or `eval`. The core takes numbers and gives numbers. Saving is a value the
-host stores where it likes. **[ours]**: a component that might sit in a control path should be inert, pinned and vendored
-([`applications.md`](applications.md), section 3). The package stays `"private": true` until the experiment in
-[`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md) has a result.
+`package.json` exports `.` and nothing else. There are no dependencies, no install scripts, no build step, and no access to the
+network, the file system, timers or `eval`. The package takes numbers and calls the host's functions, and gives numbers back.
+Saving is a value the host stores where it likes. **[ours]**: a component that might sit in a control path should be inert,
+pinned and vendored ([`applications.md`](applications.md), section 3). The package stays `"private": true` until the
+experiment in [`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md) has a result.
 
-## 3. What a host can reach
+## 3. What a host supplies
+
+Each row is one concept of [`boundary.md`](boundary.md). Each has a plain default, so a host that supplies nothing still runs.
+
+| The host supplies | How | Why this is the host's |
+|---|---|---|
+| Senses | Names, each with an optional range that the package scales to 0..1. At an act, the host gives their values. At a meeting, a function `meet(a, b)` gives what each cell senses of the other. | The host is the only one who knows its world. This is also the honest ceiling: the cells combine the senses they are given and cannot invent new ones (Taylor 2015, requirement 2, asks for more, and the design does not claim it). |
+| Acts | Names, each with a base, a span (how far one full gene moves it), bounds and a slip. | The host must be able to use what a cell does. The base and span fix the scale once, so no host tunes gene units. |
+| The appeal | The name of one sense. | What makes a mate worth bearing with is a meaning of the world. The law (appeal to the power of choosiness, both must agree) is the package's. |
+| Tariffs | `tariff.act(cell)` and `tariff.child({ a, b, child })`, each returning a price. An infinite child price forbids the child. | A price is a fact of the host's world: bytes on a wire, a battery's charge, a request's cost. The law that every price is paid is the package's. |
+| Rewards | A weight given with an answer, or a function `reward.weight(cell)` and, if the host knows it, `reward.total()`. | What counts as doing well is the host's goal, and it enters here and nowhere else. The law (a flow shared by weight, paid at the answer) is the package's. |
+| Payloads | Any value a cell carries. `birth({ a, b, child })` returns the child's. | The package never looks inside. What a child is given, and whether it inherits anything its parents learned, are the world's. |
+| The flow and the purse | `flow` at creation and `pop.flow = x` at any time. `purse` once. | The flow is the world's supply of energy. How it changes is the world's. Every change is counted and emitted. |
+| Places | `place` with an answer. | Where cells meet is a fact of the world: a region of an arena, a server, a window in time. |
+| Sowings | `pop.sow(n, { genes?, energy?, payload? })`. | Cells from nothing are the one thing a living population cannot make for itself. The host decides when and with what, and every sowing is counted. |
+
+## 4. What a host can reach, and what it cannot
 
 | The host can | How | Why this is a door and not a hole |
 |---|---|---|
-| Declare senses | Names, each with an optional range. The core scales them to 0..1. | Senses are the host's world as a cell perceives it. The vocabulary must come from somewhere, and the host is the only one who knows its world. This is also the honest ceiling: the cells combine the senses they are given and cannot invent new ones (Taylor 2015, requirement 2, asks for more, and the design does not claim it). |
-| Declare acts | Names, each with a base value and a span (how far one gene moves it), and optional bounds. | The host must be able to use what a cell does. The base and span fix the scale once, so no host tunes gene units. |
-| Ask for a cell and give it senses | `pop.ask()`, then `cell.act(senses)`. | The host owns time and the number of acts in flight (PettingZoo's stance). It does not choose which cell: see section 4. |
-| Answer | `cell.signal(x?)` (came back, with an optional weight) or `cell.lost()`. | This is the world speaking. It is the only channel through which the host's purpose enters, and law 3 confines it to a weight on income. |
+| Ask for a cell and give it senses | `pop.ask()`, then `cell.act(senses)`. | The host owns time and the number of acts in flight (PettingZoo's stance). It does not choose which cell. A host may take every free cell at once and use them in its own order. |
+| Answer | `cell.home({ reward?, place? })` or `cell.lost()`. | This is the world speaking. |
+| Read a cell, or all of them | A read-only view by id, or `pop.cells()` for the living: id, answers survived, energy, genes, parents, payload, and its acts on any senses. | A tariff that charges for holding energy must see the energy. A host that sows again after an extinction must see the strands. A view changes nothing, and `reward.weight` already sees every cell. |
+| Read and change the flow | `pop.flow`. | The flow is the world's. Each change is counted. |
 | Set a time-to-live | Per population, optionally per ask. | Answers that never come must end somewhere, or handles leak and the dead stay alive. |
-| Declare the flow | Once, at creation. | The flow is a fact of the host's world, like the rate at which resources are added to a site in Echo. It is the one size the host sets, and the population's size follows from it and from the laws. It cannot be changed during a run: a changing flow keyed to an outcome is the squeeze, which is outside the core. |
-| Sow | `pop.sow(n, { genes? })`, counted and reported. | Cells from nothing are the one thing a living population cannot make for itself. The host decides when, and every sowing is on the record. This is the author's rule that the host is a seed bank and not a keeper **[ours]**. |
-| Turn on places | Once, at creation: the split size and the number of places. Read `cell.place`. | The one structural option the theory recommends (Traulsen and Nowak 2006). A host may route a cell's act by its place. It cannot move a cell. |
-| Read marks | `cell.mark`. | A mark is public by nature: other cells read it. A host that reads it learns nothing a cell could not. |
-| Seed, save, restore | `seed`, `pop.toJSON()`, `flock.from(saved)`. | Reproducible runs. A saved population carries its laws, and a restore under other laws is refused. |
+| Seed, save, restore | `seed`, `pop.toJSON()`, `flock.from(saved, options)`. | Reproducible runs. A saved population carries its laws, and a restore under other laws is refused. |
 | Watch | Events, `pop.census()`, `pop.measures()`, `pop.consult(senses)`. | All read-only. `consult` asks the eldest cells to act and charges, ages and pairs no one. |
-
-## 4. What a host cannot reach, and why each wall is there
+| Choose a test build | `test` at creation. | One of four closed controls, recorded in the laws and named in every event (see [`axioms.md`](axioms.md)). |
 
 | Sealed | What the host would do with it | Why the wall is here |
 |---|---|---|
-| Which cell answers an ask | Hand favored cells more acts, which is selection by the back door. | `pop.ask()` hands out the living cell that has waited longest. That order is fair and blind to genes, so the core's only selection stays death and consent. |
-| Who meets whom | Pair cells it likes. | Meeting is the order of answers. Pairing by a chooser is the selection step the design leaves out (law 4, law 8). |
-| Who breeds | Force or forbid a birth. | Consent is each cell's, by its own genes (law 5, and Soros and Stanley 2014, condition 3). Echo's designers added a rule to stop agents that accept every mate from proliferating (Hraber, Jones and Forrest 1997). Here no such rule exists: if cells that accept everyone spread, that is a result the population meets and the measures report, not one the host prevents. |
-| What a child inherits | Hand a child chosen genes. | Variation is blind (law 7). A host that wants particular genes in the population can sow them, and the sowing is counted. |
-| A cell's energy | Pay or fine a cell directly. | Income comes only from the flow by the signal's weight (laws 2 and 3). Direct payment is the designer's credit assignment, which belongs in a separate module if anywhere ([`axioms.md`](axioms.md), "not in the core"). A cell's wealth appears to the host only in aggregate, in the census. |
-| The laws and their constants | Change them mid-run, or by the result of a run. | One history, one algorithm **[ours]**. Constants are fixed before the first experiment and recorded in every saved population. |
-| The tax, the price of a child, the rates of variation | Tune them per task. | A law tuned to a task is the designer's hand. If a world needs other laws, it is another world, built on `parts`. |
+| Which cell answers an ask | Hand favored cells more acts, which is selection by the back door. | `pop.ask()` hands out the living cell that has waited longest. That order is blind to genes. |
+| Who meets whom | Pair cells it likes. | Meeting is the order of answers within a place (law 4). |
+| Who agrees | Force or forbid a birth for a pair. | Consent is each cell's, by its own genes (law 5). The host names the appeal, which applies to every pair alike. |
+| What a child's genes are | Hand a child chosen genes. | Variation is blind (law 8). A host that wants particular genes in the population can sow them, and the sowing is counted. |
+| A cell's energy | Write it. | Energy moves only by the flow and the tariffs (laws 2, 3 and 6). |
+| The laws and their constants | Change them mid-run, or by the result of a run. | One history, one algorithm **[ours]**. |
+
+The package refuses, and leaves the population as it was before the call, every value that would open the sealed part
+directly: a price that is negative or not a number, an infinite act price, a weight or a total that is negative or not a
+number, and a share above one is cut to one. These checks cost the origin world nothing.
 
 ## 5. What the wall cannot stop
 
-The walls are a contract enforced by the shape of the API. They stop accidents and make the hand visible. They do not stop a
-host that means to steer.
+The walls are a contract enforced by the shape of the interface. They stop accidents and make the hand visible. They do not
+stop a host that means to steer, because a tariff, a weight, a place and an appeal are the host's, and a host computes them
+from a cell. Each way below was found by writing a host ([`use-cases.md`](use-cases.md)). Where it cannot be closed without
+taking away what the origin world needs, the record shows it instead.
 
-- A host owns the order of its answers, because it owns time. Holding one answer back changes who meets whom. That is the
-  host's world acting, and it is allowed, but a host that times answers in order to pair cells has written a selection step.
-- A host can report a loss that did not happen. `lost()` is a claim about the world. A host that calls it on cells it judges
-  weak has written truncation selection.
-- A saved population is data. A host can edit it before restoring. The restore checks the shape and the laws, not where the
+- **A tariff can judge.** A price keyed to a cell's genes is selection written as a price. A large finite act price kills a
+  cell the host dislikes, logged as hunger: the `"death"` event carries the price and the energy, and the census counts deaths
+  where the price was above the purse. The origin world's price on rarity sits between a fact and a judgment: it is computed
+  from a fact (how many cells carry each piece), and it was put there to favor the cells the page needed.
+- **A child tariff can screen.** It sees the child's genes and payload. The child's view has no `acts()`, so testing a child's
+  policy takes reading its genes by hand, but a host can still do it. A child price of zero breeds for free, and its first act
+  is then unpaid (law 3).
+- **A weight can rank.** A reward that compares cells is relative fitness, and a difference reward removes the conflict between
+  levels by construction (Agogino and Tumer 2004) **[established]**. A total below the real sum pays more than the flow. The
+  share is cut at one, and the census reports income against the flow so that it shows.
+- **Places and the appeal can pick mates.** A place keyed to two chosen cells puts them alone together, and an appeal of exactly
+  1 or 0 makes the choice for them, whatever their choosiness. The `"meet"` event carries the place and both appeals, and the
+  census reports how many cells each place has held and how often an appeal was exactly 0 or 1.
+- **A sowing can copy.** A host can sow copies of the cells it ranks highest, with energy it chooses. The origin world must
+  sow copies of a pool of strands after its flock dies, so copies are not refused. Each copy is marked in the `"sown"` event,
+  and sown energy is counted apart from income.
+- **A host owns the order of its answers**, because it owns time. Holding one answer back changes who meets whom.
+- **A host can report a loss that did not happen.** A host that calls `lost()` on cells it judges weak has written truncation
+  selection.
+- **A saved population is data.** A host can edit it before restoring. The restore checks the shape and the laws, not where the
   data came from.
 
-Each of these is the host leaving the method. The README says so in one line, and a run produced that way is not evidence
-about these laws.
+Each of these is the host leaving the method or choosing a world. The README says so in one line, and the documents file each
+world's choices in the ours ledger with their evidence.
 
-## 6. Worlds with other laws: `parts`
+## 6. The proof: the origin world on the package
 
-Some worlds need laws the core does not have. The origin project's world is the first: its cells carry pieces of a page, learn
-a tally of what they meet, pay by the byte for each flight, and live under the four rules that the theory files as the
-designer's hand (a child priced by rarity, income by piece, restocking with outsiders, the squeeze), together with aging and a
-cost on holding energy. Open: the author has not yet ruled on this.
+The origin project's flock is the first world written on the package, and it is the test the package must pass. Its world
+file holds all of its own rules and nothing of them is in the package: pieces and the tally of pieces met (payload), income by
+piece and pay for the trip (reward weight), a child priced by rarity and no child when there is no room on the wire or the page
+is not whole (child tariff), the fare, aging and the cost of holding energy (act tariff), the squeeze (changing the flow),
+restocking with outsiders and a whole flock from the gene pool (sowing), and the hold on the last cell to land (place).
+[`boundary.md`](boundary.md), section 4, gives each in host code. **[ours]**.
 
-Such a world is written on `bredflock/parts`: the same random source, the same strand reading and crossing, the same measures,
-with its own economy and its own rules about matter. Two things follow. **[ours]**.
+1. **The target is the origin model run beside the rebuild**, on the same seeds, the same simulated world and the same
+   settings, over hours 3 to 8 of 8 on six seeds. The rebuilt flock must match it within the run-to-run spread on page losses an
+   hour, living cells and births an hour. A figure from the record is not the target: the same setting has measured differently
+   on another day. Run at its own defaults, the model gives 9.2 ± 2.0 page losses an hour, 57.6 cells and 51,800 births an hour
+   *(origin model, rerun)*. If a law as documented makes the match impossible, the law is wrong and is corrected here before any
+   other experiment. One law already was: a refusal of children priced below their first act gave 92 ± 24 losses an hour, and
+   law 3 now pays a child's first act as far as its price goes.
+2. **The model, not the engine that flew.** The engine took the held parent's part of a child when that cell next landed, and
+   floored its energy at zero then. It also computed the in-flight sense `rare` before the landing's meeting. The package takes
+   the part at once, as the model did, and the rebuild computes `rare` after the meeting, as the model did. The flock as it flew
+   differs from the rebuild in these two ways.
+3. **Within spread, not draw for draw.** The package draws consent, then the child's genes, then asks the host for the payload
+   and the price. The model checked whether the page was whole after consent and before the genes. The distributions are the
+   same, and the seeds do not give the same runs.
+4. A run of the origin world is a run of the package with that world's tariffs and rewards. Its measures say so. The documents
+   never report an origin-world result as a property of the package's laws alone.
 
-1. The shared parts are tested by the origin world itself. Written on `parts`, the origin world must match the origin project's
-   own model within run-to-run spread on the same seeds. That is the proof that the strand and the inheritance in this package are
-   the ones the origin project's findings were made with.
-2. A run made on `parts` is not a run of the core. Its measures say which laws produced it. The documents never report an
-   origin-world result as a property of the core.
-
-## 7. A separate module for the designer's credit, if it ships
-
-Paying each cell the difference it makes to a whole-population score (Agogino and Tumer 2004, *Evaluation functions for
-multi-rover systems*) is the most direct tool for aligning the cells with the whole **[established]**. It is also the end of the
-conflict between levels that the measures exist to show. If it ships, it is `bredflock/steer`, its first line says "designer's
-credit assignment: switches off emergent conflict between levels", and a population built with it records that in its laws.
-It is not in the first build.
-
-## 8. Choices in this design that rest on nothing yet
+## 7. Choices in this design that rest on nothing yet
 
 These are **[ours]** and untested. Each is named so that the experiments can test it.
 
 - Handing out the cell that has waited longest. An alternative is a draw by chance. Both are blind to genes.
 - The default time-to-live of ten times the living population, counted in answers.
-- Consulting the eldest cells for the read-out, and combining their acts by the median.
-- The tax per answer as the only cost of living, with no separate fare per act. A cell that waits pays the same as one that
-  acts. This is what makes the size settle (more cells, more tax per answer, the same flow), and it differs from the origin
-  project, where a cell paid per flight.
-- A signal weighed against an exponential mean of recent signals. Income is then conserved on average, not exactly.
+- Consulting the eldest cells for the read-out, and combining their acts by the median. In a world where doing nothing is safe,
+  the eldest are the least active cells, not the best.
+- The default tariffs (an act costs 1, and 1/64 more for each gene, and a child costs three times its first act, half from each
+  parent). The ratio of three is the origin world's, where a child cost three bytes for each byte it flew as and a flight one.
+  The cost of genes stands in for the origin world's two bytes a gene.
+- The default appeal, `unlike` (one less `kin`). A cell then prefers mates whose strands differ from its own, and choosiness
+  decides how strongly. Three of the five hosts used it without choosing it. The origin world's first rule for consent judged
+  how unlike two loads were. This default judges how unlike two strands are, so that choosiness has something to act on.
+- The default sowing (one `always` gene to each act, strengths drawn from −0.5 to 0.5).
+- A sown cell's first act paid as far as its energy goes, the rule the origin used for children. The origin's sown cells had a
+  free first act, so either rule reproduces it.
+- The share cut at one, and the census's report of income against the flow.

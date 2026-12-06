@@ -17,7 +17,7 @@ project's record (see [`origin.md`](origin.md)).
 
 ### Candidate 1. A population behind an asynchronous callback, run beside a mathematical baseline, with the conflict between levels measured
 
-**Claim.** An embodied-evolution population that lives behind an asynchronous act-and-signal callback, where two cells meet when
+**Claim.** An embodied-evolution population that lives behind an asynchronous act-and-answer callback, where two cells meet when
 their outcomes arrive one after the other, where both parents must consent and both pay, and whose genes are stacked
 condition-action sentences gated in order, can be run beside a coded mathematical baseline inside a live system, and the
 conflict between the cells' lines and the whole can be measured there as a Price decomposition against a neutral shadow.
@@ -27,8 +27,8 @@ conflict between the cells' lines and the whole can be measured there as a Price
 
 | Prior work | What it shares | How this differs |
 |---|---|---|
-| Embodied evolution: mEDEA and its task-driven variant MONEE (Bredeche, Haasdijk, Prieto 2018; Haasdijk, Bredeche, Eiben 2014) | decentralized, on-line, mating on encounter, environment-driven survival | meeting is by arrival order behind a callback, not by place. Parents consent by their own genes and pay. MONEE's only baseline is random parent selection. Here the baseline is the mathematical answer to the same task, and ordinary learners in the protocol. |
-| Echo (Hraber, Jones, Forrest 1997; Smith and Bedau 2000) | renewing resource, tax, mutual mating consent, paying from a reservoir | Echo had no task and no baseline. Its life history was fixed by the world. Here choosiness, child size and mutation rate are genes. |
+| Embodied evolution: mEDEA and its task-driven variant MONEE (Bredeche, Haasdijk, Prieto 2018; Haasdijk, Bredeche, Eiben 2014) | decentralized, on-line, mating on encounter, environment-driven survival | meeting is by arrival order behind a callback, within a place the host gives, not by position in a shared space. Parents consent by their own genes and pay. MONEE's only baseline is random parent selection. Here the baseline is the mathematical answer to the same task, and ordinary learners in the protocol. |
+| Echo (Hraber, Jones, Forrest 1997; Smith and Bedau 2000) | renewing resource, tax, mutual mating consent, paying from a reservoir | Echo had no task and no baseline. Its life history was fixed by the world. Here choosiness and mutation rate are genes, and so is any act a host reads at a birth (in the origin world, child size). |
 | PolyWorld (Yaeger 1994) | both agents express mating, both parents give energy by a gene, mutation rate as a gene, energy for every act | PolyWorld has no outside task and no baseline, and its agents are neural networks, not rule strands |
 | Learning classifier systems (Bull 2014) | populations of condition-action rules sharing a currency | here a whole rule list is one individual, read in order with gates, and nothing estimates fitness |
 | ELSA (Menczer, Degeratu, Street 2000, abstract only) | local selection on finite shared resources, no global ranking | the abstract describes no consent, joint payment or rule strands |
@@ -124,10 +124,11 @@ earned later by the child. That is a narrow variation on known credit assignment
 
 **Problem with the claim.** The price is computed by the world from a global count of carriers. It is conflict mediation
 installed by the designer, of the kind Smith and Bedau (2000) found built nothing in Echo, and it contradicts the author's own principle
-that learning is local. On the recommended line it leaves the sealed core and lives on as a law of the origin world.
-Open: the author has not yet ruled on this.
+that learning is local. By the author's ruling on the boundary ([`position.md`](position.md), section 3) it is not a law of
+the package. It is the origin world's child tariff, and any host can place a price at the decision the same way
+([`boundary.md`](boundary.md)).
 
-**Experiment.** On a task with a whole-population goal, compare three placements of the same signal: a price on the parent's
+**Experiment.** On a task with a whole-population goal, compare three placements of the same reward, each built as a host world on the package: a price on the parent's
 choice, an income to the child, and a difference reward. Equal total payment, the full shadow, ten or more seeds.
 
 **Result that would sink it.** The difference reward, or the income to the child at a matched scale, does as well. Then the
@@ -154,8 +155,8 @@ from about 3,000 an hour to a few hundred, the host's copying between groups did
 *(record, §21.4c)*. The bandwidth held too few copies of the page for groups to be whole by their own births.
 
 **Experiment.** First, a formal statement: what "a group pays" and "a group consents" mean when the same rules are applied one
-level up. Then an optional `place` in the package, with groups that split and die, and the between-group Price term against the
-shadow ([`measures.md`](measures.md), section 4.5).
+level up. Then groups that split and die, documented in the package as an option and not yet built, and the between-group
+Price term against the shadow ([`measures.md`](measures.md), section 4.5).
 
 **Result that would sink it.** No formal statement makes the cell laws apply to groups without a new rule. Or the
 between-group term stays at chance under every setting the author is willing to fix in advance.
@@ -172,8 +173,9 @@ between-group term stays at chance under every setting the author is willing to 
   says local selection applies minimal selection pressure (Menczer, Degeratu, Street 2000, abstract). The protocol may move
   this. Today it is not a claim.
 - **A built-in sense of a mate's standing.** Proposed in an earlier design as the one new idea. It hands each cell an oracle of
-  its mate's fitness, which makes mate choice a selection step done by the cells. It is untested, and this design drops it for
-  a displayed mark whose meaning the cells may or may not come to read. **[ours]**, withdrawn.
+  its mate's fitness, which makes mate choice a selection step done by the cells. It is untested, and the package does not
+  build it in. A host may declare such a sense and name it as the appeal, and its world then has a selection step. **[ours]**,
+  withdrawn.
 - **Rules chosen because a reader recognizes them** (both parents paying, aging, a cost of holding energy). A criterion of
   communication, not a scientific claim. In the origin record they changed the population's shape and not its result
   *(record, §21.4h)*.
@@ -186,13 +188,13 @@ between-group term stays at chance under every setting the author is willing to 
 |---|---|---|
 | No fitness function, and the population is the answer | endogenous fitness (Echo, after Smith and Bedau 2000, and Avida, after Lenski et al. 2003) | [established] |
 | A cell that does not come back is dead | minimal criterion (Soros and Stanley 2014; Soros, Cheney, Stanley 2016) | [established] |
-| A fixed inflow; living costs | flows and a tax (Smith and Bedau 2000, after Holland; Hraber, Jones, Forrest 1997) | [adapted]: the step is one answer, and the tax grows with strand length |
+| Energy enters as a flow; every act is paid for | flows and a tax (Smith and Bedau 2000, after Holland; Hraber, Jones, Forrest 1997); energy per act (Yaeger 1994) | [ours] as the origin algorithm's rule, with these earlier names: a cell is paid at its own answer and pays the host's tariff for its next act |
 | Mating only when both agree | mutual mating consent (Hraber, Jones, Forrest 1997; Yaeger 1994) | [established] |
 | Both parents pay | both parents giving energy by a gene (Yaeger 1994) | [adapted] |
 | Meeting by arrival order | mating on encounter, with time order for space (Bredeche, Haasdijk, Prieto 2018) | [adapted] |
 | Strands of condition-action sentences, an "if" gating the rest | classifier rules (Bull 2014); Holland's nonlinearity (via Smith and Bedau 2000) | [adapted] |
 | Crossover, duplication, change of kind, a gene for the mutation rate | crossover and a mutation-rate gene (Yaeger 1994); insertions and deletions (Ray 1992); variation and innovation (Banzhaf et al. 2016, abstract) | [established] |
-| Restocking with outsiders after a loss (origin world) | random immigrants; PolyWorld's floor of random newcomers (Yaeger 1994) | [ours] as the origin world's rule, triggered by outcome, the designer's hand; the technique itself has these earlier names |
-| A child priced by rarity; income by piece (origin world) | fitness sharing; MONEE's market (Haasdijk, Bredeche, Eiben 2014) | [ours] as the origin world's rules, the designer's hand; the idea has these earlier names |
+| Restocking with outsiders after a loss (origin world) | random immigrants; PolyWorld's floor of random newcomers (Yaeger 1994) | [ours] as the origin world's call to sow, triggered by outcome; the technique itself has these earlier names |
+| A child priced by rarity; income by piece (origin world) | fitness sharing; MONEE's market (Haasdijk, Bredeche, Eiben 2014) | [ours] as the origin world's child tariff and reward weight; the idea has these earlier names |
 | A proposed score with a cell less the score without it | difference reward (Agogino and Tumer 2004) | [established] |
 | Cells favoring their own line over the whole | levels of selection (Okasha 2005; Waibel, Keller, Floreano 2009) | [established] prediction, [ours] as a measurement |
