@@ -4,7 +4,9 @@
   "private": true,
   "description": "Evolution without a fitness function: a population that lives inside a running system and adapts to whatever signal it is given.",
   "type": "module",
-  "exports": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
   "files": ["src", "README.md", "docs"],
   "engines": { "node": ">=18" },
   "scripts": { "test": "node --test" }

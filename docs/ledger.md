@@ -82,6 +82,7 @@ leaves the origin world able to rebuild its rules exactly, except where the row 
 | Negative or non-numeric prices and weights are refused, and so is an infinite act price. | A host could otherwise pay a chosen cell from outside the flow, or kill one and log it as hunger. | None: the origin's prices and weights are finite and positive. |
 | A child's view in the birth hook and the child tariff has no `acts()`. | It makes screening a child by its policy harder. | None: the origin world reads the child's genes and payload only. |
 | Defaults for tariffs, sowing and the appeal. | A host may give none. | None: the origin world gives its own. |
+| The purse bounds income only (law 2). | A cell given more than the purse at its birth or sowing keeps it. | The model sets energy to `min(purse, energy + pay)`, cutting such a cell down when next paid; the package pays it nothing and does not cut it. Not measured on its own. |
 
 The engine that flew differed from the model in two ways the package does not follow: it took the held parent's part at that
 parent's next landing, flooring its energy at zero, and it computed the in-flight sense `rare` before the landing's meeting. The
@@ -101,7 +102,7 @@ rare pieces, pay by bytes with no weight, the sense of how full the wire is) are
 | Host owns time and stopping | No step function, no budget, no stop rule inside the package. | established | PettingZoo's agent-environment cycle (PettingZoo AEC API). | Interface |
 | Read-out by consultation | Ask the eldest living cells to act on given senses, and combine their acts. No energy, no age, no meeting, no answer. | ours | A population as output is useful only with a way to query it (pyribs documentation). Eldest means survived longest, not best, and in some worlds it means least active. | Interface |
 | Act log | Every act is reported with the cell, its strand's hash and the values. | established | Logged contextual-bandit data, as in Vowpal Wabbit (Vowpal Wabbit tutorial). | Interface |
-| Events and census | Meetings with their place and appeals, births with each gene's source, poor pairs, deaths with cause (and, for starvation, price and energy), sowings with copies and energy, changes of the flow, extinction. Size, energy, income against the flow, gene frequencies, lineages, cells per place. | established | Loggers and status in EvoTorch, probes in LEAP, statistics in DEAP (EvoTorch guide; LEAP documentation; DEAP documentation). The audit fields were added where a host written to test the boundary found a way into the sealed part ([`design.md`](design.md), section 5). | Interface |
+| Events and census | Meetings with their place and appeals, births with each gene's source, poor pairs, deaths with cause (and, for starvation, price and energy), sowings with copies and energy, changes of the flow, extinction. Size, energy, income and the shares paid, gene frequencies, appeals of exactly 0 or 1. | established | Loggers and status in EvoTorch, probes in LEAP, statistics in DEAP (EvoTorch guide; LEAP documentation; DEAP documentation). The audit fields were added where a host written to test the boundary found a way into the sealed part ([`design.md`](design.md), section 5). | Interface |
 
 ## Measures
 

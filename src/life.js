@@ -1,0 +1,410 @@
+// The population and the laws it lives by (axioms.md): 1, a cell dies only when the world takes it (lost, unanswered,
+// starved); 2, energy enters only as a flow, shared by weight at a cell's own answer; 3, every act is paid for at the
+// answer before it; 4, the answering cell meets the cell held in its place; 5, both agree, each with chance appeal ^ choosy;
+// 6, both parents pay; 8, the child's genes are made blind; 9, nothing ranks; 10, only the host sows, and it is counted.
+// Laws 7 and 8 are read and made in strand.js.
+
+import { source } from "./rng.js"
+import { ACTS, MOST, KIND, UNEVEN, ALWAYS, CHOOSY, MUT, read, cross, kin, sown, hash, fail } from "./strand.js"
+
+const AGE = 64, TTL = 10, HOST = ACTS.length
+const ONE = Symbol("the one place")
+
+// What a saved population records and a restore compares: change any law or constant and this must change.
+export const LAWS = { laws: 1, genes: MOST, kind: KIND, uneven: UNEVEN, acts: ACTS, age: AGE, ttl: TTL }
+
+const amount = (x, what) => (Number.isFinite(x) && x >= 0 ? x : fail(`${what} must be a finite number, zero or more, not ${x}`))
+
+function median(xs) {
+  xs.sort((p, q) => p - q)
+  return (xs[(xs.length - 1) >> 1] + xs[xs.length >> 1]) / 2
+}
+
+export function life(V, h, o, saved) {
+  const r = source(o.seed), cells = new Map(), free = new Set(), places = new Map(), listeners = new Map(), pending = []
+  let clock = 0, next = 0, flow = o.flow, busy = false
+  let counts = {
+    births: 0, refused: 0, poor: 0, lost: 0, unanswered: 0, starved: 0, overPurse: 0, sowings: 0, sown: 0,
+    sownEnergy: 0, copies: 0, income: 0, shares: 0, flows: 0, meetings: 0, appealZero: 0, appealOne: 0, clamped: 0,
+  }
+
+  // ---- events: delivered after the call that made them has finished, and a listener that throws stops nothing --------
+  const emit = (name, data) => pending.push([name, o.record.test ? { ...data, test: o.record.test } : data])
+  function flush() {
+    while (pending.length) {
+      const [name, data] = pending.shift()
+      for (const fn of [...(listeners.get(name) ?? [])]) {
+        try {
+          fn(data)
+        } catch {}
+      }
+    }
+  }
+
+  // Every call that changes the population runs here. A hook that throws, or returns a value refused, leaves the
+  // population as it was before the call: the clock, the counts, the random state and every cell touched are put back,
+  // and only this call's events are dropped. A listener's call runs while the events of the call before it are still
+  // being delivered, and those are not this call's to drop.
+  function atomic(fn) {
+    if (busy) fail("a hook may not change the population")
+    const mark = pending.length, was = { rng: r.state(), clock, next, counts: { ...counts } }, copies = new Map()
+    const touch = c => {
+      if (!copies.has(c)) copies.set(c, { ...c })
+      return c
+    }
+    let out
+    busy = true
+    try {
+      out = fn(touch)
+    } catch (e) {
+      r.set(was.rng)
+      clock = was.clock
+      next = was.next
+      counts = was.counts
+      pending.length = mark
+      for (const [c, k] of copies) Object.assign(c, k)
+      throw e
+    } finally {
+      busy = false
+    }
+    flush()
+    return out
+  }
+
+  // ---- what a cell senses: the built-in senses, then the host's, scaled to 0..1 and clamped ----------------------------
+  function sensing(c, given, other) {
+    const on = V.senses.map(() => 0)
+    let clamped = 0
+    on[ALWAYS] = 1
+    on[1] = c.answers / (c.answers + AGE)
+    on[2] = c.energy / (c.energy + o.rich)
+    if (other) {
+      on[3] = kin(c.genes, other.genes)
+      if (V.unlike) on[4] = 1 - on[3]
+    }
+    if (given != null && typeof given !== "object") fail("senses must be an object of values")
+    for (const name in given) {
+      const [i, lo, hi] = V.ranges.get(name) ?? fail(`undeclared sense "${name}"`), x = given[name]
+      if (!Number.isFinite(x)) fail(`sense "${name}" must be a finite number, not ${x}`)
+      const y = (x - lo) / (hi - lo)
+      if (y < 0 || y > 1) clamped++
+      on[i] = Math.min(1, Math.max(0, y))
+    }
+    return { on, clamped }
+  }
+  const acts = (c, on) => read(c.genes, on, V, o.test)
+  const named = (values, from) => Object.fromEntries(V.acts.slice(from).map((t, i) => [t.name, values[from + i]]))
+
+  // ---- read-only views. `acts` is a function of senses, or the values read at a meeting, or absent for a child -------
+  function view(c, read) {
+    const v = {
+      get id() { return c.id },
+      get answers() { return c.answers },
+      get energy() { return c.energy },
+      get weight() { return c.weight },
+      get parents() { return c.parents && [...c.parents] },
+      get born() { return c.born },
+      get genes() { return c.genes.map(([s, a, w]) => [V.senses[s], V.acts[a].name, w / 127]) },
+      get payload() { return c.payload },
+    }
+    if (read === undefined) v.acts = senses => named(acts(c, senses === undefined ? null : sensing(c, senses).on), HOST)
+    else if (read) {
+      const { if: _, ...all } = named(read, 0)
+      v.acts = Object.freeze(all)
+    }
+    return Object.freeze(v)
+  }
+
+  // law 3: the price of a cell's next act
+  const fare = c => amount(h.act(view(c)), "an act's price")
+
+  // law 1: the world takes a cell. It leaves its place, and the last death is the extinction.
+  function die(c, cause, extra) {
+    cells.delete(c.id)
+    free.delete(c.id)
+    c.flight = null
+    if (places.get(c.place) === c) places.delete(c.place)
+    counts[cause]++
+    emit("death", { id: c.id, cause, answers: c.answers, ...extra })
+    if (!cells.size) emit("extinct", { answers: clock })
+  }
+
+  // law 1: an act whose answer has not come within its time-to-live, counted in answers
+  function expire() {
+    for (const c of cells.values()) if (c.flight && c.flight.deadline <= clock) die(c, "unanswered")
+  }
+
+  // the default sowing: always to each host act, then to choosy, as the origin sowed trip, stray and choosy
+  function sowing() {
+    const genes = []
+    for (let a = HOST; a < V.acts.length; a++) genes.push([ALWAYS, a, r.near((r.next() - 0.5) * 127)])
+    genes.push([ALWAYS, CHOOSY, r.near((r.next() - 0.5) * 127)])
+    return genes
+  }
+  const born = (genes, parents) => ({ id: next++, genes, energy: 0, answers: 0, weight: 1, parents, born: clock, payload: undefined, flight: null, place: undefined })
+
+  // ---- the answer "came home": the five steps, in the origin's order -------------------------------------------------
+  function home(c, reward, place, touch) {
+    touch(c)
+    if (reward !== undefined) amount(reward, "a reward")
+
+    // 1. the clock and the cell's age move one answer
+    clock++
+    c.answers++
+
+    // 2. it is paid: the flow times its share, the share at most one; income above the purse is lost (law 2)
+    if (reward !== undefined && !h.weight) c.weight = reward
+    const w = h.weight ? (c.weight = amount(h.weight(view(c)), "a weight")) : c.weight
+    let total = 0
+    if (h.total) total = amount(h.total(), "a total")
+    else for (const x of cells.values()) total += x === c ? w : h.weight ? amount(h.weight(view(x)), "a weight") : x.weight
+    const share = w > 0 ? Math.min(1, w / total) : 0
+    counts.shares += share
+    if (c.energy < o.purse) {
+      const e = Math.min(o.purse, c.energy + flow * share)
+      counts.income += e - c.energy
+      c.energy = e
+    }
+
+    // 3. it meets the cell held in its place, if that is not itself (law 4); both must agree (law 5)
+    const b = places.get(place), out = { met: null, child: null, starved: false }
+    let child = null
+    if (b && b !== c) {
+      touch(b)
+      out.met = b.id
+      counts.meetings++
+      const told = h.meet ? h.meet(view(c), view(b)) : []
+      if (!Array.isArray(told)) fail("meet must return [sensesOfA, sensesOfB]")
+      const ea = sensing(c, told[0], b), eb = sensing(b, told[1], c), ta = acts(c, ea.on), tb = acts(b, eb.on)
+      const pa = ea.on[V.appeal], pb = eb.on[V.appeal]
+      counts.clamped += ea.clamped + eb.clamped
+      counts.appealZero += (pa === 0) + (pb === 0)
+      counts.appealOne += (pa === 1) + (pb === 1)
+      const ya = pa > 0 && r.next() < pa ** ta[CHOOSY], yb = pb > 0 && r.next() < pb ** tb[CHOOSY]
+      emit("meet", { a: c.id, b: b.id, place: place === ONE ? undefined : place, appeal: [pa, pb], agreed: ya ? (yb ? "both" : "a") : yb ? "b" : "neither" })
+      if (ya && yb) child = breed(c, b, ta, tb)
+      else counts.refused++
+      out.child = child?.id ?? null
+    }
+
+    // 4. it pays for its next act, on its energy after any part it paid, or dies (laws 1 and 3)
+    const f = fare(c)
+    out.starved = c.energy < f
+    if (!out.starved) c.energy -= f
+
+    // what follows cannot fail: the cells take their places
+    if (child) {
+      cells.set(child.id, child)
+      free.add(child.id)
+    }
+    c.flight = null
+    if (out.starved) {
+      counts.overPurse += f > o.purse
+      die(c, "starved", { price: f, energy: c.energy })     // a cell that dies at its answer does not take the place
+    } else {
+      // 5. it is held in its place, and leaves any place it was held in before
+      if (places.get(c.place) === c) places.delete(c.place)
+      places.set(place, c)
+      c.place = place
+      free.add(c.id)
+    }
+    expire()
+    return out
+  }
+
+  // law 6 and law 8: the child's genes, its payload, its price; both pay or there is no child
+  function breed(a, b, ta, tb) {
+    let genes, from
+    if (o.test.fresh) genes = o.test.fresh === true ? sowing() : sown(o.test.fresh(), V, r)
+    else ({ genes, from } = cross(a.genes, b.genes, 2 ** ((ta[MUT] + tb[MUT]) / 2), V, r, o.test.still))
+    const child = born(genes, [a.id, b.id]), A = view(a, ta), B = view(b, tb), K = view(child, null)
+    if (h.birth) child.payload = h.birth({ a: A, b: B, child: K })
+
+    // each part is read from the host's value once, and only these copies are checked and paid
+    const price = h.child({ a: A, b: B, child: K })
+    let pa = NaN, pb = NaN
+    if (typeof price === "number") {
+      pa = price / 2
+      pb = price / 2
+    } else if (Array.isArray(price) && price.length === 2) {
+      pa = price[0]
+      pb = price[1]
+    }
+    for (const p of [pa, pb]) if (!(typeof p === "number" && p >= 0)) fail(`a child's price must be [a's part, b's part], each zero or more, not [${pa}, ${pb}]`)
+
+    if (pa === Infinity || pb === Infinity || a.energy < pa + fare(a) || b.energy < pb) {
+      counts.poor++
+      emit("poor", { a: a.id, b: b.id, price: [pa, pb] })
+      return null
+    }
+    a.energy -= pa
+    b.energy -= pb
+    child.energy = pa + pb
+    child.energy = Math.max(0, child.energy - fare(child))     // its first act, as far as the price goes (law 3)
+    counts.births++
+    const provenance = from
+      ? from.map(f => ({ from: f.from ? b.id : a.id, at: f.at, changed: f.changed }))
+      : genes.map(() => ({ from: null, at: null, changed: false }))
+    emit("birth", { id: child.id, parents: [a.id, b.id], price: [pa, pb], genes: provenance })
+    return child
+  }
+
+  // ---- handles: one per act, answering once ------------------------------------------------------------------------
+  function handle(c) {
+    const t = c.flight
+    const live = () => (cells.get(c.id) === c && c.flight === t) || fail(`cell ${c.id}: this handle is spent`)
+    return Object.freeze({
+      id: c.id,
+      act: senses => atomic(() => {
+        live()
+        if (t.acted) fail(`cell ${c.id} has already acted`)
+        const { on, clamped } = sensing(c, senses, null), values = named(acts(c, on), HOST)
+        t.acted = true
+        counts.clamped += clamped
+        emit("act", { id: c.id, strand: hash(c.genes), values: { ...values } })
+        return values
+      }),
+      home: ({ reward, place = ONE } = {}) => atomic(touch => {
+        live()
+        return home(c, reward, place, touch)
+      }),
+      lost: () => atomic(() => {
+        live()
+        clock++
+        die(c, "lost")
+        expire()
+      }),
+    })
+  }
+
+  // ---- the population ------------------------------------------------------------------------------------------------
+  function ask({ ttl } = {}) {
+    return atomic(() => {
+      if (ttl !== undefined && !(typeof ttl === "number" && ttl > 0)) fail("ttl must be a number above zero, or Infinity")
+      const id = free.values().next().value
+      if (id === undefined) return null
+      const c = cells.get(id)
+      free.delete(id)
+      c.flight = { deadline: clock + (ttl ?? o.ttl ?? TTL * cells.size), acted: false }
+      return handle(c)
+    })
+  }
+
+  // law 10: cells from nothing, by the host's call, every one counted; a copy of a living strand is marked
+  function sow(n, { genes, energy, payload } = {}) {
+    return atomic(() => {
+      if (!Number.isInteger(n) || n < 0) fail("sow takes a whole number of cells")
+      const value = (x, i) => (typeof x === "function" ? x(i) : x)
+      const made = []
+      let given = 0
+      for (let i = 0; i < n; i++) {
+        const c = born(genes === undefined ? sowing() : sown(value(genes, i), V, r), null), e = amount(value(energy, i) ?? o.rich / 2, "sown energy")
+        c.payload = value(payload, i)
+        c.energy = e
+        c.energy = Math.max(0, e - fare(c))        // its first act, as far as its energy goes (law 3)
+        given += e
+        made.push(c)
+      }
+      const seen = new Set([...cells.values()].map(c => c.genes.join())), copies = []
+      for (const c of made) {
+        const k = c.genes.join()
+        if (seen.has(k)) copies.push(c.id)
+        seen.add(k)
+        cells.set(c.id, c)
+        free.add(c.id)
+      }
+      counts.sowings++
+      counts.sown += n
+      counts.sownEnergy += given
+      counts.copies += copies.length
+      emit("sown", { ids: made.map(c => c.id), energy: given, copies })
+      return made.map(c => c.id)
+    })
+  }
+
+  // law 9: the read-out consults the eldest and changes nothing
+  function consult(senses, { eldest = 8 } = {}) {
+    if (!Number.isInteger(eldest) || eldest < 1) fail("eldest must be a whole number above zero")
+    if (!cells.size) return null
+    const old = [...cells.values()].sort((x, y) => y.answers - x.answers || x.id - y.id).slice(0, eldest)
+    const reads = old.map(c => acts(c, sensing(c, senses, null).on))
+    return Object.fromEntries(V.acts.slice(HOST).map((t, i) => [t.name, median(reads.map(v => v[HOST + i]))]))
+  }
+
+  function census() {
+    let energy = 0, genes = 0, inFlight = 0
+    const kinds = {}
+    for (const c of cells.values()) {
+      energy += c.energy
+      genes += c.genes.length
+      if (c.flight) inFlight++
+      for (const [s, a] of c.genes) {
+        const kind = `${V.senses[s]}>${V.acts[a].name}`
+        kinds[kind] = (kinds[kind] ?? 0) + 1
+      }
+    }
+    const n = cells.size
+    return { living: n, inFlight, answers: clock, flow, ...counts, energy, meanEnergy: n && energy / n, meanGenes: n && genes / n, kinds, test: o.record.test }
+  }
+
+  function toJSON() {
+    const plain = c => ({ ...c, place: undefined, parents: c.parents && [...c.parents], genes: c.genes.map(g => [...g]), flight: c.flight && { acted: c.flight.acted, deadline: c.flight.deadline === Infinity ? null : c.flight.deadline } })
+    return {
+      record: structuredClone(o.record), flow, clock, next, rng: r.state(), counts: { ...counts },
+      cells: [...cells.values()].map(plain), free: [...free],
+      held: [...places].map(([p, c]) => (p === ONE ? [c.id] : [c.id, p])),
+    }
+  }
+
+  if (saved) {
+    r.set(saved.rng)
+    clock = saved.clock
+    next = saved.next
+    flow = saved.flow
+    counts = { ...saved.counts }
+    const fits = ([s, a, w]) => Number.isInteger(s) && s >= 0 && s < V.senses.length && Number.isInteger(a) && a >= 0 && a < V.acts.length && Number.isInteger(w) && Math.abs(w) <= 127
+    for (const k of saved.cells) {
+      if (k.genes.length > MOST || !k.genes.every(fits) || !(k.energy >= 0)) fail(`saved cell ${k.id} is not a cell of these laws`)
+      const c = { ...k, parents: k.parents && [...k.parents], genes: k.genes.map(g => [...g]) }
+      if (c.flight) c.flight = { acted: k.flight.acted, deadline: k.flight.deadline ?? Infinity }
+      cells.set(c.id, c)
+    }
+    for (const id of saved.free) free.add(id)
+    for (const [id, ...p] of saved.held) {
+      const c = cells.get(id) ?? fail(`saved place holds cell ${id}, which is not among the saved cells`)
+      const place = p.length ? p[0] : ONE
+      places.set(place, c)
+      c.place = place
+    }
+  }
+
+  return Object.freeze({
+    ask,
+    sow,
+    consult,
+    census,
+    toJSON,
+    view: id => (cells.has(id) ? view(cells.get(id)) : null),
+    *cells() {
+      for (const c of [...cells.values()]) if (cells.has(c.id)) yield view(c)
+    },
+    cell: id => (cells.get(id)?.flight ? handle(cells.get(id)) : null),
+    on(name, fn) {
+      if (typeof fn !== "function") fail("a listener must be a function")
+      if (!listeners.has(name)) listeners.set(name, new Set())
+      listeners.get(name).add(fn)
+      return () => listeners.get(name).delete(fn)
+    },
+    get size() { return cells.size },
+    get answers() { return clock },
+    get flow() { return flow },
+    set flow(x) {
+      atomic(() => {
+        amount(x, "the flow")
+        emit("flow", { from: flow, to: x })
+        counts.flows++
+        flow = x
+      })
+    },
+  })
+}

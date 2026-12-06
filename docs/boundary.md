@@ -82,7 +82,7 @@ and not yet reported.
 
 ```js
 const K = 16, FARE = 1, COST = 3, AGE = 300, HEAVY = 0.01, POW = 3, HOLD = 0.04
-const BUDGET = 0.94, ALLOW = 197_585, INCOME = 185_730, FLOOR = 50_000, SQUEEZE = 0.14, RELIEF = 0.15
+const BUDGET = 0.94, ALLOW = 197_000, INCOME = 185_180, FLOOR = 50_000, SQUEEZE = 0.14, RELIEF = 0.15
 const copies = new Array(K).fill(0)          // carriers of each piece the ground believes alive
 const whole = () => copies.every(n => n > 0)
 ```
@@ -129,7 +129,9 @@ function landed(cell, at, rtt) {
 
 **Loss judged by the ground.** The ground counts a flight's pieces down when it judges the flight lost and up again if the cell
 comes home after all, as the origin ground did. It calls `lost()` only past its own limit, so the package never sees a death
-it would have to undo.
+it would have to undo. (The proof of experiment 000 runs in fast time against a modeled line, and there the world calls
+`lost()` at the moment the line takes a flight, as the origin model's own truth does. A real host has no such truth and uses a
+limit.)
 
 **Pieces and the tally** are the payload: `{ pieces, mask, tally, wire }`.
 
@@ -225,7 +227,7 @@ as 0.85 of the flock's share of the wire carries, each with 1,800 of energy and 
 package marks the repeats as copies. The origin's own measures counted such a cell as a child of the cell whose strand it
 copied, and the world records that from the ids `sow` returns. A whole sowing starts a new place.
 
-**The flow at the start** is the model's income, 185,730 bytes a second, inside a share of the wire of 197,585.
+**The flow at the start** is the model's income, 185,180 bytes a second (0.94 of its share of the wire, 197,000).
 
 **The origin's measures** read the `"birth"` event's gene sources for its measure of takeover and its tree of genes explored.
 

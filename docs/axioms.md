@@ -174,8 +174,8 @@ a child's genes came from.
 ### 10. Only the host makes cells from nothing, and every sowing is counted.
 
 The host says how many, with what genes, what energy and what payload. A sowing may copy a strand that is alive or was alive,
-because the origin world sows a whole flock from a pool of strands after its flock dies. Each copy, and all sown energy, is
-reported apart from births and income.
+because the origin world sows a whole flock from a pool of strands after its flock dies. Each copy of a living strand, or of
+another in the same sowing, and all sown energy, are reported apart from births and income.
 
 - **Ledger.** Ours: the author's rule that the host is a seed bank and not a keeper. PolyWorld kept a designer's floor under its
   population (Yaeger 1994). Populations that live on an energy economy often go extinct: 1.8% of Ackley and Littman's reached a
@@ -204,7 +204,7 @@ is not restored under others. **Ours**: the author's rule of one history under o
 | `kin` | for each pair of a sense and an act, the sum of each strand's strengths for that pair. One less the summed differences over the summed sizes; 1 if both are empty. |
 | `rich` | energy *e* / (*e* + *h*), with *h* set by the host (the origin world used about the price of a child). Not an origin value: the scale is the host's. |
 | Time-to-live | ten times the living population at the time of the ask, counted in answers. Not an origin value. |
-| Defaults for a host that gives none | an act costs 1, and 1/64 more for each gene. A child costs three times its first act, half from each parent. A sown cell has one gene `always` to each host act and to `choosy`, of strength drawn evenly from −0.5 to 0.5, and starts with *h*/2. The appeal is `unlike`, one less `kin`. Not origin values. |
+| Defaults for a host that gives none | an act costs 1, and 1/64 more for each gene. A child costs three times its first act, half from each parent. A sown cell has one gene `always` to each host act in the order declared, then one to `choosy`, of strength drawn evenly from −0.5 to 0.5, and starts with *h*/2. The appeal is `unlike`, one less `kin`. Not origin values. Under these defaults a sown population hardly breeds: choosiness is 4 to 12, so each cell agrees with chance about `unlike` to the 8th, and exact copies never agree. |
 
 ## Test builds
 

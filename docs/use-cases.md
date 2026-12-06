@@ -21,7 +21,8 @@ above the number of calls in flight by a controller on the flow.
 const pop = flock({ senses: { queue: [0, 512], hour: [0, 24], kb: [0, 2048] },
   acts: { timeout: { base: 800, span: 600, min: 50, max: 10_000 }, retries: { base: 1, span: 1.5, min: 0, max: 5 } },
   flow: 900, purse: 60, ttl: Infinity, seed: 42,
-  tariff: { act: c => 0.5 + 0.5 * c.payload.attempts + c.genes.length / 64 } })
+  tariff: { act: c => 0.5 + 0.5 * c.payload.attempts + c.genes.length / 64 },
+  birth: () => ({ attempts: 1 }) })                                             // a child is billed as one attempt until it has flown
 pop.sow(512, { payload: () => ({ attempts: 1 }) })
 async function send(req, senses) {
   const cell = pop.ask(); if (!cell) return call(req, pop.consult(senses))     // no free cell: the read-out serves it
@@ -67,6 +68,10 @@ function onEvent(ev) {
   }
 }
 ```
+
+The sketch leaves out the sowing and the seed. The default sowing keeps each act within half a span of its base, so `suspicion`
+would stay between 0 and 0.4 and never pass the line at 0.5: measured, no flag in 6,000 events. A host whose decision lies
+further out than that sets the base there or sows genes of its own, as the example host does.
 
 **Concepts.** Loss, reward (a weight function over the payload), flow, tariff (act), senses, acts, payload, sowing. A stale flag
 still earns the cell's usual weight here: a host that wants it to earn nothing keeps a flag in the payload that its weight reads.
@@ -156,7 +161,7 @@ strands of the old one.
 ```js
 const pop = saved ? flock.from(saved, options) : flock(options)
 if (!saved) pop.sow(128, { payload: () => ({ from: ME }) })
-for (const id of inFlightAtSave(saved)) pop.cell(id)?.home({ reward: 0, place: {} })   // the requests died with the crash
+for (const v of [...pop.cells()]) pop.cell(v.id)?.home({ reward: 0, place: {} })     // the requests died with the crash
 setInterval(() => store.put(`pop-${ME}`, pop.toJSON()), 30_000)
 function decide(req) {
   const cell = pop.ask(); if (!cell) return pop.consult(req.load).shed > 0.5

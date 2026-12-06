@@ -1,5 +1,5 @@
 node_modules/
 *.tgz
 .DS_Store
-# private working notes: raw research notes, session extracts, drafts. Never published.
+# private working notes and drafts. Never published.
 notes/

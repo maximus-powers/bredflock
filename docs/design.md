@@ -1,7 +1,7 @@
 # Design
 
 How the package is laid out: what is sealed, what a host supplies, what a host can reach, and why each wall stands where it
-does. This is a design to be built. Nothing in it is implemented yet. The laws it implements are in [`axioms.md`](axioms.md),
+does. The core is built in `src/`; the measures and the baselines are not. The laws it implements are in [`axioms.md`](axioms.md),
 the calls in [`interface.md`](interface.md), the line between the package and a host's world in [`boundary.md`](boundary.md),
 and the hosts written to test that line in [`use-cases.md`](use-cases.md). Ledgers, as everywhere in these documents:
 **established**, **adapted**, **ours**.
@@ -31,17 +31,17 @@ same for every host.
 
 | Path | What it holds | Reachable from a host |
 |---|---|---|
-| `src/index.js` | `flock(options)` and `flock.from(saved, options)`: the sealed face. Checks every option and every value a hook returns. | Yes. The package's only export. |
+| `src/index.js` | `flock(options)` and `flock.from(saved, options)`: the sealed face. Checks every option, settles the vocabulary and compares a saved record. | Yes. The package's export `.`. |
 | `src/rng.js` | The seedable random source. Every draw in the package goes through it. | No. |
 | `src/strand.js` | Genes: how a strand is read against senses, in order, with "if" genes. How two strands cross, slip, double, drop and change kind, with where each gene came from; `kin`; a strand's hash. | No. |
-| `src/life.js` | The laws: income, fares, death, meeting, consent, payment, birth, sowing, the time-to-live, the four test builds. Holds the population. Calls the host's functions at fixed points. | No. |
-| `src/shadow.js` | The neutral shadow: the same number of births and deaths, falling on cells chosen by chance. | No. Read through measures. |
-| `src/measures.js` | Activity statistics, persistence-filtered metrics, the Price decomposition. Reads, never writes. | Through `pop.measures()`. |
+| `src/life.js` | The laws: income, fares, death, meeting, consent, payment, birth, sowing, the time-to-live, the four test builds. Holds the population, its views, handles and events, and checks every value a hook returns. Calls the host's functions at fixed points. | No. |
+| `src/shadow.js` | Not written. The neutral shadow: the same number of births and deaths, falling on cells chosen by chance, with its own seeded source. | No. Read through measures. |
+| `src/measures.js` | Not written. Activity statistics, persistence-filtered metrics, the Price decomposition. Reads a population through `pop.on`, `pop.cells()` and `pop.view()`, never writes. | As the export `./measures`, once written. The core does not load it. |
 | `examples/origin/` | The origin project's world, written on the package, with all of its own rules in one world file, and a fast-time world to run it in. | An example, and the package's proof (section 6). |
 | `examples/uses/` | The five hosts of [`use-cases.md`](use-cases.md), each with a small made-up world so it runs. | Examples. |
 | `examples/baselines/` | Uniform random, (1+1)-ES, sliding-window Thompson sampling, a steady-state GA on the same genome. | Examples. |
 
-`package.json` exports `.` and nothing else. There are no dependencies, no install scripts, no build step, and no access to the
+`package.json` exports `.`, and `./measures` once it is written. There are no dependencies, no install scripts, no build step, and no access to the
 network, the file system, timers or `eval`. The package takes numbers and calls the host's functions, and gives numbers back.
 Saving is a value the host stores where it likes. **[ours]**: a component that might sit in a control path should be inert,
 pinned and vendored ([`applications.md`](applications.md), section 3). The package stays `"private": true` until the
@@ -73,7 +73,7 @@ Each row is one concept of [`boundary.md`](boundary.md). Each has a plain defaul
 | Read and change the flow | `pop.flow`. | The flow is the world's. Each change is counted. |
 | Set a time-to-live | Per population, optionally per ask. | Answers that never come must end somewhere, or handles leak and the dead stay alive. |
 | Seed, save, restore | `seed`, `pop.toJSON()`, `flock.from(saved, options)`. | Reproducible runs. A saved population carries its laws, and a restore under other laws is refused. |
-| Watch | Events, `pop.census()`, `pop.measures()`, `pop.consult(senses)`. | All read-only. `consult` asks the eldest cells to act and charges, ages and pairs no one. |
+| Watch | Events, `pop.census()`, `pop.consult(senses)`, and the measures once written. | All read-only. `consult` asks the eldest cells to act and charges, ages and pairs no one. |
 | Choose a test build | `test` at creation. | One of four closed controls, recorded in the laws and named in every event (see [`axioms.md`](axioms.md)). |
 
 | Sealed | What the host would do with it | Why the wall is here |
@@ -87,7 +87,9 @@ Each row is one concept of [`boundary.md`](boundary.md). Each has a plain defaul
 
 The package refuses, and leaves the population as it was before the call, every value that would open the sealed part
 directly: a price that is negative or not a number, an infinite act price, a weight or a total that is negative or not a
-number, and a share above one is cut to one. These checks cost the origin world nothing.
+number, a flow that is negative or not finite, and a change to the population made from inside a hook; a share above one is
+cut to one. Each part of a child's price is read once, and only that copy is checked and paid. These checks cost the origin
+world nothing.
 
 ## 5. What the wall cannot stop
 
@@ -105,13 +107,15 @@ taking away what the origin world needs, the record shows it instead.
   is then unpaid (law 3).
 - **A weight can rank.** A reward that compares cells is relative fitness, and a difference reward removes the conflict between
   levels by construction (Agogino and Tumer 2004) **[established]**. A total below the real sum pays more than the flow. The
-  share is cut at one, and the census reports income against the flow so that it shows.
+  share is cut at one, and the census sums the shares paid (`shares`) so that it shows.
 - **Places and the appeal can pick mates.** A place keyed to two chosen cells puts them alone together, and an appeal of exactly
   1 or 0 makes the choice for them, whatever their choosiness. The `"meet"` event carries the place and both appeals, and the
-  census reports how many cells each place has held and how often an appeal was exactly 0 or 1.
+  census reports how often an appeal was exactly 0 or 1.
 - **A sowing can copy.** A host can sow copies of the cells it ranks highest, with energy it chooses. The origin world must
-  sow copies of a pool of strands after its flock dies, so copies are not refused. Each copy is marked in the `"sown"` event,
-  and sown energy is counted apart from income.
+  sow copies of a pool of strands after its flock dies, so copies are not refused. Each copy of a living strand, or of another
+  in the same sowing, is marked in the `"sown"` event, and sown energy is counted apart from income. A copy of a dead strand is
+  not marked, because the package keeps no record of the dead: a host can bring a dead cell back from a view it kept, and the
+  first draw of each strand from the origin world's gene pool after an extinction reads as fresh.
 - **A host owns the order of its answers**, because it owns time. Holding one answer back changes who meets whom.
 - **A host can report a loss that did not happen.** A host that calls `lost()` on cells it judges weak has written truncation
   selection.
@@ -134,7 +138,7 @@ restocking with outsiders and a whole flock from the gene pool (sowing), and the
    settings, over hours 3 to 8 of 8 on six seeds. The rebuilt flock must match it within the run-to-run spread on page losses an
    hour, living cells and births an hour. A figure from the record is not the target: the same setting has measured differently
    on another day. Run at its own defaults, the model gives 9.2 ± 2.0 page losses an hour, 57.6 cells and 51,800 births an hour
-   *(origin model, rerun)*. If a law as documented makes the match impossible, the law is wrong and is corrected here before any
+   *(origin model, rerun; confirmed on six seeds with a page of 18,603 bytes: 9.22 ± 1.99, 57.55 and 51,811)*. If a law as documented makes the match impossible, the law is wrong and is corrected here before any
    other experiment. One law already was: a refusal of children priced below their first act gave 92 ± 24 losses an hour, and
    law 3 now pays a child's first act as far as its price goes.
 2. **The model, not the engine that flew.** The engine took the held parent's part of a child when that cell next landed, and
@@ -161,7 +165,8 @@ These are **[ours]** and untested. Each is named so that the experiments can tes
 - The default appeal, `unlike` (one less `kin`). A cell then prefers mates whose strands differ from its own, and choosiness
   decides how strongly. Three of the five hosts used it without choosing it. The origin world's first rule for consent judged
   how unlike two loads were. This default judges how unlike two strands are, so that choosiness has something to act on.
-- The default sowing (one `always` gene to each act, strengths drawn from −0.5 to 0.5).
+- The default sowing (one `always` gene to each act, strengths drawn from −0.5 to 0.5). With the default appeal it leaves
+  choosiness at 4 to 12, and a sown population hardly breeds ([`interface.md`](interface.md), Sowing).
 - A sown cell's first act paid as far as its energy goes, the rule the origin used for children. The origin's sown cells had a
   free first act, so either rule reproduces it.
-- The share cut at one, and the census's report of income against the flow.
+- The share cut at one, and the census's sum of the shares paid.
