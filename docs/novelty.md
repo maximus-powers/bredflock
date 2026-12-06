@@ -1,0 +1,198 @@
+# Novelty: the candidate contributions
+
+Each candidate below gives the claim in one sentence, the nearest prior work and how this differs, the experiment that would
+establish it, the result that would sink it, and an estimate of its strength. The candidates are ranked.
+
+**The plain answer first.** No candidate is strong enough to publish yet. Every axiom of the algorithm has an earlier name
+(table in section 3). What could be new is one combination and one measurement, and neither has been done to the standard below.
+Candidate 1 becomes a sound contribution for an artificial-life venue once the experiment in
+[`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md) and the Price measurement against a neutral shadow are
+done. "A new general learner" is not a candidate. Nothing shows the algorithm is one, and the evidence that exists points the
+other way.
+
+**Conventions.** Ledger tags as in [`docs/README.md`](README.md). Numbers marked *(record, §n)* are taken from the origin
+project's record (see [`origin.md`](origin.md)).
+
+## 1. The candidates, ranked
+
+### Candidate 1. A population behind an asynchronous callback, run beside a mathematical baseline, with the conflict between levels measured
+
+**Claim.** An embodied-evolution population that lives behind an asynchronous act-and-signal callback, where two cells meet when
+their outcomes arrive one after the other, where both parents must consent and both pay, and whose genes are stacked
+condition-action sentences gated in order, can be run beside a coded mathematical baseline inside a live system, and the
+conflict between the cells' lines and the whole can be measured there as a Price decomposition against a neutral shadow.
+**[ours]**
+
+**Nearest prior work, and the difference.**
+
+| Prior work | What it shares | How this differs |
+|---|---|---|
+| Embodied evolution: mEDEA and its task-driven variant MONEE (Bredeche, Haasdijk, Prieto 2018; Haasdijk, Bredeche, Eiben 2014) | decentralized, on-line, mating on encounter, environment-driven survival | meeting is by arrival order behind a callback, not by place. Parents consent by their own genes and pay. MONEE's only baseline is random parent selection. Here the baseline is the mathematical answer to the same task, and ordinary learners in the protocol. |
+| Echo (Hraber, Jones, Forrest 1997; Smith and Bedau 2000) | renewing resource, tax, mutual mating consent, paying from a reservoir | Echo had no task and no baseline. Its life history was fixed by the world. Here choosiness, child size and mutation rate are genes. |
+| PolyWorld (Yaeger 1994) | both agents express mating, both parents give energy by a gene, mutation rate as a gene, energy for every act | PolyWorld has no outside task and no baseline, and its agents are neural networks, not rule strands |
+| Learning classifier systems (Bull 2014) | populations of condition-action rules sharing a currency | here a whole rule list is one individual, read in order with gates, and nothing estimates fitness |
+| ELSA (Menczer, Degeratu, Street 2000, abstract only) | local selection on finite shared resources, no global ranking | the abstract describes no consent, joint payment or rule strands |
+| Levels of selection in embodied and evolutionary robotics (Montanier and Bredeche 2011; Waibel, Keller, Floreano 2009; both abstract only) | individual selection failing a group goal | those report the outcome. This measures it with a decomposition and a shadow, beside a coded baseline, in a live system. |
+
+The parts are known. The claim is about the combination and the measurement. The one structural idea in it, meeting by arrival
+order, is adapted, not new in principle (Candidate 1a).
+
+**Experiment that would establish it.** Two parts.
+1. The protocol in [`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md): the population against ordinary
+   learners on a fixed and a changing signal, with the neutral shadow, inert genes and random pairing as ablations. This shows
+   whether the population learns anything that a user can measure.
+2. On the origin world, re-run from this package: the Price decomposition of a named trait `z` (how much of what the page lacks
+   a cell carries) per window, in the real run and in the full neutral shadow ([`measures.md`](measures.md), sections 2 and
+   4.3), over at least ten seeds, with and without the origin world's mediating rules. The expected result is `Cov(w, z) < 0`
+   in the real run, near zero in the shadow, and moved toward zero by the mediating rules.
+
+**Result that would sink it.** Any one of these:
+- The population does not beat its own neutral shadow on the fixed task of the protocol. Then its learning is not separable
+  from drift, and the claim about a population "behind a callback" is a claim about nothing.
+- `Cov(w, z)` in the real run is not distinguishable from the shadow. Then the origin finding was drift or a side effect of the
+  rules, not a conflict between levels.
+- The package, run on the origin world, does not reproduce the origin model's loss rates within their seed spread. Then the
+  record's numbers do not belong to this algorithm.
+
+**Strength.** Moderate for an artificial-life venue, weak for a machine-learning venue. The conflict it measures is the one
+the theory predicts (Okasha 2005), so the contribution is a measurement in a new setting, not a surprise. What it offers that
+the prior work does not is a live system with a mathematical yardstick and a measured, not asserted, conflict.
+
+### Candidate 1a. Meeting by arrival order
+
+**Claim.** Defining a meeting as two outcomes that arrive one after the other lets an embodied-evolution mating rule run behind
+any asynchronous callback, with no space and no clock. **[adapted]**
+
+**Nearest prior work.** Mating on encounter in embodied evolution, where meeting is spatial (Bredeche, Montanier, Liu,
+Winfield 2012; Bredeche, Haasdijk, Prieto 2018). Out-of-order tells are not the distinction: ask-and-tell optimizers already
+accept them in any order (Nevergrad documentation). We found no system that uses arrival order as the mating rule, among those
+in [`prior-art.md`](prior-art.md).
+
+**Experiment.** The random-pairing ablation of the protocol, on both tasks. Then, on a task where outcomes that arrive together
+share a cause (a burst of loss, a drift in the world), test whether arrival-order pairing mates cells that faced the same world
+more than chance does, and whether that changes the measures.
+
+**Result that would sink it.** Random pairing is indistinguishable from arrival-order pairing on regret, recovery and every
+measure. Then arrival order is a convenience for implementation, not a contribution.
+
+**Strength.** Small. It is a design idea, not a principle, and its value is unmeasured. It is a section of Candidate 1, not a
+paper.
+
+### Candidate 2. The selfish-cells finding, as a measurement in a live system
+
+**Claim.** In a live networked system, a heritable choosiness trait was driven down by selection on every model seed and on the
+live line, and the population kept the whole worse with inheritance than without it. **[ours]** as a measurement, and
+**[established]** as a prediction.
+
+**Evidence from the record.** Choosiness fell from an exponent of 3 to 7 to between 0.3 and 1.7 within two simulated hours on
+every seed, and from 12.3 to 0.37 over 34.6 hours on the live line. With children's genes drawn fresh, the page was lost 86 to
+128 times in six hours against 172 to 204 with inheritance *(record, §21.3, §21.4a)*. When the genome was allowed to grow, the
+cells layered a second selfish strategy, and with the extra genes inert they did not *(record, §21.4b)*.
+
+**Nearest prior work.** The tragedy of the commons in embodied evolution (Montanier and Bredeche 2011, abstract only).
+Individual-level selection in genetically mixed teams doing worst when cooperation is costly (Waibel, Keller, Floreano 2009,
+abstract only). The theory: MLS1 against MLS2 (Okasha 2005), and the need for mediators to evolve (Frank 1995; Michod 2007).
+
+**How it differs.** Only in setting: a live system, beside a coded baseline, with a measured decline of a named trait.
+
+**Experiment.** The Price measurement of Candidate 1, part 2, on choosiness and on `z`, against the full shadow. The live-line
+figure is one run. It needs repeats.
+
+**Result that would sink it.** Choosiness falls as fast in the full neutral shadow. In the origin record, drift alone took
+another gene to either end in flocks of 25 to 80 *(record, §21.4e)*, so drift is a live alternative for any single trait. The
+consistency of the direction across seeds argues against it but does not exclude it.
+
+**Strength.** Weak on its own. One world, one model, mostly three or six seeds, and a predicted result. It is evidence inside
+Candidate 1, not a separate contribution.
+
+### Candidate 3. Close the loop where the decision is made
+
+**Claim.** When a population fails a goal of the whole, a cost or price that falls on the individual decision restores the
+whole's interest, where a cost shared by every cell alike selects nothing. **[ours]**
+
+**Evidence from the record.** A child priced by the rarity of its contents cut losses from 95 to 51 an hour (three genes) and
+from 112 to 49 (stacking genes). A cost of a lost page shared by all cells left choosiness falling. Income to the child for
+carrying rare pieces was too weak to show over chance in flocks of 25 to 80 *(record, §21.4c, §21.4e, §21.4f)*.
+
+**Nearest prior work.** Fitness sharing (named in Menczer, Degeratu, Street 2000, abstract). MONEE's market weighting scarce
+tasks, which helped keep effort spread but could not guarantee balance under strong pressure to specialize (Haasdijk,
+Bredeche, Eiben 2014). Difference rewards, which pay each agent the difference it makes to the whole (Agogino and Tumer 2004).
+Policing and conflict mediation in the literature on cooperation and the major transitions (Frank 1995; Michod 2007).
+
+**How it differs.** The specific point is *timing and place*: the price is paid by the parent at the moment it chooses, not
+earned later by the child. That is a narrow variation on known credit assignment.
+
+**Problem with the claim.** The price is computed by the world from a global count of carriers. It is conflict mediation
+installed by the designer, of the kind Smith and Bedau (2000) found built nothing in Echo, and it contradicts the author's own principle
+that learning is local. On the recommended line it leaves the sealed core and lives on as a law of the origin world.
+Open: the author has not yet ruled on this.
+
+**Experiment.** On a task with a whole-population goal, compare three placements of the same signal: a price on the parent's
+choice, an income to the child, and a difference reward. Equal total payment, the full shadow, ten or more seeds.
+
+**Result that would sink it.** The difference reward, or the income to the child at a matched scale, does as well. Then the
+claim reduces to "credit assignment helps", which is known.
+
+**Strength.** Weak as novelty. Useful as an engineering note in the origin world's documentation.
+
+### Candidate 4. One simple principle at every scale
+
+**Claim.** The same laws that govern cells (consent, payment, death by the world) could govern groups of cells, so that
+selection at the level of the whole arises without a second mechanism. **[ours]**, a principle the author has stated that no
+rule yet expresses.
+
+**Nearest prior work.** Groups that split when full and die when empty give group selection as a byproduct of individual
+reproduction (Traulsen and Nowak 2006). Collectives need parent-offspring lineages of their own for MLS2 (Okasha 2005). In the
+transition to multicellular life, a group of cells became an individual as conflict mediators arose inside it (Michod 2007).
+
+**How it would differ.** In those models the splitting rule is a separate law of the world. Here a group would be born, would
+pay and would die by the same rules as a cell, with no group-specific mechanism. The literature gives no example of exactly
+this among the sources we read, but we did not search for it directly.
+
+**Evidence so far.** Against the naive form. The origin project's one model with groups kept the page better, but births fell
+from about 3,000 an hour to a few hundred, the host's copying between groups did the work, and the genes drifted away
+*(record, §21.4c)*. The bandwidth held too few copies of the page for groups to be whole by their own births.
+
+**Experiment.** First, a formal statement: what "a group pays" and "a group consents" mean when the same rules are applied one
+level up. Then an optional `place` in the package, with groups that split and die, and the between-group Price term against the
+shadow ([`measures.md`](measures.md), section 4.5).
+
+**Result that would sink it.** No formal statement makes the cell laws apply to groups without a new rule. Or the
+between-group term stays at chance under every setting the author is willing to fix in advance.
+
+**Strength.** Not yet a contribution. It is a research direction with a known theoretical frame and one discouraging data point.
+
+## 2. Not candidates
+
+- **"A new general learner."** The relatives that kept pure endogenous fitness stayed models of evolution: Echo (Smith and
+  Bedau 2000), Ackley and Littman's evolutionary reinforcement learning, where only 1.8% of populations reached the run's limit
+  (Ackley and Littman 1991), and embodied evolution, whose review calls the tasks solved so far of limited interest
+  (Bredeche, Haasdijk, Prieto 2018). The nearest family that reached practical use, the learning classifier systems, got there
+  by dropping the wealth economy for accuracy (Bull 2014). ELSA, the closest attempt at a general optimizer by local selection,
+  says local selection applies minimal selection pressure (Menczer, Degeratu, Street 2000, abstract). The protocol may move
+  this. Today it is not a claim.
+- **A built-in sense of a mate's standing.** Proposed in an earlier design as the one new idea. It hands each cell an oracle of
+  its mate's fitness, which makes mate choice a selection step done by the cells. It is untested, and this design drops it for
+  a displayed mark whose meaning the cells may or may not come to read. **[ours]**, withdrawn.
+- **Rules chosen because a reader recognizes them** (both parents paying, aging, a cost of holding energy). A criterion of
+  communication, not a scientific claim. In the origin record they changed the population's shape and not its result
+  *(record, §21.4h)*.
+- **The measures as a JavaScript library.** A software contribution, not a scientific one. The MODES metrics already exist with
+  C++ code (Dolson et al. 2019).
+
+## 3. What already has a name
+
+| Part of the algorithm | Its earlier name | Ledger |
+|---|---|---|
+| No fitness function, and the population is the answer | endogenous fitness (Echo, after Smith and Bedau 2000, and Avida, after Lenski et al. 2003) | [established] |
+| A cell that does not come back is dead | minimal criterion (Soros and Stanley 2014; Soros, Cheney, Stanley 2016) | [established] |
+| A fixed inflow; living costs | flows and a tax (Smith and Bedau 2000, after Holland; Hraber, Jones, Forrest 1997) | [adapted]: the step is one answer, and the tax grows with strand length |
+| Mating only when both agree | mutual mating consent (Hraber, Jones, Forrest 1997; Yaeger 1994) | [established] |
+| Both parents pay | both parents giving energy by a gene (Yaeger 1994) | [adapted] |
+| Meeting by arrival order | mating on encounter, with time order for space (Bredeche, Haasdijk, Prieto 2018) | [adapted] |
+| Strands of condition-action sentences, an "if" gating the rest | classifier rules (Bull 2014); Holland's nonlinearity (via Smith and Bedau 2000) | [adapted] |
+| Crossover, duplication, change of kind, a gene for the mutation rate | crossover and a mutation-rate gene (Yaeger 1994); insertions and deletions (Ray 1992); variation and innovation (Banzhaf et al. 2016, abstract) | [established] |
+| Restocking with outsiders after a loss (origin world) | random immigrants; PolyWorld's floor of random newcomers (Yaeger 1994) | [ours] as the origin world's rule, triggered by outcome, the designer's hand; the technique itself has these earlier names |
+| A child priced by rarity; income by piece (origin world) | fitness sharing; MONEE's market (Haasdijk, Bredeche, Eiben 2014) | [ours] as the origin world's rules, the designer's hand; the idea has these earlier names |
+| A proposed score with a cell less the score without it | difference reward (Agogino and Tumer 2004) | [established] |
+| Cells favoring their own line over the whole | levels of selection (Okasha 2005; Waibel, Keller, Floreano 2009) | [established] prediction, [ours] as a measurement |
