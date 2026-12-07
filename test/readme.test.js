@@ -1,6 +1,6 @@
 // Every JavaScript sample in README.md runs as written. Each sample after the first continues the ones before it, as the
 // README says, so each is run together with those before it. The package name is pointed at src/index.js, since a module
-// read from text cannot resolve the package by its name.
+// read from text cannot resolve the package by its name; so is bredflock/measures.
 
 import { test } from "node:test"
 import assert from "node:assert/strict"
@@ -8,20 +8,20 @@ import { readFileSync } from "node:fs"
 
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8")
 const samples = [...readme.matchAll(/```js\n([\s\S]*?)```/g)].map(m => m[1])
-const entry = new URL("../src/index.js", import.meta.url).href
+const entry = new URL("../src/index.js", import.meta.url).href, measures = new URL("../src/measures.js", import.meta.url).href
 
 async function run(code) {
   const printed = [], log = console.log
   console.log = (...xs) => printed.push(xs)
   try {
-    await import("data:text/javascript," + encodeURIComponent(code.replaceAll('from "bredflock"', `from "${entry}"`)))
+    await import("data:text/javascript," + encodeURIComponent(code.replaceAll('from "bredflock"', `from "${entry}"`).replaceAll('from "bredflock/measures"', `from "${measures}"`)))
   } finally {
     console.log = log
   }
   return printed
 }
 
-test("the README has its three samples", () => assert.equal(samples.length, 3))
+test("the README has its four samples", () => assert.equal(samples.length, 4))
 
 samples.forEach((_, i) =>
   test(`README sample ${i + 1} runs`, async () => {
@@ -29,7 +29,7 @@ samples.forEach((_, i) =>
     assert.ok(printed.length > 0)
     if (i === 0) {
       const [advice] = printed[0]
-      assert.ok(Math.abs(advice.heat - 0.31) < 0.01, `the README says about 0.31, the run gave ${advice.heat}`)
+      assert.ok(Math.abs(advice.heat - 0.29) < 0.01, `the README says about 0.29, the run gave ${advice.heat}`)
     }
   }),
 )

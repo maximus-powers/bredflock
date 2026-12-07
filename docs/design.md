@@ -1,7 +1,7 @@
 # Design
 
 How the package is laid out: what is sealed, what a host supplies, what a host can reach, and why each wall stands where it
-does. The core is built in `src/`; the measures and the baselines are not. The laws it implements are in [`axioms.md`](axioms.md),
+does. The core and the measures are built in `src/`; the baselines are not. The laws it implements are in [`axioms.md`](axioms.md),
 the calls in [`interface.md`](interface.md), the line between the package and a host's world in [`boundary.md`](boundary.md),
 and the hosts written to test that line in [`use-cases.md`](use-cases.md). Ledgers, as everywhere in these documents:
 **established**, **adapted**, **ours**.
@@ -34,14 +34,14 @@ same for every host.
 | `src/index.js` | `flock(options)` and `flock.from(saved, options)`: the sealed face. Checks every option, settles the vocabulary and compares a saved record. | Yes. The package's export `.`. |
 | `src/rng.js` | The seedable random source. Every draw in the package goes through it. | No. |
 | `src/strand.js` | Genes: how a strand is read against senses, in order, with "if" genes. How two strands cross, slip, double, drop and change kind, with where each gene came from; `kin`; a strand's hash. | No. |
-| `src/life.js` | The laws: income, fares, death, meeting, consent, payment, birth, sowing, the time-to-live, the four test builds. Holds the population, its views, handles and events, and checks every value a hook returns. Calls the host's functions at fixed points. | No. |
-| `src/shadow.js` | Not written. The neutral shadow: the same number of births and deaths, falling on cells chosen by chance, with its own seeded source. | No. Read through measures. |
-| `src/measures.js` | Not written. Activity statistics, persistence-filtered metrics, the Price decomposition. Reads a population through `pop.on`, `pop.cells()` and `pop.view()`, never writes. | As the export `./measures`, once written. The core does not load it. |
+| `src/life.js` | The laws: income, fares, death, meeting, consent, payment, birth, sowing, the time-to-live, the five test builds. Holds the population, its views, handles and events, and checks every value a hook returns. Calls the host's functions at fixed points. | No. |
+| `src/shadow.js` | The neutral shadow: the same births and deaths as the real run, event by event, falling on cells chosen by chance and made by `strand.js`'s crossing and nothing of `life.js`; the ledger of descent and gene sources the measures keep of every population; the vocabulary read from a population's record. | No. Read through measures. |
+| `src/measures.js` | `measures(pop, options)` and `measures.from(saved, pop, options)`: per window, the Price decomposition of each trait, takeover, persistence-filtered MODES metrics, activity statistics and teams, each with the band of its reference ([`measures.md`](measures.md), section 7). Reads a population through its record, `pop.on`, `pop.cells()`, `pop.view()` and `pop.census()`, and never writes. | As the export `./measures`. The core does not load it. |
 | `examples/origin/` | The origin project's world, written on the package, with all of its own rules in one world file, and a fast-time world to run it in. | An example, and the package's proof (section 6). |
 | `examples/uses/` | The five hosts of [`use-cases.md`](use-cases.md), each with a small made-up world so it runs. | Examples. |
 | `examples/baselines/` | Uniform random, (1+1)-ES, sliding-window Thompson sampling, a steady-state GA on the same genome. | Examples. |
 
-`package.json` exports `.`, and `./measures` once it is written. There are no dependencies, no install scripts, no build step, and no access to the
+`package.json` exports `.` and `./measures`. There are no dependencies, no install scripts, no build step, and no access to the
 network, the file system, timers or `eval`. The package takes numbers and calls the host's functions, and gives numbers back.
 Saving is a value the host stores where it likes. **[ours]**: a component that might sit in a control path should be inert,
 pinned and vendored ([`applications.md`](applications.md), section 3). The package stays `"private": true` until the
@@ -73,8 +73,8 @@ Each row is one concept of [`boundary.md`](boundary.md). Each has a plain defaul
 | Read and change the flow | `pop.flow`. | The flow is the world's. Each change is counted. |
 | Set a time-to-live | Per population, optionally per ask. | Answers that never come must end somewhere, or handles leak and the dead stay alive. |
 | Seed, save, restore | `seed`, `pop.toJSON()`, `flock.from(saved, options)`. | Reproducible runs. A saved population carries its laws, and a restore under other laws is refused. |
-| Watch | Events, `pop.census()`, `pop.consult(senses)`, and the measures once written. | All read-only. `consult` asks the eldest cells to act and charges, ages and pairs no one. |
-| Choose a test build | `test` at creation. | One of four closed controls, recorded in the laws and named in every event (see [`axioms.md`](axioms.md)). |
+| Watch | Events, `pop.census()`, `pop.consult(senses)`, and the measures. | All read-only. `consult` asks the eldest cells to act and charges, ages and pairs no one. |
+| Choose a test build | `test` at creation. | One of five closed controls, recorded in the laws and named in every event (see [`axioms.md`](axioms.md)). |
 
 | Sealed | What the host would do with it | Why the wall is here |
 |---|---|---|
@@ -110,7 +110,8 @@ taking away what the origin world needs, the record shows it instead.
   share is cut at one, and the census sums the shares paid (`shares`) so that it shows.
 - **Places and the appeal can pick mates.** A place keyed to two chosen cells puts them alone together, and an appeal of exactly
   1 or 0 makes the choice for them, whatever their choosiness. The `"meet"` event carries the place and both appeals, and the
-  census reports how often an appeal was exactly 0 or 1.
+  census reports how often an appeal was exactly 0 or 1. Under the default appeal every appeal is 0 or 1 by the package's own
+  rule, so these counts audit a host only where it names an appeal.
 - **A sowing can copy.** A host can sow copies of the cells it ranks highest, with energy it chooses. The origin world must
   sow copies of a pool of strands after its flock dies, so copies are not refused. Each copy of a living strand, or of another
   in the same sowing, is marked in the `"sown"` event, and sown energy is counted apart from income. A copy of a dead strand is
@@ -162,11 +163,13 @@ These are **[ours]** and untested. Each is named so that the experiments can tes
 - The default tariffs (an act costs 1, and 1/64 more for each gene, and a child costs three times its first act, half from each
   parent). The ratio of three is the origin world's, where a child cost three bytes for each byte it flew as and a flight one.
   The cost of genes stands in for the origin world's two bytes a gene.
-- The default appeal, `unlike` (one less `kin`). A cell then prefers mates whose strands differ from its own, and choosiness
-  decides how strongly. Three of the five hosts used it without choosing it. The origin world's first rule for consent judged
-  how unlike two loads were. This default judges how unlike two strands are, so that choosiness has something to act on.
-- The default sowing (one `always` gene to each act, strengths drawn from −0.5 to 0.5). With the default appeal it leaves
-  choosiness at 4 to 12, and a sown population hardly breeds ([`interface.md`](interface.md), Sowing).
+- The default appeal, `unlike`: 1 for any mate, and 0 for a mate of `kin` 1, such as an exact copy. A host that names no
+  appeal has declared nothing that makes one mate better than another, so the package prefers none: consent refuses only a
+  copy of oneself, choosiness acts on nothing until a host names an appeal, and the economy alone limits births. It replaced
+  one less `kin`, under which a sown population could hardly breed: choosiness of 4 to 12 put each cell's chance of agreeing
+  near `unlike` to the 8th, which is nothing between relatives (the README's host: 10 births, and 49,938 of 49,987 meetings
+  refused). The fault, the candidates and the rule that chose among them are in [`ledger.md`](ledger.md), "The default appeal".
+- The default sowing (one `always` gene to each act, strengths drawn from −0.5 to 0.5), which leaves choosiness at 4 to 12.
 - A sown cell's first act paid as far as its energy goes, the rule the origin used for children. The origin's sown cells had a
   free first act, so either rule reproduces it.
 - The share cut at one, and the census's sum of the shares paid.

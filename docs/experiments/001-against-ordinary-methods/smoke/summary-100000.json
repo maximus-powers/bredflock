@@ -1,0 +1,2484 @@
+[
+ {
+  "arm": "B1",
+  "seed": 900,
+  "seconds": 0.017031666,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.7455478374421596,
+    "DR": 0.7475594109053504,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.7521674353384392,
+    "DR": 0.7546649305298034,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B1",
+  "seed": 901,
+  "seconds": 0.016106916000000013,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.7479537009678787,
+    "DR": 0.7519626329851679,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.7546501290062047,
+    "DR": 0.7533141112341394,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B1",
+  "seed": 902,
+  "seconds": 0.009512166000000035,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.7752508765675136,
+    "DR": 0.7563959327127754,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.7516405063724292,
+    "DR": 0.7529938237898148,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B1",
+  "seed": 903,
+  "seconds": 0.01598062499999992,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.7525892988989127,
+    "DR": 0.7562316572372756,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.7459613913786556,
+    "DR": 0.7525638045740816,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B1",
+  "seed": 904,
+  "seconds": 0.00853266700000006,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.7581439817423011,
+    "DR": 0.7544798539392634,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.7550873652426683,
+    "DR": 0.7517922821401519,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B2",
+  "seed": 900,
+  "seconds": 0.055039625,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.10480000000000002,
+    "DR": 0.13087999999999975,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.09987999999999998,
+    "DR": 0.10524999999999986,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B2",
+  "seed": 901,
+  "seconds": 0.06678587500000004,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.1014,
+    "DR": 0.13551999999999978,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.10183999999999999,
+    "DR": 0.10439599999999993,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B2",
+  "seed": 902,
+  "seconds": 0.06200950000000011,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.10460000000000001,
+    "DR": 0.13003999999999977,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.10373999999999999,
+    "DR": 0.1041759999999999,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B2",
+  "seed": 903,
+  "seconds": 0.06496604200000002,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.1124,
+    "DR": 0.1333399999999998,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.10232,
+    "DR": 0.10455799999999989,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B2",
+  "seed": 904,
+  "seconds": 0.0614984579999998,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.11120000000000001,
+    "DR": 0.13023999999999977,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.09879999999999997,
+    "DR": 0.10270799999999983,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B3",
+  "seed": 900,
+  "seconds": 0.08959462499999996,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.11980000000000007,
+    "DR": 0.1532000000000006,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.1501200000000002,
+    "DR": 0.149907999999989,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B3",
+  "seed": 901,
+  "seconds": 0.08028879099999994,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.11780000000000006,
+    "DR": 0.16072000000000075,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.1534200000000003,
+    "DR": 0.15118399999998897,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B3",
+  "seed": 902,
+  "seconds": 0.08308962500000007,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.1168000000000001,
+    "DR": 0.15470000000000061,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.1470999999999999,
+    "DR": 0.14855799999998937,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B3",
+  "seed": 903,
+  "seconds": 0.0792333749999998,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.12020000000000006,
+    "DR": 0.15862000000000057,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.14764000000000013,
+    "DR": 0.14944599999998923,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B3",
+  "seed": 904,
+  "seconds": 0.0795231660000004,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.1228,
+    "DR": 0.15488000000000046,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.14955999999999986,
+    "DR": 0.14880999999998937,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B4",
+  "seed": 900,
+  "seconds": 0.031273457999999664,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.17540000000000044,
+    "DR": 0.3235800000000119,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.3268200000000131,
+    "DR": 0.3257780000000571,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B4",
+  "seed": 901,
+  "seconds": 0.029970749999999952,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.1834000000000004,
+    "DR": 0.3294000000000118,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.3260400000000143,
+    "DR": 0.3263260000000588,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B4",
+  "seed": 902,
+  "seconds": 0.03356012499999997,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.16600000000000031,
+    "DR": 0.32422000000001194,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.3263800000000136,
+    "DR": 0.3268120000000602,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B4",
+  "seed": 903,
+  "seconds": 0.03177254200000016,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.1750000000000005,
+    "DR": 0.32946000000001163,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.3250800000000131,
+    "DR": 0.32504800000005785,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B4",
+  "seed": 904,
+  "seconds": 0.02445745799999986,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.17680000000000037,
+    "DR": 0.32370000000001226,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.3293800000000128,
+    "DR": 0.32606800000005814,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B5",
+  "seed": 900,
+  "seconds": 0.02241300000000001,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.6679265438863782,
+    "DR": 0.6261429047685547,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.6336026249078691,
+    "DR": 0.6441632418744725,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B5",
+  "seed": 901,
+  "seconds": 0.019442125000000487,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.6593149180422476,
+    "DR": 0.6788286730082719,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.6236603205119156,
+    "DR": 0.6364193167670876,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B5",
+  "seed": 902,
+  "seconds": 0.014188041999999769,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.6346333238513504,
+    "DR": 0.6689581969714089,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.6235838101098824,
+    "DR": 0.6407326175441519,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B5",
+  "seed": 903,
+  "seconds": 0.019225416000000224,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.6440871257845525,
+    "DR": 0.6734422740107456,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.6318350190580219,
+    "DR": 0.6469260116600359,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B5",
+  "seed": 904,
+  "seconds": 0.014146375000000261,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.6324423885385205,
+    "DR": 0.647467522650636,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.6148031428222994,
+    "DR": 0.6399944910951232,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B6",
+  "seed": 900,
+  "seconds": 0.05598899999999958,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5362645669291342,
+    "DR": 0.5580609448818897,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5433287020272877,
+    "DR": 0.5398273047541206,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B6",
+  "seed": 901,
+  "seconds": 0.051891084000000774,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5387023622047252,
+    "DR": 0.5646527559055071,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5367026771653585,
+    "DR": 0.5393596765373112,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B6",
+  "seed": 902,
+  "seconds": 0.044456624999999805,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5397826730330059,
+    "DR": 0.557132502413128,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5510817985884083,
+    "DR": 0.5437494131868368,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B6",
+  "seed": 903,
+  "seconds": 0.05255412500000057,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5566283464566936,
+    "DR": 0.558058740157484,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5363041564326103,
+    "DR": 0.5419535470903921,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B6",
+  "seed": 904,
+  "seconds": 0.0472504170000002,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5321007874015775,
+    "DR": 0.5536949204853843,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5443703937007858,
+    "DR": 0.5399464583773097,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B7",
+  "seed": 900,
+  "seconds": 0.028642291999999542,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5293488613141366,
+    "DR": 0.6274342629898054,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5244425597099139,
+    "DR": 0.5298266659320149,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B7",
+  "seed": 901,
+  "seconds": 0.023865541000000122,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.525499032272732,
+    "DR": 0.6025060735761528,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5190997594910827,
+    "DR": 0.5307187076438161,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B7",
+  "seed": 902,
+  "seconds": 0.017778542000000015,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.13454068261350408,
+    "DR": 0.4562292519656068,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.11598574095864021,
+    "DR": 0.15225223274984725,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B7",
+  "seed": 903,
+  "seconds": 0.02135674999999992,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5119359953379042,
+    "DR": 0.5903978607071358,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5066379766848653,
+    "DR": 0.5132786309891307,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "B7",
+  "seed": 904,
+  "seconds": 0.022188208000000487,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5311558860702416,
+    "DR": 0.5834142064728084,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5121193140136464,
+    "DR": 0.5232516750715968,
+    "Rec": null,
+    "AR": null
+   }
+  }
+ },
+ {
+  "arm": "F",
+  "seed": 900,
+  "seconds": 4.4548528749999985,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.546548031496063,
+    "DR": 0.5561890769191563,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.6053122514812966,
+    "DR": 0.5824536687569122,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 46,
+   "genes": 13.608695652173912,
+   "choosy": 10.738873673399521,
+   "consulted": 0,
+   "inFlight": 11,
+   "answers": 99989,
+   "flow": 101,
+   "births": 22015,
+   "refused": 7,
+   "poor": 70326,
+   "lost": 7638,
+   "unanswered": 0,
+   "starved": 14381,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 135856.8373060307,
+   "shares": 1345.1172010498178,
+   "flows": 0,
+   "meetings": 92348,
+   "appealZero": 14,
+   "appealOne": 184682,
+   "clamped": 0,
+   "energy": 90.69394310672891,
+   "meanEnergy": 1.9716074588419328,
+   "meanGenes": 13.608695652173912,
+   "kinds": {
+    "y>threshold": 82,
+    "always>choosy": 293,
+    "always>mut": 161,
+    "kin>mut": 34,
+    "rich>mut": 27,
+    "x>choosy": 10,
+    "rich>choosy": 18,
+    "y>choosy": 1
+   }
+  }
+ },
+ {
+  "arm": "F",
+  "seed": 901,
+  "seconds": 4.994682458999998,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5851559055118118,
+    "DR": 0.5712008358570424,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5836146544109833,
+    "DR": 0.5849782458475387,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 47,
+   "genes": 17.19148936170213,
+   "choosy": 15.709614256994472,
+   "consulted": 0,
+   "inFlight": 12,
+   "answers": 99988,
+   "flow": 101,
+   "births": 21751,
+   "refused": 2,
+   "poor": 70893,
+   "lost": 7341,
+   "unanswered": 0,
+   "starved": 14413,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 141458.84564397353,
+   "shares": 1400.582630138344,
+   "flows": 0,
+   "meetings": 92646,
+   "appealZero": 4,
+   "appealOne": 185288,
+   "clamped": 0,
+   "energy": 65.96035478700236,
+   "meanEnergy": 1.4034118039787735,
+   "meanGenes": 17.19148936170213,
+   "kinds": {
+    "y>threshold": 44,
+    "x>choosy": 93,
+    "always>choosy": 142,
+    "kin>choosy": 78,
+    "always>mut": 131,
+    "always>if": 128,
+    "age>if": 127,
+    "kin>if": 24,
+    "x>mut": 28,
+    "age>mut": 2,
+    "rich>mut": 3,
+    "x>threshold": 3,
+    "age>threshold": 2,
+    "y>if": 1,
+    "unlike>choosy": 1,
+    "x>if": 1
+   }
+  }
+ },
+ {
+  "arm": "F",
+  "seed": 902,
+  "seconds": 4.517361292000001,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5997380466554374,
+    "DR": 0.5795923234557124,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5852623051499091,
+    "DR": 0.5831753115715886,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 39,
+   "genes": 14.948717948717949,
+   "choosy": 3.6647605602903517,
+   "consulted": 0,
+   "inFlight": 9,
+   "answers": 99991,
+   "flow": 101,
+   "births": 20896,
+   "refused": 20,
+   "poor": 73290,
+   "lost": 5783,
+   "unanswered": 0,
+   "starved": 15124,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 130621.77957896405,
+   "shares": 1293.2849463263592,
+   "flows": 0,
+   "meetings": 94206,
+   "appealZero": 40,
+   "appealOne": 188372,
+   "clamped": 0,
+   "energy": 77.49669857450397,
+   "meanEnergy": 1.9870948352436915,
+   "meanGenes": 14.948717948717949,
+   "kinds": {
+    "y>threshold": 39,
+    "always>choosy": 129,
+    "always>if": 51,
+    "kin>choosy": 40,
+    "age>choosy": 10,
+    "unlike>choosy": 230,
+    "unlike>threshold": 50,
+    "unlike>mut": 17,
+    "rich>choosy": 15,
+    "always>mut": 1,
+    "unlike>if": 1
+   }
+  }
+ },
+ {
+  "arm": "F",
+  "seed": 903,
+  "seconds": 5.170011875,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5914913385826768,
+    "DR": 0.5671162658556551,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5951118787777473,
+    "DR": 0.6245943480106538,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 64,
+   "genes": 16.296875,
+   "choosy": 8,
+   "consulted": 1,
+   "inFlight": 9,
+   "answers": 99990,
+   "flow": 101,
+   "births": 25965,
+   "refused": 12,
+   "poor": 58336,
+   "lost": 15676,
+   "unanswered": 0,
+   "starved": 10275,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 158416.30801183163,
+   "shares": 1568.478297146858,
+   "flows": 0,
+   "meetings": 84313,
+   "appealZero": 24,
+   "appealOne": 168602,
+   "clamped": 0,
+   "energy": 93.10173613035381,
+   "meanEnergy": 1.4547146270367783,
+   "meanGenes": 16.296875,
+   "kinds": {
+    "y>threshold": 62,
+    "always>mut": 225,
+    "kin>if": 132,
+    "kin>threshold": 36,
+    "unlike>mut": 7,
+    "always>threshold": 142,
+    "y>if": 64,
+    "age>threshold": 270,
+    "kin>choosy": 27,
+    "x>mut": 39,
+    "age>if": 29,
+    "rich>mut": 8,
+    "rich>if": 1,
+    "rich>threshold": 1
+   }
+  }
+ },
+ {
+  "arm": "F",
+  "seed": 904,
+  "seconds": 5.346259707999998,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5611165885815236,
+    "DR": 0.5577122887794042,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5894883646900936,
+    "DR": 0.5705920931398937,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 50,
+   "genes": 18.9,
+   "choosy": 14.960816929133857,
+   "consulted": 0,
+   "inFlight": 12,
+   "answers": 99988,
+   "flow": 101,
+   "births": 26385,
+   "refused": 4,
+   "poor": 57475,
+   "lost": 16121,
+   "unanswered": 0,
+   "starved": 10264,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 159107.8094500765,
+   "shares": 1575.3248460403747,
+   "flows": 0,
+   "meetings": 83864,
+   "appealZero": 8,
+   "appealOne": 167720,
+   "clamped": 0,
+   "energy": 83.2697054019163,
+   "meanEnergy": 1.6653941080383259,
+   "meanGenes": 18.9,
+   "kinds": {
+    "y>threshold": 50,
+    "always>choosy": 67,
+    "age>mut": 27,
+    "rich>mut": 73,
+    "unlike>threshold": 299,
+    "age>threshold": 48,
+    "kin>threshold": 45,
+    "age>choosy": 44,
+    "unlike>choosy": 143,
+    "unlike>if": 19,
+    "y>choosy": 111,
+    "unlike>mut": 4,
+    "kin>choosy": 14,
+    "always>threshold": 1
+   }
+  }
+ },
+ {
+  "arm": "Fplus",
+  "seed": 900,
+  "seconds": 5.784675208,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5558267716535431,
+    "DR": 0.5705866747425902,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5845695502642176,
+    "DR": 0.5792859490286422,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 40,
+   "genes": 20.225,
+   "choosy": 8,
+   "consulted": 6,
+   "inFlight": 11,
+   "answers": 99983,
+   "flow": 101,
+   "births": 27421,
+   "refused": 8,
+   "poor": 59264,
+   "lost": 13286,
+   "unanswered": 0,
+   "starved": 14145,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 164171.98874117152,
+   "shares": 1712.541147495374,
+   "flows": 0,
+   "meetings": 86693,
+   "appealZero": 16,
+   "appealOne": 173370,
+   "clamped": 0,
+   "energy": 70.78919069280974,
+   "meanEnergy": 1.7697297673202435,
+   "meanGenes": 20.225,
+   "kinds": {
+    "y>threshold": 40,
+    "age>choosy": 231,
+    "unlike>if": 90,
+    "unlike>threshold": 30,
+    "x>if": 49,
+    "age>mut": 200,
+    "unlike>mut": 40,
+    "age>threshold": 57,
+    "x>mut": 46,
+    "y>choosy": 9,
+    "age>if": 15,
+    "always>if": 1,
+    "unlike>choosy": 1
+   }
+  }
+ },
+ {
+  "arm": "Fplus",
+  "seed": 901,
+  "seconds": 5.039871042000006,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5836987598901096,
+    "DR": 0.5963290709444449,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5772964507549969,
+    "DR": 0.5839774929023666,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 36,
+   "genes": 18.083333333333332,
+   "choosy": 12.259008639545053,
+   "consulted": 0,
+   "inFlight": 12,
+   "answers": 99988,
+   "flow": 101,
+   "births": 23658,
+   "refused": 9,
+   "poor": 71354,
+   "lost": 4966,
+   "unanswered": 0,
+   "starved": 18706,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 148076.38165646474,
+   "shares": 1491.7643499767833,
+   "flows": 0,
+   "meetings": 95021,
+   "appealZero": 18,
+   "appealOne": 190024,
+   "clamped": 0,
+   "energy": 64.67349231927638,
+   "meanEnergy": 1.7964858977576772,
+   "meanGenes": 18.083333333333332,
+   "kinds": {
+    "y>threshold": 36,
+    "x>choosy": 193,
+    "always>choosy": 52,
+    "y>choosy": 24,
+    "age>if": 187,
+    "age>mut": 21,
+    "age>threshold": 17,
+    "x>if": 35,
+    "age>choosy": 52,
+    "rich>choosy": 19,
+    "kin>if": 11,
+    "always>threshold": 4
+   }
+  }
+ },
+ {
+  "arm": "Fplus",
+  "seed": 902,
+  "seconds": 4.353828666000001,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5533133858267716,
+    "DR": 0.5653043598225388,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5370835110281393,
+    "DR": 0.5495379365451416,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 60,
+   "genes": 13.166666666666666,
+   "choosy": 0,
+   "consulted": 4,
+   "inFlight": 9,
+   "answers": 99987,
+   "flow": 101,
+   "births": 20793,
+   "refused": 9,
+   "poor": 69366,
+   "lost": 9817,
+   "unanswered": 0,
+   "starved": 10966,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 148095.05815190962,
+   "shares": 1505.5471021442836,
+   "flows": 0,
+   "meetings": 90168,
+   "appealZero": 18,
+   "appealOne": 180318,
+   "clamped": 0,
+   "energy": 91.8604656535303,
+   "meanEnergy": 1.5310077608921717,
+   "meanGenes": 13.166666666666666,
+   "kinds": {
+    "always>threshold": 119,
+    "always>choosy": 303,
+    "y>if": 197,
+    "unlike>choosy": 62,
+    "rich>mut": 85,
+    "always>mut": 4,
+    "always>if": 10,
+    "age>choosy": 5,
+    "unlike>threshold": 5
+   }
+  }
+ },
+ {
+  "arm": "Fplus",
+  "seed": 903,
+  "seconds": 4.86312225,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5614661417322835,
+    "DR": 0.5857946504277383,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5837601415563152,
+    "DR": 0.5931610066150549,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 47,
+   "genes": 13.063829787234043,
+   "choosy": 3.574468085106382,
+   "consulted": 6,
+   "inFlight": 9,
+   "answers": 99985,
+   "flow": 101,
+   "births": 26171,
+   "refused": 5,
+   "poor": 63356,
+   "lost": 10451,
+   "unanswered": 0,
+   "starved": 15723,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 149783.3804266221,
+   "shares": 1532.689594997293,
+   "flows": 0,
+   "meetings": 89532,
+   "appealZero": 10,
+   "appealOne": 179054,
+   "clamped": 0,
+   "energy": 87.06637753125341,
+   "meanEnergy": 1.8524761176862428,
+   "meanGenes": 13.063829787234043,
+   "kinds": {
+    "y>threshold": 46,
+    "always>choosy": 34,
+    "rich>mut": 45,
+    "always>if": 244,
+    "unlike>threshold": 33,
+    "y>if": 1,
+    "kin>threshold": 145,
+    "kin>if": 47,
+    "x>choosy": 6,
+    "always>threshold": 6,
+    "x>if": 7
+   }
+  }
+ },
+ {
+  "arm": "Fplus",
+  "seed": 904,
+  "seconds": 5.1489989169999895,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5704377952755892,
+    "DR": 0.559228976377952,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.587824307429265,
+    "DR": 0.581543178954674,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 41,
+   "genes": 20.121951219512194,
+   "choosy": 1.3387187749985252,
+   "consulted": 0,
+   "inFlight": 12,
+   "answers": 99988,
+   "flow": 101,
+   "births": 24040,
+   "refused": 6,
+   "poor": 70332,
+   "lost": 5607,
+   "unanswered": 0,
+   "starved": 18442,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 149326.20835180534,
+   "shares": 1509.8380590539625,
+   "flows": 0,
+   "meetings": 94378,
+   "appealZero": 12,
+   "appealOne": 188744,
+   "clamped": 0,
+   "energy": 74.1145592307039,
+   "meanEnergy": 1.8076721763586319,
+   "meanGenes": 20.121951219512194,
+   "kinds": {
+    "y>threshold": 41,
+    "always>choosy": 84,
+    "age>choosy": 20,
+    "kin>if": 5,
+    "x>choosy": 59,
+    "y>choosy": 335,
+    "y>mut": 83,
+    "kin>threshold": 32,
+    "y>if": 41,
+    "kin>choosy": 24,
+    "age>mut": 32,
+    "kin>mut": 51,
+    "always>mut": 11,
+    "unlike>choosy": 4,
+    "rich>choosy": 2,
+    "rich>threshold": 1
+   }
+  }
+ },
+ {
+  "arm": "S",
+  "seed": 900,
+  "seconds": 0.8289966249999998,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.755078740157481,
+    "DR": 0.7556318110236284,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.7450229921259873,
+    "DR": 0.7483559527559348,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 40,
+   "genes": 2,
+   "choosy": 7.979527559055117,
+   "consulted": 0,
+   "inFlight": 11,
+   "answers": 99989,
+   "flow": 101,
+   "births": 22994,
+   "refused": 10,
+   "poor": 68601,
+   "lost": 8381,
+   "unanswered": 0,
+   "starved": 14623,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 144284.3037403278,
+   "shares": 1428.5574627755093,
+   "flows": 0,
+   "meetings": 91605,
+   "appealZero": 20,
+   "appealOne": 183190,
+   "clamped": 0,
+   "energy": 115.34689859328361,
+   "meanEnergy": 2.8836724648320904,
+   "meanGenes": 2,
+   "kinds": {
+    "always>threshold": 40,
+    "always>choosy": 40
+   },
+   "test": {
+    "fresh": true
+   }
+  }
+ },
+ {
+  "arm": "S",
+  "seed": 901,
+  "seconds": 0.8356143339999981,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.7214803149606311,
+    "DR": 0.7432272440944879,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.74663417322835,
+    "DR": 0.746977874015744,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 47,
+   "genes": 2,
+   "choosy": 8.300217791924947,
+   "consulted": 0,
+   "inFlight": 12,
+   "answers": 99988,
+   "flow": 101,
+   "births": 23139,
+   "refused": 3,
+   "poor": 68170,
+   "lost": 8675,
+   "unanswered": 0,
+   "starved": 14467,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 146867.63472239976,
+   "shares": 1454.1349972515095,
+   "flows": 0,
+   "meetings": 91312,
+   "appealZero": 6,
+   "appealOne": 182618,
+   "clamped": 0,
+   "energy": 77.93507148570794,
+   "meanEnergy": 1.6581930103342115,
+   "meanGenes": 2,
+   "kinds": {
+    "always>threshold": 47,
+    "always>choosy": 47
+   },
+   "test": {
+    "fresh": true
+   }
+  }
+ },
+ {
+  "arm": "S",
+  "seed": 902,
+  "seconds": 0.8106688339999965,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.7550551181102353,
+    "DR": 0.7452299212598461,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.7418979527559101,
+    "DR": 0.7453085826771811,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 36,
+   "genes": 2,
+   "choosy": 7.555555555555554,
+   "consulted": 1,
+   "inFlight": 9,
+   "answers": 99990,
+   "flow": 101,
+   "births": 23115,
+   "refused": 7,
+   "poor": 68194,
+   "lost": 8672,
+   "unanswered": 0,
+   "starved": 14457,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 146974.10047842684,
+   "shares": 1455.1891136477984,
+   "flows": 0,
+   "meetings": 91316,
+   "appealZero": 14,
+   "appealOne": 182618,
+   "clamped": 0,
+   "energy": 69.14052882764749,
+   "meanEnergy": 1.9205702452124302,
+   "meanGenes": 2,
+   "kinds": {
+    "always>threshold": 36,
+    "always>choosy": 36
+   },
+   "test": {
+    "fresh": true
+   }
+  }
+ },
+ {
+  "arm": "S",
+  "seed": 903,
+  "seconds": 0.8236236669999926,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.7506125984251963,
+    "DR": 0.7516614173228401,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.7467428346456675,
+    "DR": 0.7498614330708703,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 39,
+   "genes": 2,
+   "choosy": 7.770644054108621,
+   "consulted": 0,
+   "inFlight": 9,
+   "answers": 99991,
+   "flow": 101,
+   "births": 22909,
+   "refused": 10,
+   "poor": 68626,
+   "lost": 8445,
+   "unanswered": 0,
+   "starved": 14475,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 145716.84244680734,
+   "shares": 1442.7410143248371,
+   "flows": 0,
+   "meetings": 91545,
+   "appealZero": 20,
+   "appealOne": 183070,
+   "clamped": 0,
+   "energy": 98.85775559326049,
+   "meanEnergy": 2.534814245981038,
+   "meanGenes": 2,
+   "kinds": {
+    "always>threshold": 39,
+    "always>choosy": 39
+   },
+   "test": {
+    "fresh": true
+   }
+  }
+ },
+ {
+  "arm": "S",
+  "seed": 904,
+  "seconds": 0.8516092079999944,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.750207874015747,
+    "DR": 0.7453765354330741,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.7419588976377975,
+    "DR": 0.747707527559063,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 44,
+   "genes": 2,
+   "choosy": 7.756621331424478,
+   "consulted": 0,
+   "inFlight": 12,
+   "answers": 99988,
+   "flow": 101,
+   "births": 23127,
+   "refused": 4,
+   "poor": 68229,
+   "lost": 8626,
+   "unanswered": 0,
+   "starved": 14507,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 146589.79655581398,
+   "shares": 1451.3841243149814,
+   "flows": 0,
+   "meetings": 91360,
+   "appealZero": 8,
+   "appealOne": 182712,
+   "clamped": 0,
+   "energy": 67.69179894252017,
+   "meanEnergy": 1.5384499759663675,
+   "meanGenes": 2,
+   "kinds": {
+    "always>threshold": 44,
+    "always>choosy": 44
+   },
+   "test": {
+    "fresh": true
+   }
+  }
+ },
+ {
+  "arm": "I",
+  "seed": 900,
+  "seconds": 6.224647834000003,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5634582677165352,
+    "DR": 0.5647096062992064,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5679656692913224,
+    "DR": 0.567707133858397,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 33,
+   "genes": 28.90909090909091,
+   "choosy": 0,
+   "consulted": 5,
+   "inFlight": 11,
+   "answers": 99984,
+   "flow": 101,
+   "births": 30359,
+   "refused": 5,
+   "poor": 45889,
+   "lost": 23727,
+   "unanswered": 0,
+   "starved": 6649,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 186269.38047967808,
+   "shares": 1844.2512918779967,
+   "flows": 0,
+   "meetings": 76253,
+   "appealZero": 10,
+   "appealOne": 152496,
+   "clamped": 0,
+   "energy": 72.27884119018304,
+   "meanEnergy": 2.1902679148540316,
+   "meanGenes": 28.90909090909091,
+   "kinds": {
+    "always>threshold": 33,
+    "always>choosy": 272,
+    "always>if": 231,
+    "always>mut": 66,
+    "kin>choosy": 111,
+    "kin>if": 43,
+    "rich>choosy": 21,
+    "y>choosy": 136,
+    "unlike>threshold": 6,
+    "kin>threshold": 26,
+    "rich>if": 5,
+    "unlike>choosy": 3,
+    "age>if": 1
+   },
+   "test": {
+    "inert": [
+     [
+      "always",
+      "threshold"
+     ],
+     [
+      "always",
+      "choosy"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "arm": "I",
+  "seed": 901,
+  "seconds": 6.0422832499999934,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5665826771653539,
+    "DR": 0.5751803149606187,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5494362204724373,
+    "DR": 0.5605367401575794,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 22,
+   "genes": 25.136363636363637,
+   "choosy": 0,
+   "consulted": 9,
+   "inFlight": 12,
+   "answers": 99979,
+   "flow": 101,
+   "births": 30742,
+   "refused": 2,
+   "poor": 44811,
+   "lost": 24423,
+   "unanswered": 0,
+   "starved": 6347,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 182089.52122485335,
+   "shares": 1802.866546780769,
+   "flows": 0,
+   "meetings": 75555,
+   "appealZero": 4,
+   "appealOne": 151106,
+   "clamped": 0,
+   "energy": 58.25831480717967,
+   "meanEnergy": 2.648105218508167,
+   "meanGenes": 25.136363636363637,
+   "kinds": {
+    "always>threshold": 22,
+    "rich>if": 87,
+    "always>choosy": 74,
+    "kin>threshold": 22,
+    "x>choosy": 62,
+    "x>threshold": 39,
+    "kin>choosy": 122,
+    "age>threshold": 17,
+    "unlike>choosy": 79,
+    "unlike>if": 25,
+    "always>if": 3,
+    "x>if": 1
+   },
+   "test": {
+    "inert": [
+     [
+      "always",
+      "threshold"
+     ],
+     [
+      "always",
+      "choosy"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "arm": "I",
+  "seed": 902,
+  "seconds": 5.697804667000004,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.550283464566929,
+    "DR": 0.5631204724409363,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5645302362204793,
+    "DR": 0.5626672598426212,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 28,
+   "genes": 22.642857142857142,
+   "choosy": 2.6411698537682784,
+   "consulted": 5,
+   "inFlight": 9,
+   "answers": 99986,
+   "flow": 101,
+   "births": 30748,
+   "refused": 15,
+   "poor": 44820,
+   "lost": 24401,
+   "unanswered": 0,
+   "starved": 6369,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 176783.11679989324,
+   "shares": 1750.327889107845,
+   "flows": 0,
+   "meetings": 75583,
+   "appealZero": 30,
+   "appealOne": 151136,
+   "clamped": 0,
+   "energy": 71.91993113693121,
+   "meanEnergy": 2.568568969176115,
+   "meanGenes": 22.642857142857142,
+   "kinds": {
+    "always>threshold": 28,
+    "always>choosy": 63,
+    "unlike>choosy": 72,
+    "unlike>mut": 101,
+    "always>if": 48,
+    "unlike>if": 12,
+    "unlike>threshold": 62,
+    "kin>threshold": 63,
+    "x>mut": 65,
+    "rich>mut": 83,
+    "always>mut": 18,
+    "kin>mut": 18,
+    "age>if": 1
+   },
+   "test": {
+    "inert": [
+     [
+      "always",
+      "threshold"
+     ],
+     [
+      "always",
+      "choosy"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "arm": "I",
+  "seed": 903,
+  "seconds": 5.7809285839999935,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.554757480314961,
+    "DR": 0.5667393700787414,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.554888661417306,
+    "DR": 0.5598447401575812,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 32,
+   "genes": 23.25,
+   "choosy": 8,
+   "consulted": 10,
+   "inFlight": 9,
+   "answers": 99981,
+   "flow": 101,
+   "births": 31155,
+   "refused": 19,
+   "poor": 43853,
+   "lost": 24951,
+   "unanswered": 0,
+   "starved": 6222,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 175168.347975296,
+   "shares": 1734.340078963333,
+   "flows": 0,
+   "meetings": 75027,
+   "appealZero": 38,
+   "appealOne": 150016,
+   "clamped": 0,
+   "energy": 84.7475563531678,
+   "meanEnergy": 2.6483611360364936,
+   "meanGenes": 23.25,
+   "kinds": {
+    "always>threshold": 32,
+    "kin>mut": 105,
+    "age>if": 49,
+    "age>mut": 137,
+    "age>choosy": 78,
+    "kin>choosy": 55,
+    "kin>if": 35,
+    "rich>choosy": 30,
+    "y>choosy": 161,
+    "age>threshold": 33,
+    "always>mut": 24,
+    "unlike>mut": 3,
+    "y>mut": 1,
+    "x>threshold": 1
+   },
+   "test": {
+    "inert": [
+     [
+      "always",
+      "threshold"
+     ],
+     [
+      "always",
+      "choosy"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "arm": "I",
+  "seed": 904,
+  "seconds": 5.71166391599999,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5513637795275589,
+    "DR": 0.5625036220472419,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5656434645669275,
+    "DR": 0.5669918425197769,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 35,
+   "genes": 21.4,
+   "choosy": 1.153655793025872,
+   "consulted": 2,
+   "inFlight": 12,
+   "answers": 99986,
+   "flow": 101,
+   "births": 30454,
+   "refused": 7,
+   "poor": 45421,
+   "lost": 24101,
+   "unanswered": 0,
+   "starved": 6368,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 172087.80639002324,
+   "shares": 1703.8396672279514,
+   "flows": 0,
+   "meetings": 75882,
+   "appealZero": 14,
+   "appealOne": 151750,
+   "clamped": 0,
+   "energy": 84.65401909128127,
+   "meanEnergy": 2.4186862597508934,
+   "meanGenes": 21.4,
+   "kinds": {
+    "always>threshold": 35,
+    "always>choosy": 220,
+    "y>if": 186,
+    "kin>choosy": 35,
+    "age>choosy": 26,
+    "always>if": 104,
+    "unlike>if": 44,
+    "y>threshold": 10,
+    "age>if": 34,
+    "kin>if": 36,
+    "always>mut": 2,
+    "y>choosy": 9,
+    "unlike>mut": 2,
+    "rich>choosy": 6
+   },
+   "test": {
+    "inert": [
+     [
+      "always",
+      "threshold"
+     ],
+     [
+      "always",
+      "choosy"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "arm": "P",
+  "seed": 900,
+  "seconds": 5.226979707999999,
+  "checksum": "2a4d8d06eaa099dc62ddfafb7cbed09af7f0368cd9473a18eac5b88115505a8b",
+  "repeats": true,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5528125984251973,
+    "DR": 0.6104587055464062,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5972741686282016,
+    "DR": 0.588669874560305,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 48,
+   "genes": 15.875,
+   "choosy": 7.996062992125984,
+   "consulted": 0,
+   "inFlight": 11,
+   "answers": 99989,
+   "flow": 101,
+   "births": 23640,
+   "refused": 2,
+   "poor": 70317,
+   "lost": 6030,
+   "unanswered": 0,
+   "starved": 17612,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 141586.23335339336,
+   "shares": 1401.8438945880507,
+   "flows": 0,
+   "meetings": 93959,
+   "appealZero": 4,
+   "appealOne": 187914,
+   "clamped": 0,
+   "energy": 94.74451948750267,
+   "meanEnergy": 1.973844155989639,
+   "meanGenes": 15.875,
+   "kinds": {
+    "y>threshold": 48,
+    "kin>choosy": 70,
+    "unlike>mut": 45,
+    "age>mut": 17,
+    "unlike>choosy": 94,
+    "always>if": 21,
+    "age>threshold": 88,
+    "unlike>if": 190,
+    "y>if": 181,
+    "always>choosy": 2,
+    "always>mut": 6
+   },
+   "test": {
+    "anyone": true
+   }
+  }
+ },
+ {
+  "arm": "P",
+  "seed": 901,
+  "seconds": 5.187912375,
+  "checksum": "a9b83eab28a25f71ac1006951456c65cf015a0e6d14b6c96e327f003a102e8a4",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5885848692823631,
+    "DR": 0.629446093674275,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5827046755896547,
+    "DR": 0.5875918224655559,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 42,
+   "genes": 20.928571428571427,
+   "choosy": 5.087871890029494,
+   "consulted": 0,
+   "inFlight": 12,
+   "answers": 99988,
+   "flow": 101,
+   "births": 23449,
+   "refused": 7,
+   "poor": 71199,
+   "lost": 5333,
+   "unanswered": 0,
+   "starved": 18124,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 138668.02999125767,
+   "shares": 1372.950791992665,
+   "flows": 0,
+   "meetings": 94655,
+   "appealZero": 14,
+   "appealOne": 189296,
+   "clamped": 0,
+   "energy": 101.3974167708636,
+   "meanEnergy": 2.4142242088300856,
+   "meanGenes": 20.928571428571427,
+   "kinds": {
+    "y>threshold": 42,
+    "unlike>threshold": 21,
+    "y>mut": 63,
+    "always>choosy": 258,
+    "rich>mut": 59,
+    "always>threshold": 78,
+    "always>if": 98,
+    "x>choosy": 26,
+    "kin>choosy": 66,
+    "unlike>choosy": 6,
+    "rich>choosy": 115,
+    "y>if": 21,
+    "always>mut": 22,
+    "age>choosy": 3,
+    "rich>if": 1
+   },
+   "test": {
+    "anyone": true
+   }
+  }
+ },
+ {
+  "arm": "P",
+  "seed": 902,
+  "seconds": 4.223388999999996,
+  "checksum": "0dcdbfb79dfee3757da6ab35cc5880089842330d596af32e8073fb3bd9fb05c0",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5979150864183471,
+    "DR": 0.6128672577017665,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.53046733745782,
+    "DR": 0.5604908658910116,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 68,
+   "genes": 12.25,
+   "choosy": 8.78462251042149,
+   "consulted": 2,
+   "inFlight": 9,
+   "answers": 99989,
+   "flow": 101,
+   "births": 17394,
+   "refused": 7,
+   "poor": 79894,
+   "lost": 2694,
+   "unanswered": 0,
+   "starved": 14682,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 130301.00253328751,
+   "shares": 1290.1089359731309,
+   "flows": 0,
+   "meetings": 97295,
+   "appealZero": 14,
+   "appealOne": 194576,
+   "clamped": 0,
+   "energy": 96.39493969428985,
+   "meanEnergy": 1.417572642563086,
+   "meanGenes": 12.25,
+   "kinds": {
+    "always>threshold": 136,
+    "y>threshold": 68,
+    "age>mut": 64,
+    "y>mut": 60,
+    "always>choosy": 162,
+    "y>choosy": 30,
+    "x>mut": 174,
+    "x>if": 60,
+    "always>mut": 31,
+    "x>choosy": 14,
+    "unlike>choosy": 6,
+    "kin>threshold": 2,
+    "unlike>mut": 13,
+    "kin>choosy": 3,
+    "rich>if": 1,
+    "age>if": 9
+   },
+   "test": {
+    "anyone": true
+   }
+  }
+ },
+ {
+  "arm": "P",
+  "seed": 903,
+  "seconds": 5.408155374999987,
+  "checksum": "2ada7c3a71c568b703f6db1bc453d486e04999fc1149ec3a0fb09727f3808c16",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5627653543307091,
+    "DR": 0.5748150883092105,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5939670220847479,
+    "DR": 0.5868666323030833,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 47,
+   "genes": 15.893617021276595,
+   "choosy": 1.2797036657903103,
+   "consulted": 6,
+   "inFlight": 9,
+   "answers": 99985,
+   "flow": 101,
+   "births": 26966,
+   "refused": 2,
+   "poor": 60476,
+   "lost": 12541,
+   "unanswered": 0,
+   "starved": 14428,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 151518.3628156127,
+   "shares": 1500.1818100555738,
+   "flows": 0,
+   "meetings": 87444,
+   "appealZero": 4,
+   "appealOne": 174884,
+   "clamped": 0,
+   "energy": 88.83232977034703,
+   "meanEnergy": 1.8900495695818518,
+   "meanGenes": 15.893617021276595,
+   "kinds": {
+    "y>threshold": 47,
+    "rich>threshold": 47,
+    "always>if": 144,
+    "age>mut": 53,
+    "x>choosy": 99,
+    "always>choosy": 148,
+    "unlike>threshold": 47,
+    "kin>mut": 43,
+    "unlike>choosy": 20,
+    "unlike>if": 19,
+    "unlike>mut": 23,
+    "x>mut": 26,
+    "x>if": 29,
+    "y>choosy": 1,
+    "age>choosy": 1
+   },
+   "test": {
+    "anyone": true
+   }
+  }
+ },
+ {
+  "arm": "P",
+  "seed": 904,
+  "seconds": 5.053868583000003,
+  "checksum": "bd4e45a5cb56599633ecc5922f2e25d6f072d230b01a787d5276e020440616e2",
+  "repeats": null,
+  "crash": null,
+  "figures": {
+   "10000": {
+    "R": 0.5615950876557728,
+    "DR": 0.5645216928261058,
+    "Rec": null,
+    "AR": null
+   },
+   "100000": {
+    "R": 0.5860436446133495,
+    "DR": 0.5812721021238443,
+    "Rec": null,
+    "AR": null
+   }
+  },
+  "population": {
+   "living": 42,
+   "genes": 21.047619047619047,
+   "choosy": 8.373465127882636,
+   "consulted": 0,
+   "inFlight": 12,
+   "answers": 99988,
+   "flow": 101,
+   "births": 23845,
+   "refused": 3,
+   "poor": 69764,
+   "lost": 6376,
+   "unanswered": 0,
+   "starved": 17477,
+   "overPurse": 0,
+   "sowings": 1,
+   "sown": 50,
+   "sownEnergy": 75,
+   "copies": 0,
+   "income": 138295.8871181618,
+   "shares": 1369.2662090907131,
+   "flows": 0,
+   "meetings": 93612,
+   "appealZero": 6,
+   "appealOne": 187218,
+   "clamped": 0,
+   "energy": 89.55391567991214,
+   "meanEnergy": 2.1322360876169557,
+   "meanGenes": 21.047619047619047,
+   "kinds": {
+    "y>threshold": 42,
+    "x>choosy": 140,
+    "kin>choosy": 63,
+    "always>choosy": 133,
+    "y>choosy": 74,
+    "always>if": 187,
+    "rich>if": 93,
+    "kin>threshold": 53,
+    "age>if": 67,
+    "x>if": 3,
+    "always>mut": 15,
+    "always>threshold": 3,
+    "unlike>threshold": 2,
+    "rich>mut": 4,
+    "age>choosy": 5
+   },
+   "test": {
+    "anyone": true
+   }
+  }
+ }
+]

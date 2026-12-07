@@ -1,4 +1,5 @@
 Seeds: origin 41, 42, 43, 44, 45, 46; rebuild 41, 42, 43, 44, 45, 46. Hours 3 to 8.
+Both sides ran on the same inputs at every seed.
 
 | figure | origin, mean ± sd [lowest, highest seed] | rebuild, mean ± sd [lowest, highest seed] | rebuild's mean inside the origin's spread |
 |---|---|---|---|

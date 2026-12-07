@@ -10,7 +10,8 @@
 
 import { flock } from "../../src/index.js"
 
-// The page, as the origin cut it: 16 pieces of equal text, each deflated against the text before it, in bytes.
+// The page, as the origin cut it: 16 pieces of equal text, each deflated against the text before it, in bytes. These are
+// the sizes experiment 000 ran on; the origin's page has changed since, and its model now cuts other sizes.
 export const PAGE = [572, 657, 521, 411, 340, 331, 285, 272, 476, 542, 316, 627, 552, 500, 482, 481]
 
 const K = 16, HEAD = 20, MAXP = 1392, IP = 28, PER = 3, G0 = 8          // a cell's head, its largest size, the wire's 28, 3 a piece

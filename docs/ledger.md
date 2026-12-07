@@ -56,7 +56,7 @@ package's concepts in [`boundary.md`](boundary.md). **[ours]**: the author's rul
 | Nothing ranks; the longest-waiting cell acts | No step compares cells. `ask` hands out the cell that has waited longest. | established | Endogenous fitness in Tierra, Echo and Avida (Ray 1992; Hraber, Jones and Forrest 1997; Lenski et al. 2003). | Law |
 | Explicit, counted sowing | Only the host adds cells from nothing, by one call. Every sowing, every copy of a strand and all sown energy are counted and reported. | ours | The author's rule that the host is a seed bank and not a keeper. PolyWorld kept a designer's floor under its population (Yaeger 1994). 1.8% of Ackley and Littman's populations reached a million steps (Ackley and Littman 1991). Copies are allowed because the origin world sows a whole flock from a pool of strands with repeats. | Law |
 | One history, one algorithm | A saved population records its laws, constants, test build and vocabulary, and is not restored under others. | ours | The author's rule that every chart come from one algorithm. It is why a growing vocabulary is refused (below). | Law |
-| Test builds | Fresh genes, inert genes, a fixed act, an act with no slip: a closed set of controls chosen at creation. | ours | The origin's `HEREDITY 0`, `INERT 1`, `CHOOSY_FIXED` and a choosiness that does not slip. Its finding that selfishness shows only when choosiness is held came from these controls *(origin record)*. The ablations of [`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md) need the first two. | Law, chosen at creation |
+| Test builds | Fresh genes, inert genes, a fixed act, an act with no slip, a mate drawn from anyone living: a closed set of controls chosen at creation. | ours | The origin's `HEREDITY 0`, `INERT 1`, `CHOOSY_FIXED` and a choosiness that does not slip. Its finding that selfishness shows only when choosiness is held came from these controls *(origin record)*. The fifth has no origin counterpart: it is the ablation P, which the interface cannot otherwise build. The ablations of [`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md) need the first two and the fifth. | Law, chosen at creation |
 | Seeded random source | Same seed and same calls give the same run. | established | Gymnasium `reset(seed=)` (Gymnasium API). evosax threads its key through every call (evosax repository). | Law |
 
 ## Adapted from the origin
@@ -68,7 +68,7 @@ leaves the origin world able to rebuild its rules exactly, except where the row 
 |---|---|---|
 | The senses and acts that are about the world (`rare`, `lack`, `trip`, `stray`, `small`) are declared by the host. Only `always`, `age`, `rich`, `kin`, `choosy`, `if` and `mut` are built in. | A world without pieces or trips has other senses and acts. | None: the origin world declares the five, and a strand has the same 36 slots. |
 | The appeal is a sense the host names. | Only the origin's world knows what makes a mate worth bearing with there. | None: the origin world names `rare`. |
-| A default appeal, `unlike`, added as a sense when the host names none. | A host may have no notion of appeal, and consent needs one. | None: absent when the host names an appeal. |
+| A default appeal, `unlike`, added as a sense when the host names none: 1 for any mate, 0 for a mate of `kin` 1. | A host may have no notion of appeal, and consent needs one. | None: absent when the host names an appeal. |
 | The hold on the last cell to land becomes a place. | The package has no clock. | None: a new place whenever 0.04 s has passed since the last landing that lived gives the same meetings. |
 | Pay is the flow times a share, with no term for the time an act took. | The package has no clock, and no unrelated use wanted pay to grow with time. | None: the origin world puts the trip into its weight over a constant total of 16, which is the origin's pay exactly. |
 | The share of the flow is a weight the host computes, over a total the host may give, and never above one. | Pieces are the origin's. A share above one would pay from outside the flow. | None: the origin's shares stay well under one. |
@@ -90,6 +90,53 @@ proof is against the model ([`design.md`](design.md), section 6). Dials of the o
 last ran (the rarest first, genes drawn from nothing, inherited tallies, consent by the payer alone, the gene for handing on
 rare pieces, pay by bytes with no weight, the sense of how full the wire is) are not in the package.
 
+## The default appeal
+
+**[ours]**. With no appeal named, a cell's appeal for a mate is 1, unless the two strands have `kin` 1 (the same strength for
+every pair of a sense and an act, as exact copies have), when it is 0. Consent then refuses only a copy of oneself, choosiness
+acts on nothing, and the economy alone limits births. A host that names an appeal is untouched by it.
+
+**The reason.** A host that names no appeal has declared nothing that makes one mate better than another, so a default that
+prefers some mates is the designer's taste acting as selection. The author has already set aside a sense of a mate's standing
+and a difference reward on that ground (below, under "Declined, options and refused", and [`axioms.md`](axioms.md), "What is not in the package"). The one preference
+kept is the author's principle that a copy of oneself is no mate, which is the law of no clones read at consent.
+
+**The fault it replaced.** The default was `unlike`, one less `kin`. Each cell agrees with chance appeal to the power of its
+choosiness, and the default sowing gives choosiness 4 to 12, so a cell agreed with chance near `unlike` to the 8th. Measured
+with the package before the change (seeds as given): between default-sown strands `kin` averaged 0.32 (200 pairs, one host
+act, seed 1), so `unlike` to the 8th had a median of 0.078 and both cells agreeing at choosiness 8 a median of 0.006. In the
+README's host with choosiness held at 0 by the test build (seed 1, 20,000 answers), `kin` between a child and a parent had a
+median of 0.95 (254 pairs), and among the cells alive at the end a median of 0.74, where `unlike` to the 8th had a median
+below 0.001; between the cells of that run and of a second run (seed 2) it had a median of 0.80. A population that bred a
+little therefore stopped: its cells were relatives. In the README's host (seed 1, 50,000 answers) 49,938 of 49,987 meetings
+were refused and 10 cells were born. In the example hosts that take the default appeal, at their defaults: (a) 1,264 births in
+21,072 meetings, (b) 109 in 47,950, (c) 37 in 1,359, (e) 83 in 40,238. It was found by the package's own tests and hosts,
+before any run of experiment 001's tasks.
+
+**How it was chosen.** Four candidates were written down before any was run, with a rule for choosing among them: a candidate
+must add no pressure that a host did not declare, keep the refusal of a copy of oneself if that can be kept, leave the laws,
+the built-in acts' constants and the origin world untouched (experiment 000's stored rows rerun identical), and leave
+choosiness a gene that selection can move where a host names an appeal; of those that meet all four, the one with the fewest
+moving parts wins; between equals, the one under which the README's host and the example hosts at their defaults show births
+in more than one in a hundred meetings and a living population throughout. No task of experiment 001 was run. The candidates,
+with the figures of each (births and meetings; the README's host, then the example hosts a, b, c, e; host d names its own
+appeal and was unchanged except under C3):
+
+| Candidate | Rule | README host | a | b | c | e | Verdict |
+|---|---|---|---|---|---|---|---|
+| C0, the old default | `unlike` = 1 − `kin` | 10 / 49,987 | 1,264 / 21,072 | 109 / 47,950 | 37 / 1,359 | 83 / 40,238 | the fault |
+| **C1, chosen** | `unlike` = 1, or 0 at `kin` 1 | 308 / 49,987 | 2,025 / 21,174 | 406 / 47,953 | 432 / 3,216 | 2,982 / 67,385 | meets all four; one line |
+| C2, rescaled | `unlike` = (1 − `kin`) to the 1/8 | 91 / 49,987 | 1,582 / 21,013 | 405 / 47,954 | 319 / 3,459 | 2,177 / 68,226 | keeps a preference for unlike mates, which no host declared; ties a sense to the constant 8 |
+| C3, low sowing | 1 − `kin`; the sown `choosy` gene from −1 to −0.5 (choosiness 0 to 4) | 108 / 49,986 | 1,214 / 20,878 | 109 / 47,950 | 37 / 1,359 | 83 / 40,238 | keeps the preference; leaves hosts that sow their own genes as broken as before |
+| C4, trivial | 1 at every meeting, copies too | 307 / 49,987 | 2,025 / 21,174 | 504 / 47,953 | 431 / 3,220 | 2,825 / 67,464 | breaks the refusal of a copy, which C1 keeps at no cost |
+
+C1 won on the first clause of the rule, so the second was not needed. It does not meet it everywhere: births exceed one in a
+hundred meetings in hosts a (9.6%), c (13.4%) and e (4.4%) but not in the README's host (0.62%) or host b (0.85%), where most
+meetings are now pairs too poor to pay (48,080 of 49,987 in the README's host; 1,599 were copies). The least number living
+was 17 in the README's host and 39, 68, 12 in a, b, c; host e, which kills every cell in flight at its crash, went extinct
+once and was sown again by its own call (twice under C0). Under C1 choosiness drifts, since nothing acts on it: the README's
+host ended with a mean of 8.25.
+
 ## How a host talks to the package
 
 | Mechanism | What it does | Ledger | Source or evidence | Place |
@@ -108,7 +155,7 @@ rare pieces, pay by bytes with no weight, the sense of how full the wire is) are
 
 | Mechanism | What it does | Ledger | Source or evidence | Place |
 |---|---|---|---|---|
-| Neutral shadow | A copy of the population's bookkeeping in which every birth and death happens to cells chosen by chance, the same in number. | adapted | Bedau, Snyder and Packard 1998. Changed: the shadow matches the real run's counts of births and deaths per window, because no step here selects ([`measures.md`](measures.md), section 2). | Measures |
+| Neutral shadow | A copy of the population's bookkeeping in which every birth and death happens to cells chosen by chance, the same in number. | adapted | Bedau, Snyder and Packard 1998. Changed: the shadow matches the real run's births and deaths event by event, because no step here selects, and two sets are kept, the run's (copies of the population when the measures are attached) and the window's (made again at each window, the reference for the Price terms and takeover) ([`measures.md`](measures.md), sections 2 and 7). | Measures |
 | Activity statistics and class | New and cumulative activity and diversity against the shadow, and the class of the run. | adapted | Bedau, Snyder and Packard 1998. Changed: activity is counted per window of answers. | Measures |
 | Change, novelty, complexity, ecology | Each over components that pass a persistence filter. | established, complexity adapted | Dolson et al. 2019. Changed: persistence is counted in births, and complexity is judged by the effect of a gene on acts. | Measures |
 | Price decomposition | For any trait the host names, the change split into selection and transmission. | adapted | Frank 2012. Changed: a cell's fitness is its children in a window of answers. | Measures |

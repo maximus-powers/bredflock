@@ -347,15 +347,26 @@ test("law 5: a cell whose appeal for the mate is zero refuses, whatever its choo
   assert.equal(pop.census().appealOne, 199)
 })
 
-test("law 5: the default appeal is unlike, one less kin, and each judges by its own senses of the other", () => {
+test("law 5: the default appeal, unlike, is 1 for any mate but one of kin 1, and 0 for that", () => {
   const pop = make(), log = events(pop, ["meet"])
   pop.sow(1, { genes: [["always", "t", 64 / 127]] })
   pop.sow(1, { genes: [["always", "t", -64 / 127]] })
   pop.sow(1, { genes: [["always", "t", -64 / 127]] })
-  answer(pop), answer(pop), answer(pop)
+  pop.sow(1, { genes: [["always", "t", -60 / 127]] })
+  answer(pop), answer(pop), answer(pop), answer(pop)
   assert.deepEqual(log[0][1].appeal, [1, 1])               // nothing alike
   assert.deepEqual(log[1][1].appeal, [0, 0])               // the same strand
   assert.equal(log[1][1].agreed, "neither")
+  assert.deepEqual(log[2][1].appeal, [1, 1])               // close kin, 1 - 4/124 alike: as any mate
+})
+
+test("law 5: a population sown by default under the default appeal breeds, and refuses only copies", () => {
+  const pop = flock({ acts: T, flow: 4, seed: 1 }), log = events(pop, ["meet"])
+  pop.sow(32)
+  for (let i = 0; i < 4_000; i++) (pop.ask() ?? (pop.sow(32), pop.ask())).home()
+  const c = pop.census()
+  assert.ok(c.births > 0.01 * c.meetings, `${c.births} births in ${c.meetings} meetings`)
+  assert.ok(log.every(([, e]) => e.agreed === "both" || (e.appeal[0] === 0 && e.appeal[1] === 0)))
 })
 
 test("law 5: the meet event carries the place and both appeals", () => {
@@ -917,8 +928,24 @@ test("test build still: a named act's genes do not slip at a birth", () => {
     e.genes.forEach((g, i) => !g.changed && kids[k][i][1] === "t" && assert.equal(kids[k][i][2], pop.view(g.from).genes[g.at][2])))
 })
 
-test("test builds: one at a time, of the four, with names of this vocabulary", () => {
-  for (const bad of [{}, { fresh: true, still: ["t"] }, { heredity: false }, { fresh: 1 }, { inert: "x" }, { inert: [["nose", "t"]] }, { fixed: { fly: 1 } }, { fixed: { t: NaN } }, { still: ["fly"] }, null])
+test("test build anyone: the answering cell meets a living cell drawn uniformly, in flight or not, places aside", () => {
+  const pop = make({ test: { anyone: true }, ttl: Infinity, tariff: { act: () => 0, child: () => Infinity } }), log = events(pop, ["meet"])
+  const ids = pop.sow(4), away = pop.ask()                  // one cell stays in flight and never answers
+  const pairs = new Map()
+  for (let i = 0; i < 6_000; i++) pop.ask().home({ place: i })   // a new place each time: law 4 would give no meeting
+  assert.equal(log.length, 6_000)
+  for (const [, e] of log) pairs.set(`${e.a} ${e.b}`, (pairs.get(`${e.a} ${e.b}`) ?? 0) + 1)
+  assert.equal(pairs.size, 9)                                // three answering cells, each meeting the three others
+  for (const n of pairs.values()) assert.ok(Math.abs(n - 6_000 / 9) < 100, String(n))
+  assert.ok(log.some(([, e]) => e.b === away.id) && log.every(([, e]) => e.a !== e.b && ids.includes(e.b)))
+  assert.deepEqual(log[0][1].test, { anyone: true })
+  const one = make({ test: { anyone: true } })
+  one.sow(1)
+  assert.equal(one.ask().home().met, null)
+})
+
+test("test builds: one at a time, of the five, with names of this vocabulary", () => {
+  for (const bad of [{}, { fresh: true, still: ["t"] }, { heredity: false }, { fresh: 1 }, { inert: "x" }, { inert: [["nose", "t"]] }, { fixed: { fly: 1 } }, { fixed: { t: NaN } }, { still: ["fly"] }, { anyone: 1 }, { anyone: true, still: ["t"] }, null])
     assert.throws(() => make({ test: bad }), /test|unknown|finite|list/)
 })
 

@@ -10,8 +10,9 @@ import { ACTS, MOST, KIND, UNEVEN, ALWAYS, CHOOSY, MUT, read, cross, kin, sown, 
 const AGE = 64, TTL = 10, HOST = ACTS.length
 const ONE = Symbol("the one place")
 
-// What a saved population records and a restore compares: change any law or constant and this must change.
-export const LAWS = { laws: 1, genes: MOST, kind: KIND, uneven: UNEVEN, acts: ACTS, age: AGE, ttl: TTL }
+// What a saved population records and a restore compares: change any law, constant or default and this must change.
+// `laws` counts those changes: 2 since the default appeal came to refuse only a copy, which the record cannot otherwise see.
+export const LAWS = { laws: 2, genes: MOST, kind: KIND, uneven: UNEVEN, acts: ACTS, age: AGE, ttl: TTL }
 
 const amount = (x, what) => (Number.isFinite(x) && x >= 0 ? x : fail(`${what} must be a finite number, zero or more, not ${x}`))
 
@@ -80,7 +81,8 @@ export function life(V, h, o, saved) {
     on[2] = c.energy / (c.energy + o.rich)
     if (other) {
       on[3] = kin(c.genes, other.genes)
-      if (V.unlike) on[4] = 1 - on[3]
+      // the default appeal prefers no kind of mate, since the host declared none: only a copy of oneself is refused
+      if (V.unlike) on[4] = on[3] < 1 ? 1 : 0
     }
     if (given != null && typeof given !== "object") fail("senses must be an object of values")
     for (const name in given) {
@@ -167,7 +169,7 @@ export function life(V, h, o, saved) {
     }
 
     // 3. it meets the cell held in its place, if that is not itself (law 4); both must agree (law 5)
-    const b = places.get(place), out = { met: null, child: null, starved: false }
+    const b = o.test.anyone ? anyone(c) : places.get(place), out = { met: null, child: null, starved: false }
     let child = null
     if (b && b !== c) {
       touch(b)
@@ -210,6 +212,13 @@ export function life(V, h, o, saved) {
     }
     expire()
     return out
+  }
+
+  // the test build anyone, in place of law 4: a living cell other than the answering one, drawn uniformly, places aside
+  function anyone(c) {
+    if (cells.size < 2) return undefined
+    let k = Math.floor(r.next() * (cells.size - 1))
+    for (const x of cells.values()) if (x !== c && k-- === 0) return x
   }
 
   // law 6 and law 8: the child's genes, its payload, its price; both pay or there is no child

@@ -5,9 +5,10 @@
   "description": "Evolution without a fitness function: a population that lives inside a running system and adapts to whatever signal it is given.",
   "type": "module",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./measures": "./src/measures.js"
   },
-  "files": ["src", "README.md", "docs"],
+  "files": ["src", "README.md"],
   "engines": { "node": ">=18" },
   "scripts": { "test": "node --test" }
 }

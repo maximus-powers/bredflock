@@ -47,6 +47,12 @@ The shadow keeps drift, inheritance and mutation, and removes every way in which
 breed. It is what chance alone does to a population of this size and turnover. **[adapted]**: the matching of death and birth
 counts per window is ours, made necessary because nothing here is a selection step.
 
+As built (section 7), the counts are matched event by event, so a shadow is the size of the real population after every
+answer, and two sets of shadows are kept: the run's, copies of the population when the measures are attached that live
+beside it to the end, and the window's, made again as copies of the population at each window. A term computed within a
+window (the Price terms, takeover) is set against the window's shadows, since it scales with the spread of the trait at the
+window's opening and the run's shadows have drifted to other spreads. **[ours]**
+
 **What the partial shadows show, and what they do not.** `HEREDITY 0` asks whether inheritance helps the task. In the origin
 world it did not: with children drawn fresh, the page was lost 86 to 128 times in six hours against 172 to 204 with inheritance
 *(record, §21.3)*. `INERT 1` asks whether a change in the genes is selected or drifted: with the extra genes inert, the flock
@@ -128,7 +134,9 @@ trait and its own. The first term is the change in mean `z` due to selection. Th
 - **Source.** Frank (2012), an account of the Price equation in this form **[established]**. With groups (see 4.5), the
   equation can be expanded recursively over nested levels, which separates selection between groups from selection within
   them. Frank credits the recursive expansion to Price (1972), which was not opened here **[established]**.
-- **Adapted.** `w` is counted in a window of arrivals, not per generation, and a child counts for both parents. **[adapted]**
+- **Adapted.** `w` is counted in a window of arrivals, not per generation. A cell alive when the window opens counts one for
+  itself if it survives and one half for each child, so that the masses of the living sum exactly and the equation holds with
+  generations overlapping inside the window (section 7). **[adapted]**
 - **The conflict between levels, measured.** If the host names a `z` that serves the whole, then `Cov(w, z) < 0` in the real
   run and not in the shadow is selection *against* the whole's interest. That is the origin finding stated as a number with a
   reference. It is the measurement behind the main candidate contribution in [`novelty.md`](novelty.md). **[ours]** as an
@@ -190,3 +198,119 @@ For every population run, per window and at the end:
 | Price decomposition | [established], [adapted] | Frank 2012 | selection for or against a named trait, and transmission | cause, apart from correlated traits |
 | Activity class | [established], [adapted] | Bedau, Snyder, Packard 1998 | bounded or ongoing adaptive activity within a run | unboundedness in principle |
 | Between-group term | [established] | Traulsen and Nowak 2006; Frank 2012 | conflict between levels, where groups exist | anything in a population with one level |
+
+## 7. The measures as built
+
+`src/measures.js` and `src/shadow.js`, exported as `bredflock/measures`. The core does not load them.
+
+```js
+import { measures } from "bredflock/measures"
+
+const m = measures(pop, { traits: { timeout: "timeout", eager: c => c.acts({ load: 90 }).timeout } })
+const w = m.close()                                  // closes the window, returns its figures, opens the next
+const kept = m.toJSON()                              // plain data; keep it beside pop.toJSON()
+const again = measures.from(kept, flock.from(saved, options), { traits })   // the same options again
+m.off()                                              // stops listening
+```
+
+**What it reads.** The population's record once (`pop.toJSON().record`, for the vocabulary, the acts' slips and the test
+build), the living cells once (`pop.cells()`), the events `"sown"`, `"birth"` and `"death"` as they come, a child's and a sown
+cell's genes through `pop.view(id)`, and `pop.census()` at each window. It calls nothing that changes the population and draws
+only from its own seeded source, so a run with the measures attached is the same run, event for event and save for save
+(`test/measures.test.js`). Attach it before any listener of the host's that changes the population: such a listener's events
+can arrive before the ones that made them have reached the measures.
+
+**Options.**
+
+| Option | Meaning | Default |
+|---|---|---|
+| `traits` | Named traits, added to the two always kept: `choosy` and `genes` (strand length), section 5.6. A trait is an act's name, read from the strand at rest (only `always` on), or a function given `{ genes, acts(senses) }`: the genes as views give them, and every act, `choosy` and `mut` among them, read from the strand with the host's senses given and the built-in ones at rest. A trait is a function of the strand because a shadow cell has nothing else: no energy, age or payload. | `{}` |
+| `shadows` | How many shadows in each of the two sets. With 19, a value that chance alone made falls outside its band one window in ten. | `19` |
+| `seed` | The measures' own source: the shadows, the shuffles and the probes. | `0` |
+| `probes`, `tolerance` | For complexity: how many fixed sense vectors a knockout is tried on, and the share of an act's span it must move. | `16`, `0.01` |
+
+**A window.** The host closes it, after as many answers as it likes (section 1.3), and `close()` returns:
+
+| Field | What it is | Reference |
+|---|---|---|
+| `answers` | `[from, to]`, the clock at the window's opening and at its close | |
+| `living`, `births`, `deaths: { lost, unanswered, starved }`, `sowings`, `sown` | from the census (section 5.1): the living at the close, the rest counted in the window | |
+| `traits[name].mean`, `.sd` | the trait over the living at the close | the run's shadows |
+| `traits[name].change` | the mean at the close less the mean over the cells alive at the opening | |
+| `traits[name].selection`, `.transmission` | `Cov(w, z)/w̄` and `E(wΔz)/w̄` (below) | the window's shadows |
+| `traits[name].sown`, `.w` | the part of the change made by cells sown in the window, and `w̄` | |
+| `traits[name].aligned` | Spearman's rank correlation of `w` and `z` over the cells alive at the opening | shuffled labels |
+| `takeover` | the largest share of the living that carries a gene copied from one cell alive at the opening | the window's shadows |
+| `change`, `novelty` | MODES: kinds of gene that persist (below) and did not persist at the last close, or never before | the run's shadows |
+| `ecology` | MODES: the entropy, in bits, of the living over strand types that persist | the run's shadows |
+| `complexity` | MODES: the most informative genes in the first cell met of any persistent strand type | the run's shadows |
+| `activity: { diversity, new, cumulative }` | `D`, the kinds of gene that persist; `A_new`, those that became adaptive in this window; `A_cum`, the summed cumulative activity of the adaptive kinds present, over `D` | adaptive means above every run shadow |
+| `teams` | the summed mutual information, in bits, between the presence of each two kinds of gene in the living | shuffled labels, each kind's column permuted apart |
+
+Every figure with a reference is `{ value, lo, hi }`, `lo` and `hi` the least and greatest of the references; `null` where
+there is nothing to compute, as in a window that opened on no cells. A kind of gene is its (sense, act, sign); a strand type is
+its kinds in order.
+
+**The Price form.** Each cell alive at the window's opening is one unit of the cohort. Every living cell at the close carries a
+mass of one, which it owes to the cells it descends from: a survivor owes all of it to itself, and a child owes half to each
+parent's debts, so that a grandchild born in the same window owes a quarter to each grandparent. `w` of a cohort cell is the
+mass it is owed; the rest is owed to cells sown in the window. With `z̄'` the mass-weighted mean of what descends from the
+cohort,
+
+    w̄ (z̄' − z̄) = Cov(w, z) + E(w(z' − z))         (Frank 2012, over the cohort, population moments)
+
+holds exactly, and the window's change in the mean is `selection + transmission + sown`, where `sown` is the share of the
+mass owed to sown cells times the difference of their mean from `z̄'`. The test asserts this sum to 1e-9 in every window.
+Counting a survivor as one and a child as one half is our accounting for two parents and overlapping generations; it is not
+taken from a source. **[ours]**
+
+**Where the build differs from sections 2 to 5, each the least change that could be built.**
+
+1. *The shadow's loudness.* A real child's mutation rate is set by its parents' `mut` read at the meeting's senses, which a
+   shadow does not have. A shadow reads its parents at rest.
+2. *Persistence* (4.1) is over one window, not `t` births in a lineage: a kind of gene persists if a living copy descends,
+   unchanged in kind, from a gene of a cell alive at the opening; a strand type persists if a living cell of it descends from
+   a cell of it alive at the opening. Survivors persist.
+3. *Aligned* (section 3) is computed over the cohort of the window with the window's `w`, not over the cells that died with
+   their lifetime's children.
+4. *Complexity* (4.2) is judged on the first cell met of each persistent strand type, not on every cell, to bound its cost.
+5. *The activity class* (4.4) is not computed: `D`, `A_new` and `A_cum` are given each window, and placing a run as none,
+   bounded or unbounded needs the whole run and a rule for "levels off" that the sources do not fix. A kind is adaptive once
+   its cumulative activity exceeds that of the same kind in every run shadow.
+6. *Not built*: hoarding, healing, migration and rhythm (section 3) depend on a host's tokens, perturbations, refusals or time;
+   the between-group term needs groups, which the first version does not have (4.5); the partial shadows are the core's test
+   builds. A population under the test build of fresh genes is refused, since it has nothing to inherit.
+
+**Calibration, measured.** In the example world `examples/uses/f-measures.js` with nothing selected (`node
+examples/uses/f-measures.js neutral`: every cell paid alike, every meeting agreeing, a flat act price, a cell lost with chance
+0.03 at each answer; five seeds, 200 windows of 1,000 answers each, about 110 living), the share of windows in which each
+figure lay inside its band, against a claimed 0.90:
+
+| Figure | Inside | Figure | Inside |
+|---|---|---|---|
+| `selection`, four traits | 0.881 to 0.903 | `mean`, four traits | 0.577 to 0.889 |
+| `transmission`, four traits | 0.957 to 0.996 | `sd`, four traits | 0.857 to 0.923 |
+| `aligned`, four traits | 0.841 to 0.888 | `takeover` | 0.782 |
+| `change`, `novelty`, `complexity` | 0.979 to 0.989 | `ecology` | 0.708 |
+| `teams` | 0.000 | | |
+
+Read with care. Windows of one run are not independent, so these are rates, not tests. The selection term sits near its
+claimed rate. Before the window's shadows were added, with the run's shadows as its reference, it lay inside 0.868 of the time
+over four of these seeds (not kept in the code). The means, `ecology` and `takeover` leave their bands more often than chance
+should: the real population drifts further than shadows whose births and deaths fall uniformly. A likely cause, not tested:
+real births go only to cells that can pay (in seed 1, 5,957 births against 188,139 agreements refused for want of energy),
+which makes the number of children more uneven than uniform draws do. In this world the run's shadows understate drift. `transmission` and the counted
+MODES figures are inside more often than claimed: their bands are wide or tied. `teams` is outside in every window: genes ride
+together because they are inherited together, and shuffled labels remove that. This is section 3's warning measured: shuffled
+labels show that a pattern is not random, not that selection made it.
+
+**Selection told from chance, measured.** In the same world with heat selected (`node examples/uses/f-measures.js`, a target
+for heat that moves every 5,000 answers, hue doing nothing), the selection term for heat left the window's shadows' band in
+530 of 720 windows over twelve seeds of 60 windows (0.74), and the one for hue in 141 of 720 (0.20; per seed from 4 to 33 of
+60). Hue leaves its band twice as often as chance because it rides with heat: in six seeds, the windows in which hue's term
+left the band opened with a median correlation of 0.39 between heat and hue over the living, against 0.20 in the windows where
+it stayed inside. That is the hitchhiking of 4.3, as a number. The test runs four seeds of 30 windows and asserts heat outside
+in more than 0.6 of the windows, hue in fewer than 0.3, and heat more often than hue in each seed.
+
+**Cost, measured.** The example world with heat selected, 200,000 answers, a window every 1,000: 1.9 to 2.0 s without the
+measures and 5.0 to 5.4 s with 19 and 19 shadows, on a shared machine (two runs each). With one and one shadow, 2.2 s.

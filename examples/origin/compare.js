@@ -4,11 +4,13 @@
 // is changed; this file only listens to its measures, to count what the model's hourly rows do not.
 //
 //   node compare.js origin  <path to the origin's model.js> <seed> [hours]   one run of the origin model, as JSON
-//   node compare.js rebuild <path to the origin's model.js> <seed> [hours]   one run of the origin world on the package
+//   node compare.js rebuild <model.js | run.json | -> <seed> [hours]          one run of the origin world on the package
 //   node compare.js table   <folder of runs>                                 the comparison, as markdown
 //
-// The rebuild reads the page's piece sizes and the bred flock's share of the wire from the model, so both run the same
-// settings; with "-" for the path it runs on PAGE and 197,000. A run's rows are one an hour of: losses of the page (not
+// The settings a run used, the page's piece sizes, the bred flock's share of the wire and the starting flow, are written into
+// it as `inputs`, since the origin model reads its page live and the page changes. The rebuild takes them from the model, so
+// that both sides run the same values, or from the inputs of a stored run, or with "-" from this repository: PAGE, 197,000 and
+// 185,180. A run's rows are one an hour of: losses of the page (not
 // counting a total loss), living cells, births, starvations, births priced below the child's first act, mean pieces a cell,
 // and the acts `choosy` and `trip` at rest, averaged over the ground's census every 10 s, in the origin's units.
 
@@ -19,6 +21,8 @@ import { line } from "./net.js"
 import { originWorld, PAGE } from "./world.js"
 
 const K = 16
+let inputs
+const fail = why => { throw new Error(why) }
 const blank = () => ({ gone: 0, goneTotal: 0, births: 0, below: 0, starved: 0, n: 0, cells: 0, nc: 0, choosy: 0, trip: 0 })
 const finish = (r, hour, pieces) => ({ hour, gone: r.gone, goneTotal: r.goneTotal, births: r.births, below: r.below, starved: r.starved, cells: r.cells / Math.max(1, r.n), pieces, choosy: r.choosy / Math.max(1, r.nc), trip: r.trip / Math.max(1, r.nc) })
 // a census's means of `choosy` and `trip` at rest, in the origin's units (choosy in sixteenths, trip in 2 ms)
@@ -41,14 +45,20 @@ function origin(path, seed, hours) {
   console.log = () => {}
   const r = model.run({ SEED: seed, HOURS: hours })
   console.log = log
+  inputs = { sizes: model.pieceSizes(K).sizes, allow: model.DEF.ALLOW_BRED, income: model.DEF.INCOME }
   return r.hourly.map(h => ({ ...finish(rows[h.hour] ?? blank(), h.hour, h.rest.pieces), gone: h.gone, goneTotal: h.goneTotal, births: h.births, starved: h.starved, cells: h.cells }))
 }
 
 function rebuild(path, seed, hours) {
-  const model = path === "-" ? null : createRequire(path)(path)
-  const sizes = model ? model.pieceSizes(K).sizes : PAGE, allow = model ? model.DEF.ALLOW_BRED : 197_000
+  if (path === "-") inputs = { sizes: PAGE, allow: 197_000, income: 185_180 }
+  else if (path.endsWith(".json")) inputs = JSON.parse(readFileSync(path)).inputs ?? fail(`${path} records no inputs`)
+  else {
+    const model = createRequire(path)(path)
+    inputs = { sizes: model.pieceSizes(K).sizes, allow: model.DEF.ALLOW_BRED, income: model.DEF.INCOME }
+  }
+  const { sizes, allow, income } = inputs
   const machines = JSON.parse(readFileSync(new URL("./machines.json", import.meta.url)))
-  const net = line({ seed, machines, allow }), w = originWorld(net, { seed, sizes, allow, income: model ? model.DEF.INCOME : undefined }), pop = w.pop
+  const net = line({ seed, machines, allow }), w = originWorld(net, { seed, sizes, allow, income }), pop = w.pop
 
   // the truth, as the model keeps it: which pieces some living cell carries
   const truth = new Int32Array(K), carried = new Map(), rows = []
@@ -104,13 +114,15 @@ function table(dir) {
   const runs = { origin: [], rebuild: [] }
   for (const f of readdirSync(dir).sort()) {
     const m = f.match(/^(origin|rebuild)-s(\d+)\.json$/)
-    if (m) runs[m[1]].push({ seed: +m[2], rows: JSON.parse(readFileSync(join(dir, f))).rows })
+    if (m) runs[m[1]].push({ seed: +m[2], ...JSON.parse(readFileSync(join(dir, f))) })
   }
+  const differ = runs.rebuild.filter(b => JSON.stringify(b.inputs) !== JSON.stringify(runs.origin.find(o => o.seed === b.seed)?.inputs)).map(b => b.seed)
   const late = rows => rows.filter(r => r.hour >= 3 && r.hour <= 8)
   const value = (rows, k) => k === "below" ? late(rows).reduce((s, r) => s + r.below, 0) / late(rows).reduce((s, r) => s + r.births, 0) : late(rows).reduce((s, r) => s + r[k], 0) / late(rows).length
   const stats = xs => { const m = xs.reduce((s, x) => s + x, 0) / xs.length; return { m, sd: Math.sqrt(xs.reduce((s, x) => s + (x - m) ** 2, 0) / (xs.length - 1)), lo: Math.min(...xs), hi: Math.max(...xs) } }
   const f = x => (Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 1 ? x.toFixed(2) : x.toFixed(3))
-  const out = [`Seeds: origin ${runs.origin.map(r => r.seed).join(", ")}; rebuild ${runs.rebuild.map(r => r.seed).join(", ")}. Hours 3 to 8.`, "",
+  const out = [`Seeds: origin ${runs.origin.map(r => r.seed).join(", ")}; rebuild ${runs.rebuild.map(r => r.seed).join(", ")}. Hours 3 to 8.`,
+    differ.length ? `**The two sides ran on different inputs at seeds ${differ.join(", ")}.**` : "Both sides ran on the same inputs at every seed.", "",
     "| figure | origin, mean ± sd [lowest, highest seed] | rebuild, mean ± sd [lowest, highest seed] | rebuild's mean inside the origin's spread |", "|---|---|---|---|"]
   for (const [k, name] of FIGURES) {
     const o = stats(runs.origin.map(r => value(r.rows, k))), b = stats(runs.rebuild.map(r => value(r.rows, k)))
@@ -128,6 +140,6 @@ const [mode, a, b, c] = process.argv.slice(2)
 if (mode === "origin" || mode === "rebuild") {
   const seed = +b, hours = +(c ?? 8), t0 = Date.now()
   const rows = (mode === "origin" ? origin : rebuild)(a, seed, hours)
-  console.log(JSON.stringify({ side: mode, seed, hours, seconds: (Date.now() - t0) / 1000, rows }))
+  console.log(JSON.stringify({ side: mode, seed, hours, seconds: (Date.now() - t0) / 1000, inputs, rows }))
 } else if (mode === "table") console.log(table(a))
-else console.error("usage: node compare.js origin|rebuild <path to the origin model's model.js, or - for the rebuild alone> <seed> [hours]\n       node compare.js table <folder of origin-sN.json and rebuild-sN.json>")
+else console.error("usage: node compare.js origin|rebuild <path to the origin model's model.js; for the rebuild also a stored run, or - for this repository's inputs> <seed> [hours]\n       node compare.js table <folder of origin-sN.json and rebuild-sN.json>")

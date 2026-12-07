@@ -106,8 +106,8 @@ function tick() {
 ```
 
 **Concepts.** Loss, reward (a weight over a constant total), flow, purse, tariff (act and child), senses, acts, payload, birth,
-sowing, meeting (places), and the default appeal `unlike`, which makes creatures prefer mates whose strands differ from their
-own.
+sowing, meeting (places), and the default appeal `unlike`, under which a creature
+refuses only a mate that is an exact copy of itself and prefers no other.
 
 **Is it the right tool?** For this, yes in kind. A world with no task, where what is studied is what the population does, is
 the use [`applications.md`](applications.md), sections 2.1 and 2.4, names as honest today. Its nearest relatives are PolyWorld

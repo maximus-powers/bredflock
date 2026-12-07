@@ -19,7 +19,8 @@ experiment.
   only listens to its measures to count what its hourly rows do not (births priced below the first act, and the acts at rest
   at each census).
 - **The same settings.** The rebuild reads the bred flock's share of the wire (197,000 bytes a second), the starting flow
-  (185,180) and the page's 16 piece sizes from the model, so both run the same values.
+  (185,180) and the page's 16 piece sizes from the model, so both run the same values. The model cuts its page into pieces
+  from the origin project's live page, which has changed since these runs; see "Reproducing the stored rows" below.
 - **The same line.** Both fly on the same 1,017 trip times. The machines that lose more than the rest are drawn by the same
   rule (one in 13, losing 12.3, 7.8, 5.8, 3.2 or 1.9% more), but the origin draws them again for each seed and the rebuild
   uses the one table in `machines.json`, drawn once by that rule (70 such machines, 59 of them at or above the 120 ms that is
@@ -37,17 +38,39 @@ experiment.
 From the repository's root, with `ORIGIN` the path to the origin project's `model.js`:
 
 ```sh
+D=docs/experiments/000-the-origin-on-the-package/data
 for s in 41 42 43 44 45 46; do
-  node examples/origin/compare.js origin  "$ORIGIN" $s 8 > docs/experiments/000-the-origin-on-the-package/data/origin-s$s.json
-  node examples/origin/compare.js rebuild "$ORIGIN" $s 8 > docs/experiments/000-the-origin-on-the-package/data/rebuild-s$s.json
+  node examples/origin/compare.js origin  "$ORIGIN"         $s 8 > $D/origin-s$s.json
+  node examples/origin/compare.js rebuild $D/origin-s$s.json $s 8 > $D/rebuild-s$s.json
 done
-node examples/origin/compare.js table docs/experiments/000-the-origin-on-the-package/data
+node examples/origin/compare.js table $D
 ```
+
+Every run records its `inputs` (the piece sizes, the share of the wire and the starting flow), the rebuild takes them from the
+origin's run of the same seed, and the table says whether the two sides ran on the same inputs. The runs below were made with
+the model's path in place of the stored run, before runs recorded their inputs.
 
 The runs were made two at a time under `nice -n 10` on Node 24.22.1. An eight-hour run took 96 to 124 s for the origin
 model and 195 to 290 s for the rebuild (the `seconds` field of each data file). A rebuild run repeats exactly from its seed:
 two runs of `compare.js rebuild - 7 1` gave identical rows. Without the origin, `node examples/origin/compare.js rebuild - <seed>`
 runs the rebuild alone on the page sizes in `world.js` and a share of 197,000.
+
+### Reproducing the stored rows
+
+The stored runs were made on 2026-12-06, when the origin's page cut into the 16 piece sizes that
+[`examples/origin/world.js`](../../../examples/origin/world.js) holds as `PAGE`. The page changed later that day, so the model
+now cuts it into other sizes, and a run that reads them from the model no longer gives the stored rows (a review found every
+hourly row of seeds 42 and 45 different). The inputs were then added to every stored file, and checked against the rows:
+
+- `node examples/origin/compare.js rebuild - <seed> 8`, which runs on `PAGE`, 197,000 and 185,180 from this repository alone,
+  gave rows identical to the stored rebuild rows at every seed, 41 to 46, one run each under `nice -n 10`
+  (seed 42 before the package gained its fifth test build, the other five after it).
+- The origin model at seed 42, run unchanged but with its page read from an earlier copy whose piece sizes are exactly `PAGE`,
+  gave rows identical to the stored origin rows. The other five origin seeds were not run again; their files were made within
+  the same twenty minutes as seed 42's.
+
+So the rebuild's stored rows reproduce from this repository. The origin's reproduce only from the origin project as it was,
+which this repository does not hold.
 
 ## The result
 
@@ -87,7 +110,7 @@ None of these was changed to make the numbers meet. Each is reported so that it 
 
 1. **The purse.** The model sets a cell's energy to `min(8000, energy + pay)`, which cuts a cell above the purse down to it.
    Law 2 says the purse bounds income only, and the package adds nothing to a cell at or above the purse and takes nothing
-   away. Recorded by the core's builder; not measured here.
+   away. Recorded when the core was built; not measured here.
 2. **One reading of the acts per flight.** The model reads a cell's `trip` and `stray` again at every attempt to launch it; the
    package's handle acts once, so a cell that waits in hand keeps the reading it made at its first attempt. The two differ only
    if the cell's senses change while it waits (as held parent it may pay for a child then).

@@ -54,9 +54,10 @@ for (let t = 0; t < 50_000; t++) {
 console.log(pop.consult(), pop.size, pop.census().births)
 ```
 
-With seed 1 the eldest cells end at a heat of about 0.31, from a start of 0.5. That shows the calls; it is not evidence that
-the method learns well. Nor is it breeding: 49,938 of 49,987 meetings were refused and 10 cells were born, so the heat moved
-because the cells that missed were lost. Under the defaults a sown population hardly breeds (see below).
+With seed 1 the eldest cells end at a heat of about 0.29, from a start of 0.5. That shows the calls; it is not evidence that
+the method learns well. In the run, 12 cells were lost, 308 were born and 308 starved. Of 49,987 meetings, 48,080 were pairs
+too poor to pay for a child and 1,599 were refused because the two strands were alike in every gene: under the defaults the
+economy, not consent, is what limits births (see below).
 
 ## The interface
 
@@ -64,7 +65,7 @@ The full reference, with every refusal, is [`docs/interface.md`](docs/interface.
 
 | | |
 |---|---|
-| **You declare**, in `flock(options)` | `acts` (each a `base` and a `span`, optional `min`, `max` and `slip`) and `flow`. Optionally `senses` (names, each with a range `[lo, hi]` that is scaled to 0..1), `purse` (income above it is lost), `rich` (the energy at which the built-in sense `rich` reads one half), `appeal` (the sense by which a cell judges a mate), `ttl` (answers to wait before an act counts as unanswered), `test` (one of four controls) and `seed`. |
+| **You declare**, in `flock(options)` | `acts` (each a `base` and a `span`, optional `min`, `max` and `slip`) and `flow`. Optionally `senses` (names, each with a range `[lo, hi]` that is scaled to 0..1), `purse` (income above it is lost), `rich` (the energy at which the built-in sense `rich` reads one half), `appeal` (the sense by which a cell judges a mate), `ttl` (answers to wait before an act counts as unanswered), `test` (one of five controls) and `seed`. |
 | **You may give hooks** | `meet(a, b)` (what each of two meeting cells senses of the other), `birth({ a, b, child })` (the child's payload), `tariff.act(cell)` (the price of a cell's next act), `tariff.child({ a, b, child })` (a child's price; `Infinity` forbids it), `reward.weight(cell)` and `reward.total()` (a cell's share of the flow). Hooks are synchronous. A hook that throws leaves the population as it was before the call. |
 | **You tell the cells** | `pop.ask()` hands out the cell that has waited longest, or `null`. `cell.act(senses)` returns its acts. `cell.home({ reward, place })` or `cell.lost()` answers it, in any order and as late as you like. `pop.sow(n, { genes, energy, payload })` makes cells from nothing. `pop.flow = x` changes the supply of energy. |
 | **You read** | `pop.view(id)` and `pop.cells()` (read-only views: `id`, `answers`, `energy`, `weight`, `parents`, `born`, `genes`, `payload`, and `acts(senses)`), `pop.consult(senses)` (the median acts of the eldest cells), `pop.size`, `pop.answers`, `pop.flow`, `pop.census()`, and events through `pop.on`. |
@@ -74,10 +75,10 @@ A payload is yours: the package carries it and never reads it, and you may chang
 an act costs 1 and 1/64 more for each gene, a child three times its first act, half from each parent, and a cell sown with no
 genes given has one gene from `always` to each act and to `choosy`, of strength between −0.5 and 0.5. That keeps every act
 within half a span of its base, so if what matters in your world lies further out, set the `base` there or sow genes of your
-own. It also keeps choosiness between 4 and 12, and under the default appeal, how unlike two strands are, each cell agrees with
-a chance of about that to the 8th: a sown population hardly breeds. If you want breeding, sow `choosy` genes of your own (a gene
-`["always", "choosy", -1]` makes choosiness 0) or name an appeal of your own. Exact copies of one strand never breed under the
-default appeal.
+own. With no appeal named, a cell's appeal for any mate is 1, except for a mate whose strand is alike to its own in every
+gene, such as an exact copy, which is 0: two cells agree unless they are copies, whatever their choosiness, and only the
+economy limits births. Choosiness then acts on nothing until you name an appeal of your own, a sense by which cells in your
+world judge a mate.
 
 The wall stops accidents and makes your hand visible; it does not stop a host that means to steer. A tariff can judge, a
 weight can rank, a place can pick mates, a sowing can copy the cells you like. Each of these is you choosing a world, and the
@@ -100,8 +101,15 @@ The events are `act`, `meet`, `birth` (with where each of the child's genes came
 not pay), `death` (cause `lost`, `unanswered` or `starved`), `sown` (with copies marked), `flow` and `extinct`. The census
 counts all of these, and the income paid, sown energy apart from income, the meetings, how often an appeal was exactly 0 or 1,
 the mean energy and strand length, and how often each kind of gene is carried. The measures that set a run against chance
-(`bredflock/measures`: a neutral shadow, evolutionary activity, the Price equation) are designed in
-[`docs/measures.md`](docs/measures.md) and not written yet.
+(a neutral shadow, the Price equation, persistence, evolutionary activity) are a separate entry, `bredflock/measures`, which
+watches through the same events and changes nothing; you close a window when you like, and every figure comes with the band
+chance gives it ([`docs/measures.md`](docs/measures.md), section 7):
+
+```js
+import { measures } from "bredflock/measures"
+const m = measures(pop, { traits: { heat: "heat" } })         // attach before the run goes on; it changes nothing
+for (let t = 0; t < 2_000; t++) pop.ask()?.home({ reward: 1 }); console.log(m.close().traits.heat.selection)
+```
 
 ## Saving and restoring
 

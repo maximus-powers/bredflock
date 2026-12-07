@@ -204,11 +204,11 @@ is not restored under others. **Ours**: the author's rule of one history under o
 | `kin` | for each pair of a sense and an act, the sum of each strand's strengths for that pair. One less the summed differences over the summed sizes; 1 if both are empty. |
 | `rich` | energy *e* / (*e* + *h*), with *h* set by the host (the origin world used about the price of a child). Not an origin value: the scale is the host's. |
 | Time-to-live | ten times the living population at the time of the ask, counted in answers. Not an origin value. |
-| Defaults for a host that gives none | an act costs 1, and 1/64 more for each gene. A child costs three times its first act, half from each parent. A sown cell has one gene `always` to each host act in the order declared, then one to `choosy`, of strength drawn evenly from −0.5 to 0.5, and starts with *h*/2. The appeal is `unlike`, one less `kin`. Not origin values. Under these defaults a sown population hardly breeds: choosiness is 4 to 12, so each cell agrees with chance about `unlike` to the 8th, and exact copies never agree. |
+| Defaults for a host that gives none | an act costs 1, and 1/64 more for each gene. A child costs three times its first act, half from each parent. A sown cell has one gene `always` to each host act in the order declared, then one to `choosy`, of strength drawn evenly from −0.5 to 0.5, and starts with *h*/2. The appeal is `unlike`: 1 for any mate at a meeting, and 0 for a mate of `kin` 1 (one whose strand carries the same strength for every pair of a sense and an act, as an exact copy does). Consent then refuses only copies, choosiness acts on nothing, and the economy alone limits births. Not origin values. |
 
 ## Test builds
 
-A population may be made as one of four controls, chosen at creation, recorded in its laws and named in every event. Each
+A population may be made as one of five controls, chosen at creation, recorded in its laws and named in every event. Each
 changes a law on purpose, so that a run can be read against it. They exist because the origin's findings were read against
 them, and because the ablations of [`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md) need them. No other
 change to a law can be made.
@@ -219,8 +219,11 @@ change to a law can be made.
 | Inert genes | Only the genes the host names, as pairs of a sense and an act, are read. Every other gene is carried, inherited and lost as usual, and does nothing. |
 | A fixed act | A named act takes one value, whatever the genes say. |
 | No slip | A named act's genes do not slip at a birth. |
+| Anyone | In place of law 4, the answering cell meets a living cell other than itself, in flight or not, drawn uniformly by the population's own source. Places still hold cells and change nothing. |
 
-**Ours**: these are the origin's controls `HEREDITY 0`, `INERT 1`, `CHOOSY_FIXED` and a choosiness that does not slip.
+**Ours**: the first four are the origin's controls `HEREDITY 0`, `INERT 1`, `CHOOSY_FIXED` and a choosiness that does not slip. The
+fifth has no origin counterpart: it is the ablation P of experiment 001, which no use of places or of `meet` can build, since a
+cell is held in a place only after an answer of its own and the arriving cell takes the place of the cell it meets.
 
 ## What is not in the package
 

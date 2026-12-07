@@ -39,7 +39,7 @@ pop.sow(48)                                              // cells from nothing, 
 | `reward.weight(cell)` | A cell's weight in the share of the flow: finite, zero or more. Called for the answering cell, and for every living cell only when the host gives no `reward.total`. | the weight last given with the cell's answer, or 1 |
 | `reward.total()` | The total weight the share is taken over, when the host knows it. | the sum of the living cells' weights |
 | `ttl` | Answers to wait for an act's answer before the cell is counted dead as "unanswered". `Infinity` turns it off. | ten times the living population at the ask |
-| `test` | One of the four test builds ([`axioms.md`](axioms.md)): `{ fresh: true }` or `{ fresh: () => genes }`, `{ inert: [[sense, act], ...] }`, `{ fixed: { act: value } }`, `{ still: [act, ...] }`. | none |
+| `test` | One of the five test builds ([`axioms.md`](axioms.md)): `{ fresh: true }` or `{ fresh: () => genes }`, `{ inert: [[sense, act], ...] }`, `{ fixed: { act: value } }`, `{ still: [act, ...] }`, `{ anyone: true }`. | none |
 | `seed` | Seed of the random source. | `0` |
 
 The host sets no rate of variation and no population size. Those follow from the laws and the constants, which are fixed in
@@ -53,7 +53,7 @@ Every cell also has built-in senses and acts, which the host does not declare:
 | `age` | Answers the cell has survived, `a / (a + 64)`. |
 | `rich` | The cell's energy, `e / (e + rich)`. |
 | `kin` | At a meeting, how alike the two strands are. 0 at an act. |
-| `unlike` | At a meeting, `1 − kin`. 0 at an act. Present only when the host names no appeal of its own. |
+| `unlike` | At a meeting, 1, or 0 if `kin` is 1 (an exact copy, or a strand with the same strength for every pair of a sense and an act). 0 at an act. Present only when the host names no appeal of its own. |
 
 | Built-in act | What it sets |
 |---|---|
@@ -89,8 +89,9 @@ These are the origin algorithm's steps at a landing, in its order **[ours]**.
 1. **The clock moves one answer**, and the cell's count of answers survived rises by one.
 2. **It is paid.** If `reward` is given and the host gave no `reward.weight`, the cell's stored weight becomes `reward`. Its
    energy rises by `flow × min(1, weight / total)`, and income above the purse is lost (law 2).
-3. **It meets**, if another living cell is held in the same place and that cell is not itself (law 4). The package calls
-   `meet(a, b)`, reads both strands against the senses each has of the other, and each cell agrees with chance
+3. **It meets**, if another living cell is held in the same place and that cell is not itself (law 4); under the test build
+   `anyone`, a living cell other than itself drawn uniformly, wherever it is held and whether or not it is in flight. The
+   package calls `meet(a, b)`, reads both strands against the senses each has of the other, and each cell agrees with chance
    `appeal ^ choosy` (law 5). If both agree:
    1. the child's genes are made from the two strands, with `mut` read with the senses of the meeting (law 8);
    2. the package calls `birth` for the child's payload;
@@ -172,9 +173,10 @@ pop.sow(4, {
 function of the cell's index that returns one. Genes are `[sense, act, strength]`, strength in −1..1, in the order they are to
 be read. Sowing a view's genes reproduces its strand exactly. By default a sown cell has one gene `always → act` for each host
 act in the order declared and then for `choosy`, of strength drawn evenly from −0.5 to 0.5, and starts with energy `rich / 2`.
-That keeps each act within half a span of its base, and its choosiness between 4 and 12, so under the default appeal two cells
-agree with a chance of about `unlike ^ 8` each and a sown population hardly breeds: a host that wants breeding sows its own
-`choosy` genes or names an appeal of its own. Exact copies of one strand never breed under `unlike`, which is 0 between them.
+That keeps each act within half a span of its base, and its choosiness between 4 and 12. Under the default appeal choosiness
+acts on nothing: `unlike` is 1 for any mate but one of `kin` 1, so two cells agree unless they are copies, and only the economy
+limits births. Exact copies of one strand never breed under `unlike`, which is 0 between them. A host that wants choosiness to
+matter names an appeal of its own.
 The payload is set first. Then the cell pays for its first act from its energy, as far as that goes, and starts with what is
 left (law 3). The purse does not bound a sown cell's energy. Every sowing is counted in the census and emitted as `"sown"`, with
 the energy given and, for each new cell, whether its strand is a copy of a living cell's or of another in the same sowing. A
@@ -213,7 +215,8 @@ in before. A cell that dies, by any cause, leaves its place, and the place is th
 not take the place. A cell that answers where it is itself held meets no one. A place is the host's notion of where cells
 meet: a region of an arena, a server, or a window in time. With no place, every answer is in one place. A place holds the last
 cell to answer there, not the cells that are there now, so a host whose cells move answers in an order that suits its world.
-The package holds no other structure: no group splits, and no place is removed.
+The package holds no other structure: no group splits, and no place is removed. Under the test build `anyone` places still
+hold cells, and a meeting ignores them.
 
 ## Saving and restoring
 
@@ -288,10 +291,23 @@ exactly 0 or 1), and `clamped` (sense values outside their range). A window is t
 total equal to the real sum of weights, `shares` grows by about one for each round in which every living cell answers once; a
 faster growth shows a total below the real sum. Where each meeting took place is in the `"meet"` event.
 
-The measures that set a population against chance (the neutral shadow, evolutionary activity, MODES, the Price decomposition of
-a named trait) are designed in [`measures.md`](measures.md) and not written. They are to be a separate entry,
-`bredflock/measures`, which the core does not load: it reads a population through `pop.on`, `pop.cells()` and `pop.view()`, and
-keeps its own seeded source and its own save, so a run is the same whether or not it is measured.
+The measures that set a population against chance are a separate entry, `bredflock/measures`, which the core does not load
+([`measures.md`](measures.md), section 7, has every field):
+
+```js
+import { measures } from "bredflock/measures"
+const m = measures(pop, { traits, shadows: 19, seed: 0 })   // traits: { name: an act's name, or a function of the strand }
+const w = m.close()                                         // this window's figures; the next window opens
+const again = measures.from(m.toJSON(), restoredPop, { traits, shadows: 19, seed: 0 })
+```
+
+It reads the population's record once from `pop.toJSON()`, the living once from `pop.cells()`, the events `"sown"`, `"birth"`
+and `"death"`, new cells' genes through `pop.view()`, and `pop.census()` at each window. It keeps two sets of neutral shadows,
+its own seeded source and its own save, and changes nothing, so a run is the same whether or not it is measured. A window
+returns the census counts of the window; for `choosy`, `genes` (strand length) and each named trait its mean and spread, its
+change, the Price selection and transmission terms, the part made by sowings, `w̄`, and its rank correlation with `w`; and
+takeover, the MODES change, novelty, ecology and complexity, the activity statistics and teams. Every figure that has a
+reference comes as `{ value, lo, hi }`, the band of 19 shadows or 19 shuffles by default.
 
 ## What is not in this interface
 
@@ -345,10 +361,13 @@ console.log(pop.consult({ x: 0.9, y: 0.1 }))        // the eldest cells' thresho
 console.log(pop.census().births, pop.census().refused)
 ```
 
-Under the default appeal and sowing this world hardly breeds: 131 births, and 195,844 of 195,994 meetings refused. The eldest
-cells read 0.42 at both `(0.9, 0.1)` and `(0.1, 0.9)`: they did not learn the "if".
+Under the default appeal the package had before (one less `kin`, replaced before experiment 001 ran because a sown
+population could hardly breed under it) this world bred 131 times, and 195,844 of 195,994 meetings were refused. The eldest
+cells read 0.42 at both `(0.9, 0.1)` and `(0.1, 0.9)`: they did not learn the "if". It has not been run under the present
+default: its target, losses and delays are those of Task A of
+[experiment 001](experiments/001-against-ordinary-methods/PROTOCOL.md), which is not run before that experiment runs.
 
 To run the same world with no reward, replace the weighted `home(...)` with `home()`. Then every living cell takes an equal
-share, and the only pressure toward the right threshold is that badly wrong cells are lost. To judge what the population
-learned, run the same world through the baselines planned for `examples/baselines/` (not written) with the same seed for the
-world's randomness.
+share, and the only pressure toward the right threshold is that badly wrong cells are lost. The baselines that
+judge what a population of this kind learns are those of experiment 001, in its harness
+(`docs/experiments/001-against-ordinary-methods/harness/arms/`).

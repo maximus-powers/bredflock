@@ -68,11 +68,11 @@ function settle(op, restoring) {
   return [V, h, o]
 }
 
-// The four test builds of axioms.md, one at a time: what the laws use, and what the record says.
+// The five test builds of axioms.md, one at a time: what the laws use, and what the record says.
 function testBuild(test, V) {
   if (test === undefined) return [{}, undefined]
   const keys = Object.keys(test ?? {})
-  if (keys.length !== 1) fail("a test build is one of { fresh }, { inert }, { fixed }, { still }")
+  if (keys.length !== 1) fail("a test build is one of { fresh }, { inert }, { fixed }, { still }, { anyone }")
   const [k] = keys, x = test[k], act = n => V.act.get(n) ?? fail(`unknown act "${n}"`)
   if (k === "fresh") {
     if (x !== true && typeof x !== "function") fail("test.fresh must be true or a function returning genes")
@@ -87,6 +87,7 @@ function testBuild(test, V) {
     return [{ fixed: new Map(Object.entries(x).map(([a, v]) => [act(a), finite(v, `test.fixed.${a}`)])) }, { fixed: { ...x } }]
   }
   if (k === "still") return [{ still: new Set(list(x, "test.still").map(act)) }, { still: [...x] }]
+  if (k === "anyone") return x === true ? [{ anyone: true }, { anyone: true }] : fail("test.anyone must be true")
   fail(`unknown test build "${k}"`)
 }
 
