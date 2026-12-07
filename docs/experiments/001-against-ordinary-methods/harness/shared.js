@@ -1,6 +1,6 @@
 // The two representations of PROTOCOL.md 4.1, shared so that the arms differ in method and not in what they can express.
 
-import { flock } from "bredflock"
+import { flock } from "@maximuspowers/bredflock"
 import { read } from "../../../../src/strand.js"
 import { vocabulary } from "../../../../src/shadow.js"
 

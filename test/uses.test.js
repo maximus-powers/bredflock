@@ -13,8 +13,9 @@ const hosts = {
   "c-grid-creatures": { seed: 4, short: { ticks: 200 } },
   "d-slow-judge": { seed: 12, short: { calls: 2_000 } },
   "e-two-islands": { seed: 2, short: { requests: 9_000 } },
+  "g-niche-speciation": { seed: 5, short: { steps: 6_000 } },
 }
-const CALLS = ["ask", "sow", "consult", "census", "toJSON", "view", "cells", "cell", "on", "size", "answers", "flow"]
+const CALLS = ["ask", "sow", "consult", "census", "toJSON", "view", "cells", "cell", "on", "size", "answers", "flow", "getFlow", "setFlow"]
 const pops = out => [].concat(out.pop)
 const fingerprint = out => JSON.stringify([out.report, pops(out).map(p => p.toJSON())])
 
@@ -23,7 +24,7 @@ for (const [name, { seed, short }] of Object.entries(hosts)) {
 
   test(`${name} imports only the package by its name`, () => {
     const imports = [...readFileSync(file, "utf8").matchAll(/^import .* from "(.*)"$/gm)].map(m => m[1])
-    assert.deepEqual(imports.filter(m => !m.startsWith("node:")), ["bredflock"])
+    assert.deepEqual(imports.filter(m => !m.startsWith("node:")), ["@maximuspowers/bredflock"])
   })
 
   test(`${name} runs and reports`, async () => {

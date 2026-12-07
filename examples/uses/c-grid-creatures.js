@@ -5,7 +5,7 @@
 // answers those that stayed before those that moved. The world, a 16 by 16 torus with food that regrows and ten hazards, is
 // made up. It shows the calls; it is not evidence that the method works.
 import { fileURLToPath } from "node:url"
-import { flock } from "bredflock"
+import { flock } from "@maximuspowers/bredflock"
 
 export function run({ seed = 3, ticks = 600 } = {}) {
   let s = seed

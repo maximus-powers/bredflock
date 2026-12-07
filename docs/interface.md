@@ -13,7 +13,7 @@ any order are not a distinction of this design. Nevergrad already allows them.
 ## Creating a population
 
 ```js
-import { flock } from "bredflock"
+import { flock } from "@maximuspowers/bredflock"
 
 const pop = flock({
   senses: { load: [0, 100], hour: [0, 24] },             // or ["load", "hour"] for senses already in 0..1
@@ -28,13 +28,13 @@ pop.sow(48)                                              // cells from nothing, 
 |---|---|---|
 | `senses` | The host's senses. An array of names (each already in 0..1) or an object of name to `[lo, hi]`, which the package scales to 0..1 and clamps. | `[]` |
 | `acts` | The host's acts. Each has `base` (its value with no gene for it), `span` (how far one full-strength gene moves it), optional `min` and `max`, and optional `slip` (the standard deviation of a slip at birth, in 127ths of a full gene). | required |
-| `flow` | The energy a cell with a share of one is paid at its answer. With equal weights, a round in which every living cell answers once pays out the flow. It may be changed later with `pop.flow = x`. | required |
+| `flow` | The energy a cell with a share of one is paid at its answer. May be a single number `>= 0` (one global pool, changeable via `pop.flow = x`) or an object `{ [place]: amount, default?: amount }` defining independent per-place resource pools (changeable at runtime via `pop.setFlow(place, x)` and readable via `pop.getFlow(place)`). | required |
 | `purse` | Income that would take a cell above this is lost. It does not bound what a cell is given at its birth or its sowing. | `Infinity` |
 | `rich` | The energy at which the built-in sense `rich` reads one half. | `3` |
-| `appeal` | The name of the sense that is a mate's appeal (law 5). Naming `"unlike"` is the same as naming none. | `"unlike"` |
+| `appeal` | The name of the sense that is a mate's appeal (law 5). Naming `"unlike"` is the same as naming none. Use `"markAlike"` for assortative mating by evolvable phenotype marks, or name a host-supplied sense. | `"unlike"` |
 | `meet(a, b)` | What each of two meeting cells senses of the other. Returns `[sensesOfA, sensesOfB]`, each an object of host sense values. A sense left out reads 0. `a` is the answering cell, `b` the cell it meets. The host may update the two payloads here. | no host senses at a meeting |
 | `birth({ a, b, child })` | The child's payload. `a` and `b` are views of the parents, each with `acts` as they were read with the senses of the meeting. `child` is a view with its new genes and no `acts()`. | `undefined` |
-| `tariff.act(cell)` | The price of the cell's next act: a finite number, zero or more. | `1 + genes / 64` |
+| `tariff.act(cell)` | The price of the cell's next act: a finite number, zero or more. | `1 + genes / 512` |
 | `tariff.child({ a, b, child })` | The child's price, as `[a's part, b's part]`, or one number split in half, each part finite and zero or more. `Infinity` forbids the child. `child` has its genes and payload and no `acts()`. | three times the child's first act, half each |
 | `reward.weight(cell)` | A cell's weight in the share of the flow: finite, zero or more. Called for the answering cell, and for every living cell only when the host gives no `reward.total`. | the weight last given with the cell's answer, or 1 |
 | `reward.total()` | The total weight the share is taken over, when the host knows it. | the sum of the living cells' weights |
@@ -53,13 +53,15 @@ Every cell also has built-in senses and acts, which the host does not declare:
 | `age` | Answers the cell has survived, `a / (a + 64)`. |
 | `rich` | The cell's energy, `e / (e + rich)`. |
 | `kin` | At a meeting, how alike the two strands are. 0 at an act. |
+| `markAlike` | At a meeting, `1 − |markA − markB|` from the two cells' built-in `mark` values (0..1). 0 at an act. |
 | `unlike` | At a meeting, 1, or 0 if `kin` is 1 (an exact copy, or a strand with the same strength for every pair of a sense and an act). 0 at an act. Present only when the host names no appeal of its own. |
 
 | Built-in act | What it sets |
 |---|---|
-| `choosy` | The power to which a cell raises its appeal for a mate to get its chance of agreeing (law 5). 0 agrees with any mate whose appeal is above zero. |
+| `choosy` | The power to which a cell raises its appeal for a mate to get its chance of agreeing (law 5). Base 1, span 2, clamped to `[0, 6]`. 0 agrees with any mate whose appeal is above zero. |
 | `mut` | How far its children's genes slip, as a power of two, averaged over the two parents, each read with the senses of the meeting. |
-| `if` | A gate on the genes after it on the strand, until the next `if`. Does nothing itself. The formula is in [`axioms.md`](axioms.md). |
+| `if` | A crisp zero-continuous threshold gate on the genes after it on the strand. Consecutive `if` genes AND together into a multi-condition clause; an `if` after any action opens a new independent clause. Does nothing itself. The exact formula is in [`axioms.md`](axioms.md). |
+| `mark` | An evolvable phenotype tag in `[0, 1]` (base 0.5, span 0.5), cached at rest and exposed to mates through `markAlike`. |
 
 ## Asking, acting, answering
 
@@ -149,9 +151,10 @@ sums the shares paid (`shares`), so that a total below the real sum shows.
 ```js
 const advice = pop.consult({ load: 72, hour: 9 })            // { timeout: 2.5 }
 const wider  = pop.consult({ load: 72, hour: 9 }, { eldest: 16 })
+const local  = pop.consult({ load: 72, hour: 9 }, { eldest: 8, place: "east" })
 ```
 
-`pop.consult(senses, { eldest = 8 })` asks the eldest living cells (by answers survived) to act on the senses and returns, for
+`pop.consult(senses, { eldest = 8, place })` asks the eldest living cells (by answers survived; optionally filtered to those whose last answer was in `place`) to act on the senses and returns, for
 each host act, the median of their values. It charges no energy, adds no age, makes no meeting, moves no clock and emits no
 `"act"`. It is the only global view of the population, and it is read-only. **[ours]**: learning is local, only reading is
 global. The eldest are the cells that have survived longest, which is not the same as the best. Where doing nothing is safe,
@@ -190,8 +193,10 @@ whatever genes, is the host's call, made on purpose and counted.
 ## The flow
 
 ```js
-pop.flow                       // the flow now
+pop.flow                       // the scalar or default flow now
 pop.flow = 30                  // emits "flow"; counted
+pop.getFlow("east")            // the flow of place "east" (or default/global flow)
+pop.setFlow("east", 24)        // updates a place's flow in per-place flow mode; emits "flow"
 ```
 
 The flow may change at any time. Every change is emitted and counted, so a reader of a run sees how the host's world moved its
@@ -291,11 +296,11 @@ exactly 0 or 1), and `clamped` (sense values outside their range). A window is t
 total equal to the real sum of weights, `shares` grows by about one for each round in which every living cell answers once; a
 faster growth shows a total below the real sum. Where each meeting took place is in the `"meet"` event.
 
-The measures that set a population against chance are a separate entry, `bredflock/measures`, which the core does not load
+The measures that set a population against chance are a separate entry, `@maximuspowers/bredflock/measures`, which the core does not load
 ([`measures.md`](measures.md), section 7, has every field):
 
 ```js
-import { measures } from "bredflock/measures"
+import { measures } from "@maximuspowers/bredflock/measures"
 const m = measures(pop, { traits, shadows: 19, seed: 0 })   // traits: { name: an act's name, or a function of the strand }
 const w = m.close()                                         // this window's figures; the next window opens
 const again = measures.from(m.toJSON(), restoredPop, { traits, shadows: 19, seed: 0 })
@@ -313,8 +318,8 @@ reference comes as `{ value, lo, hi }`, the band of 19 shadows or 19 shuffles by
 
 No call pays or fines one cell outside the tariffs, picks a mate, sets a child's genes, writes a cell's energy, moves a living
 cell to another population, or changes a law or the vocabulary during a run. No hook is asynchronous: a host that needs a slow
-computation for a child does it before the cell's first act, as its own world's work. There are no marks and no groups that
-split and die in the first version: no use case needs them yet ([`boundary.md`](boundary.md), section 3). There is no step
+computation for a child does it before the cell's first act, as its own world's work. There are no explicit group splits or
+centralized niches outside per-place resource flows and evolvable phenotype marks. There is no step
 function, no budget and no stop rule. The host owns time.
 
 ## A complete small example
@@ -325,7 +330,7 @@ is lost half the time. This is a simplified form of the first task of the planne
 evidence that the method learns this task well, and the README must not present it as such.
 
 ```js
-import { flock } from "bredflock"
+import { flock } from "@maximuspowers/bredflock"
 
 let s = 7
 const rand = () => (s = (s * 16807) % 2147483647) / 2147483647      // the world's own randomness

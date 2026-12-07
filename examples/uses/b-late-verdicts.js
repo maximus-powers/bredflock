@@ -7,7 +7,7 @@
 // stays within half a span of its base), so the host sows genes from the features. Silence is cheap and never refuted, so
 // expect flagging to die out, as use-cases.md warns. It shows the calls; it is not evidence that the method works.
 import { fileURLToPath } from "node:url"
-import { flock } from "bredflock"
+import { flock } from "@maximuspowers/bredflock"
 
 export function run({ seed = 7, events = 6_000, lookers = 8 } = {}) {
   let s = seed

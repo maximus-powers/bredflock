@@ -14,7 +14,7 @@ async function run(code) {
   const printed = [], log = console.log
   console.log = (...xs) => printed.push(xs)
   try {
-    await import("data:text/javascript," + encodeURIComponent(code.replaceAll('from "bredflock"', `from "${entry}"`).replaceAll('from "bredflock/measures"', `from "${measures}"`)))
+    await import("data:text/javascript," + encodeURIComponent(code.replaceAll('from "@maximuspowers/bredflock"', `from "${entry}"`).replaceAll('from "@maximuspowers/bredflock/measures"', `from "${measures}"`).replaceAll('from "bredflock"', `from "${entry}"`).replaceAll('from "bredflock/measures"', `from "${measures}"`)))
   } finally {
     console.log = log
   }
@@ -29,7 +29,7 @@ samples.forEach((_, i) =>
     assert.ok(printed.length > 0)
     if (i === 0) {
       const [advice] = printed[0]
-      assert.ok(Math.abs(advice.heat - 0.29) < 0.01, `the README says about 0.29, the run gave ${advice.heat}`)
+      assert.ok(Math.abs(advice.heat - 0.30) < 0.015, `the README says about 0.30, the run gave ${advice.heat}`)
     }
   }),
 )

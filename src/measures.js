@@ -14,7 +14,7 @@ import { source } from "./rng.js"
 import { read, fail } from "./strand.js"
 import { vocabulary, ledger, shadow, kindOf } from "./shadow.js"
 
-const TRAITS = { choosy: "choosy", genes: c => c.genes.length }   // measures.md, 5.6
+const TRAITS = { choosy: "choosy", mark: "mark", genes: c => c.genes.length }   // measures.md, 5.6
 
 export function measures(pop, options = {}, saved) {
   const { traits: given = {}, shadows: K = 19, seed = 0, probes: P = 16, tolerance = 0.01 } = options

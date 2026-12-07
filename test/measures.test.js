@@ -16,7 +16,7 @@ const options = seed => ({
   acts: { heat: span, hue: span }, flow: 120, purse: 30, seed, tariff: { act: () => 1 },
 })
 function world(pop, steps, rand, each = () => {}, from = 0) {
-  const genes = () => [["always", "heat", 2 * rand() - 1], ["always", "hue", 2 * rand() - 1], ["always", "choosy", -rand()]]
+  const genes = () => [["always", "heat", 2 * rand() - 1], ["always", "hue", 2 * rand() - 1], ["always", "choosy", -rand()], ["always", "mark", 2 * rand() - 1]]
   for (let t = from; t < from + steps; t++) {
     if (pop.size < 40 || t % 3_000 === 1_500) pop.sow(20, { genes })
     const c = pop.ask()
@@ -80,7 +80,7 @@ test("a window reports every figure as a value and its band", () => {
   const pop = flock(options(8)), m = measures(pop, { traits, shadows: 4 })
   world(pop, 2_000, random(2), t => t === 999 && m.close())
   const w = m.close()
-  assert.deepEqual(Object.keys(w.traits), ["choosy", "genes", "heat", "hue"])
+  assert.deepEqual(Object.keys(w.traits), ["choosy", "mark", "genes", "heat", "hue"])
   assert.deepEqual(w.answers, [1_000, 2_000])
   for (const z of Object.values(w.traits))
     for (const k of ["mean", "sd", "selection", "transmission", "aligned"]) {

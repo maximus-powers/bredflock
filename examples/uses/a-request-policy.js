@@ -4,7 +4,7 @@
 // backends are made up: an attempt usually answers in tens of milliseconds and now and then hangs, and backend B is down for
 // five seconds. This shows the calls on a world small enough to run. It is not evidence that the method works.
 import { fileURLToPath } from "node:url"
-import { flock } from "bredflock"
+import { flock } from "@maximuspowers/bredflock"
 
 export function run({ seed = 42, seconds = 60, rate = 400 } = {}) {
   let s = seed

@@ -41,7 +41,7 @@ function settle(op, restoring) {
   V.appeal = V.sense.get(op.appeal ?? "unlike") ?? fail(`the appeal "${op.appeal}" is not a sense`)
 
   const t = op.tariff ?? {}, w = op.reward ?? {}
-  const act = fn(t.act, "tariff.act") ?? (c => 1 + c.genes.length / 64)
+  const act = fn(t.act, "tariff.act") ?? (c => 1 + c.genes.length / 512)
   const h = {
     meet: fn(op.meet, "meet"), birth: fn(op.birth, "birth"),
     act, child: fn(t.child, "tariff.child") ?? (({ child }) => 3 * act(child)),
@@ -50,17 +50,30 @@ function settle(op, restoring) {
 
   const [test, built] = testBuild(op.test, V)
   const purse = op.purse ?? Infinity, rich = op.rich ?? 3
+  const nicheFlow = op.flow !== null && typeof op.flow === "object" && !Array.isArray(op.flow)
+  let flowMap = null, defaultFlow = 0
+  if (nicheFlow) {
+    flowMap = new Map()
+    for (const [k, v] of Object.entries(op.flow)) {
+      if (!(Number.isFinite(v) && v >= 0)) fail(`flow["${k}"] must be a finite number, zero or more, not ${v}`)
+      if (k === "default") defaultFlow = v
+      else flowMap.set(k, v)
+    }
+  } else if (!restoring && !(Number.isFinite(op.flow) && op.flow >= 0)) {
+    fail("flow must be a finite number, zero or more, or an object of per-place flows")
+  }
   const o = {
-    flow: op.flow,
+    flow: nicheFlow ? defaultFlow : op.flow,
+    nicheFlow,
+    flowMap,
     purse,
     rich,
     ttl: op.ttl,
     seed: op.seed ?? 0,
     test,
-    // rich is recorded because it sets what the sense `rich` means to genes already evolved; the purse is set once
-    record: { laws: LAWS, senses: host, acts: declared, appeal: op.appeal ?? "unlike", purse, rich, test: built },
+    // rich and nicheFlow are recorded because they shape what evolved genes experience; the purse is set once
+    record: { laws: LAWS, senses: host, acts: declared, appeal: op.appeal ?? "unlike", nicheFlow, purse, rich, test: built },
   }
-  if (!restoring && !(Number.isFinite(o.flow) && o.flow >= 0)) fail("flow must be a finite number, zero or more")
   if (!(o.purse >= 0)) fail("purse must be a number, zero or more")
   if (!(o.rich > 0 && o.rich < Infinity)) fail("rich must be a finite number above zero")
   if (o.ttl !== undefined && !(typeof o.ttl === "number" && o.ttl > 0)) fail("ttl must be a number above zero, or Infinity")

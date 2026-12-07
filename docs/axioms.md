@@ -41,9 +41,12 @@ host's world. The package enforces the laws. The host says what these four thing
 ### 2. Energy enters only as a flow, and a cell is paid when its own answer comes: the flow times its share.
 
 A cell's share is its reward weight over the total weight, and never more than one. The total is the sum of the living cells'
-weights, or a total the host gives. With no reward given, every living cell weighs one, and the share is equal. Income that
-would take a cell above the purse is lost. The purse bounds income only: it does not bound what a cell is given at its birth
-or its sowing. The host sets the flow, may change it at any time, and may set the purse.
+weights, or a total the host gives. When the host supplies per-place flows (`flow: { [place]: amount, default?: amount }`),
+each place forms its own independent finite resource pool: a cell answering in `place` draws its share from that place's flow
+divided by the total weight of living cells currently belonging to that place (its last answered place). With no reward given,
+every living cell weighs one, and the share is equal. Income that would take a cell above the purse is lost. The purse bounds
+income only: it does not bound what a cell is given at its birth or its sowing. The host sets the flow (globally or per place),
+may change it at any time, and may set the purse.
 
 - **Ledger.** Ours: this is the origin algorithm's income rule. Its earlier names are Holland's resource flows (as listed by
   Smith and Bedau 2000), Echo's renewing resource (Hraber, Jones and Forrest 1997) and ELSA's finite shared resources (Menczer,
@@ -192,19 +195,21 @@ is not restored under others. **Ours**: the author's rule of one history under o
 |---|---|
 | Most genes on a strand | 64 |
 | A gene's strength | a whole number from −127 to 127; *w* is that number over 127. A full gene moves its act by the act's span. |
-| Reading a strand | The gate starts at 1. Each gene in order has its sense's value *on* (at rest, 1 for `always` and 0 for every other sense). An `if` gene sets the gate to 1 − \|*w*\| + \|*w*\| × (*on* if *w* ≥ 0, else 1 − *on*), replacing the gate before it, and adds nothing. Every other gene adds gate × *w* × *on* to its act's sum. Each act is then its base plus its span times its sum, clamped to its bounds. |
-| One crossing | One parent is first, with chance one half. Its cut is drawn evenly from 0 to its number of genes. The other parent's cut is at the same position, or at its end if shorter, and with chance 0.05 a birth it moves one gene either way, so the child has a gene twice or one fewer. The child has the first parent's genes before its cut and the other's from its cut, to at most 64. |
-| A gene's sense or act changes | 0.004 a gene a birth, the sense or the act with equal chance, drawn evenly over all senses or all acts |
+| Reading a strand | The gate starts at 1, `inIf = false`. Each gene in order has its sense's value *on* (at rest, 1 for `always` and 0 for every other sense). For an `if` gene: if `!inIf`, a new clause opens (gate resets to 1, `inIf = true`). The gene's crisp zero-continuous threshold gate multiplies into the clause gate: for `always`, *w* ≥ 0 yields 1 and *w* < 0 yields `1 + w`; for any other sense, *w* > 0 yields 1 if *on* ≥ `1 − w` else 0, *w* < 0 yields 1 if *on* ≤ `−w` else 0, and *w* = 0 yields 0. Consecutive `if` genes therefore AND together into a multi-condition clause; an `if` gene after any action gene begins a new independent clause. Every non-`if` gene sets `inIf = false` and adds `gate × w × on` to its act's sum. Each act is then its base plus its span times its sum, clamped to its bounds. |
+| One crossing | One parent is first, with chance one half. Its cut is drawn evenly from 0 to its number of genes. The other parent's cut is at the same position, or at its end if shorter, and with chance 0.08 a birth it moves one gene either way, so the child has a gene twice or one fewer. The child has the first parent's genes before its cut and the other's from its cut, to at most 64. |
+| A gene's sense or act changes | 0.015 a gene a birth, the sense or the act with equal chance, drawn evenly over all senses or all acts |
 | A slip | Gaussian, standard deviation the slip of the gene's act times 2 to the power of the mean of the two parents' `mut`, in 127ths of a full gene, then rounded by chance to a whole number and clamped. The slip is 3 unless the act sets it. |
 | A sown strength | given in −1..1, times 127, rounded by chance. A strength that is already a whole number of 127ths, as a view gives it, is kept exactly. |
-| `choosy` | base 8, span 8, between 0 and 255/16, slip 2.976 |
+| `choosy` | base 1, span 2, between 0 and 6, slip 3 |
 | `mut` | base 0, span 2, between −2 and 2, slip 3 |
-| `if` | slip 3 |
+| `if` | slip 5 |
+| `mark` | base 0.5, span 0.5, between 0 and 1, slip 4 (evolvable phenotype tag, cached at birth/sowing; read between mates as `markAlike = 1 − |markA − markB|`) |
 | `age` | answers survived, *a* / (*a* + 64), counting the answer being made |
 | `kin` | for each pair of a sense and an act, the sum of each strand's strengths for that pair. One less the summed differences over the summed sizes; 1 if both are empty. |
+| `markAlike` | at a meeting, `1 − |markA − markB|`; 0 at an act |
 | `rich` | energy *e* / (*e* + *h*), with *h* set by the host (the origin world used about the price of a child). Not an origin value: the scale is the host's. |
 | Time-to-live | ten times the living population at the time of the ask, counted in answers. Not an origin value. |
-| Defaults for a host that gives none | an act costs 1, and 1/64 more for each gene. A child costs three times its first act, half from each parent. A sown cell has one gene `always` to each host act in the order declared, then one to `choosy`, of strength drawn evenly from −0.5 to 0.5, and starts with *h*/2. The appeal is `unlike`: 1 for any mate at a meeting, and 0 for a mate of `kin` 1 (one whose strand carries the same strength for every pair of a sense and an act, as an exact copy does). Consent then refuses only copies, choosiness acts on nothing, and the economy alone limits births. Not origin values. |
+| Defaults for a host that gives none | an act costs 1, and 1/512 more for each gene. A child costs three times its first act, half from each parent. A sown cell has one gene `always` to each host act in the order declared, then to `choosy` and `mark`, of strength drawn evenly from −0.5 to 0.5, and starts with *h*/2. The appeal is `unlike`: 1 for any mate at a meeting, and 0 for a mate of `kin` 1 (one whose strand carries the same strength for every pair of a sense and an act, as an exact copy does). Hosts that want assortative mating or niche speciation may name `"markAlike"` or a host-supplied sense as `appeal`. Not origin values. |
 
 ## Test builds
 

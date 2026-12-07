@@ -3,8 +3,8 @@
 // as lost(). Every answer is in one place. Below 2 living cells the harness sows 50, counted. The full neutral shadow runs
 // inside through bredflock/measures wherever the measures accept the build, and changes nothing in the run.
 
-import { flock } from "bredflock"
-import { measures } from "bredflock/measures"
+import { flock } from "@maximuspowers/bredflock"
+import { measures } from "@maximuspowers/bredflock/measures"
 import { read } from "../../../../../src/strand.js"
 import { LAWS } from "../../../../../src/life.js"
 import { vocabulary } from "../../../../../src/shadow.js"

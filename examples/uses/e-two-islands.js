@@ -5,7 +5,7 @@
 // the new vocabulary, and each island starts a new run sown from the strands of the old one. The load is made up, and the
 // host sows genes that read the cpu. It shows the calls; it is not evidence that the method works.
 import { fileURLToPath } from "node:url"
-import { flock } from "bredflock"
+import { flock } from "@maximuspowers/bredflock"
 
 export function run({ seed = 1, requests = 30_000 } = {}) {
   let s = seed

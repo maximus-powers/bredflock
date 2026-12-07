@@ -5,7 +5,7 @@
 // the prompt's fault, and that call counts for nothing. The model and the judge are made up: a text is a list of words, and
 // the judge rewards the words of a hidden brief and a temperature near 0.4. It is not evidence that the method works.
 import { fileURLToPath } from "node:url"
-import { flock } from "bredflock"
+import { flock } from "@maximuspowers/bredflock"
 
 export function run({ seed = 11, calls = 6_000 } = {}) {
   let s = seed

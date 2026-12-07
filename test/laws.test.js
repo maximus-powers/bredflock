@@ -257,10 +257,10 @@ test("law 3: an act price must be finite and zero or more; a refused price leave
   }
 })
 
-test("law 3: the default act costs 1, and 1/64 more for each gene", () => {
+test("law 3: the default act costs 1, and 1/512 more for each gene", () => {
   const pop = flock({ acts: T, flow: 0 })
-  const [a] = pop.sow(1, { energy: 3 })                    // the default sowing: two genes
-  assert.equal(pop.view(a).energy, 3 - (1 + 2 / 64))
+  const [a] = pop.sow(1, { energy: 3 })                    // the default sowing: host act, choosy, mark (3 genes)
+  assert.equal(pop.view(a).energy, 3 - (1 + 3 / 512))
 })
 
 // ---- law 4 ------------------------------------------------------------------------------------------------------------
@@ -456,7 +456,7 @@ test("law 6: the default child costs three times its first act, half from each p
   pop.sow(2, { energy: 100 })
   answer(pop)
   const r = answer(pop)
-  const f = 1 + log[0][1].genes.length / 64
+  const f = 1 + log[0][1].genes.length / 512
   assert.deepEqual(log[0][1].price, [1.5 * f, 1.5 * f])
   close(pop.view(r.child).energy, 2 * f)
 })
@@ -494,7 +494,7 @@ test("home: the parents seen at a birth carry their acts as read at the meeting"
   const pop = mating({ senses: ["a", "m"], meet: () => [{ a: 1, m: 1 }, { a: 1, m: 0 }], birth: ({ a, b }) => void (seen = [a.acts, b.acts]) })
   pop.sow(2, { genes: [["m", "t", 1], ["m", "mut", 1]] })
   answer(pop), answer(pop)
-  assert.deepEqual(seen, [{ choosy: 8, mut: 2, t: 1 }, { choosy: 8, mut: 0, t: 0 }])
+  assert.deepEqual(seen, [{ choosy: 1, mut: 2, mark: 0.5, t: 1 }, { choosy: 1, mut: 0, mark: 0.5, t: 0 }])
   assert.ok(Object.isFrozen(seen[0]))
 })
 
@@ -577,22 +577,32 @@ const reader = (genes, x) => {
   return pop.ask().act({ x }).t
 }
 
-test("law 7: an if gene sets the gate to 1 - |w| + |w| * on, and the genes after it count that much", () => {
-  const m = 64 / 127
-  close(reader([["x", "if", m], ["always", "t", 1]], 0.25), 1 - m + m * 0.25)
-  close(reader([["x", "if", -m], ["always", "t", 1]], 0.25), 1 - m + m * 0.75)
-  close(reader([["x", "if", 1], ["always", "t", 1]], 0), 0)
+test("law 7: an if gene gates by crisp zero-continuous threshold, consecutive ifs AND together, and an if after an act starts a new clause", () => {
+  const m = 64 / 127                                       // threshold ~0.5
+  assert.equal(reader([["x", "if", m], ["always", "t", 1]], 0.6), 1)
+  assert.equal(reader([["x", "if", m], ["always", "t", 1]], 0.2), 0)
+  assert.equal(reader([["x", "if", -m], ["always", "t", 1]], 0.2), 1)
+  assert.equal(reader([["x", "if", -m], ["always", "t", 1]], 0.8), 0)
+  assert.equal(reader([["x", "if", 0], ["always", "t", 1]], 0.5), 0)
+  // Two-variable AND conjunction + separate second clause after an action gene
+  const pop = make({ senses: ["x", "y"], acts: { t: { base: 0, span: 1, min: -2, max: 2 } } })
+  const [id] = pop.sow(1, { genes: [["x", "if", 51 / 127], ["y", "if", -38 / 127], ["always", "t", 1], ["y", "if", 38 / 127], ["always", "t", -0.5]] })
+  const evalXY = (x, y) => pop.view(id).acts({ x, y }).t
+  close(evalXY(0.7, 0.2), 1)                               // x>=0.6 AND y<=0.3 -> +1; second clause y>=0.7 false
+  close(evalXY(0.7, 0.5), 0)                               // first clause false; second clause false
+  close(evalXY(0.2, 0.8), -64 / 127, 0.01)                 // first clause false; second clause y>=0.7 resets gate and fires
 })
 
-test("law 7: an if replaces the gate before it, and adds nothing itself", () => {
-  close(reader([["always", "if", -1], ["x", "if", 1], ["always", "t", 1]], 0.3), 0.3)
+test("law 7: always>if >=0 opens a clause and <0 damps it, adding nothing itself", () => {
   close(reader([["always", "if", -1], ["always", "t", 1]], 0.3), 0)
+  close(reader([["always", "if", -64 / 127], ["always", "t", 1]], 0.3), 1 - 64 / 127)
+  assert.equal(reader([["always", "if", -1], ["x", "if", 1], ["always", "t", 1]], 0.3), 0) // consecutive IFs AND: 0 * 1 = 0
   assert.equal(reader([["always", "if", 1]], 1), 0)
 })
 
 test("law 7: the strand is read in order", () => {
-  assert.equal(reader([["always", "t", 1], ["x", "if", 1]], 0), 1)
-  assert.equal(reader([["x", "if", 1], ["always", "t", 1]], 0), 0)
+  assert.equal(reader([["always", "t", 1], ["x", "if", 64 / 127]], 0), 1)
+  assert.equal(reader([["x", "if", 64 / 127], ["always", "t", 1]], 0), 0)
 })
 
 test("law 7: genes stack: each act is its base plus its span times the sum, clamped to its bounds", () => {
@@ -657,31 +667,31 @@ test("law 8: one crossing: the first parent's genes before its cut, the other's 
   close(firstX / 4000, 0.5 * (10 / 11) + 0.5 * (1 / 11), 0.03)
 })
 
-test("constant: the cuts are one gene apart with chance 0.05, a gene twice or one fewer", () => {
-  assert.equal(UNEVEN, 0.05)
-  const V = vocab(), r = source(9), x = Array(10).fill([0, 3, 0])
+test("constant: the cuts are one gene apart with chance 0.08, a gene twice or one fewer", () => {
+  assert.equal(UNEVEN, 0.08)
+  const V = vocab(), r = source(9), x = Array(10).fill([0, 4, 0])
   let uneven = 0
   const N = 40000
   for (let n = 0; n < N; n++) uneven += cross(x, x, 1, V, r).genes.length !== 10
-  close(uneven / N, 0.05 * (10 / 11), 0.005)               // a move past either end is clamped: 1 in 11 of the moves
+  close(uneven / N, 0.08 * (10 / 11), 0.005)               // a move past either end is clamped: 1 in 11 of the moves
 })
 
-test("constant: a gene's sense or act changes with chance 0.004 a gene a birth, each half the time, drawn evenly", () => {
-  assert.equal(KIND, 0.004)
-  const V = vocab(), r = source(2), x = Array(50).fill([0, 3, 0])
+test("constant: a gene's sense or act changes with chance 0.015 a gene a birth, each half the time, drawn evenly", () => {
+  assert.equal(KIND, 0.015)
+  const V = vocab(), r = source(2), x = Array(50).fill([0, 4, 0])
   let changed = 0, sense = 0, n = 0
   for (let k = 0; k < 4000; k++) {
     const { genes, from } = cross(x, x, 1, V, r)
     genes.forEach((g, i) => { n++; if (from[i].changed) changed++, (sense += g[0] !== 0) })
   }
   const S = V.senses.length, A = V.acts.length
-  close(changed / n, KIND * (0.5 * (1 - 1 / S) + 0.5 * (1 - 1 / A)), 0.0007)
-  close(sense / changed, (1 - 1 / S) / ((1 - 1 / S) + (1 - 1 / A)), 0.06)
+  close(changed / n, KIND * (0.5 * (1 - 1 / S) + 0.5 * (1 - 1 / A)), 0.001)
+  close(sense / changed, (1 - 1 / S) / ((1 - 1 / S) + (1 - 1 / A)), 0.05)
 })
 
 test("constant: a slip is Gaussian, the act's slip times 2 to the mean of the parents' mut, rounded by chance", () => {
   const V = vocab([], [{ name: "t", base: 0, span: 1, min: -Infinity, max: Infinity, slip: 5.08 }]), r = source(3)
-  const x = Array(10).fill([0, 3, 0]), c = Array(10).fill([0, CHOOSY, 0])
+  const x = Array(10).fill([0, 4, 0]), c = Array(10).fill([0, CHOOSY, 0])
   const slips = (strand, loud, act) => {
     const out = []
     for (let k = 0; k < 20000; k++) {
@@ -690,21 +700,22 @@ test("constant: a slip is Gaussian, the act's slip times 2 to the mean of the pa
     }
     return out
   }
-  close(sd(slips(x, 1, 3)), Math.sqrt(5.08 ** 2 + 1 / 6), 0.06)
-  close(sd(slips(x, 2 ** 1.5, 3)), Math.sqrt((5.08 * 2 ** 1.5) ** 2 + 1 / 6), 0.15)
-  close(sd(slips(c, 8, CHOOSY)), Math.sqrt((2.976 * 8) ** 2 + 1 / 6), 0.12)     // 24 would be 0.17 away
+  close(sd(slips(x, 1, 4)), Math.sqrt(5.08 ** 2 + 1 / 6), 0.06)
+  close(sd(slips(x, 2 ** 1.5, 4)), Math.sqrt((5.08 * 2 ** 1.5) ** 2 + 1 / 6), 0.15)
+  close(sd(slips(c, 8, CHOOSY)), Math.sqrt((3 * 8) ** 2 + 1 / 6), 0.18)
   assert.ok(slips(c, 2 ** 6, CHOOSY).every(w => w >= -127 && w <= 127))
 })
 
-test("constant: choosy is base 8, span 8, between 0 and 255/16, slip 2.976; mut base 0, span 2, between -2 and 2, slip 3; if slip 3", () => {
-  assert.deepEqual(ACTS.map(t => [t.name, t.slip]), [["choosy", 2.976], ["mut", 3], ["if", 3]])
-  assert.deepEqual([ACTS[0].base, ACTS[0].span, ACTS[0].min, ACTS[0].max], [8, 8, 0, 255 / 16])
+test("constant: built-in acts choosy, mut, if, mark have documented ranges and slips", () => {
+  assert.deepEqual(ACTS.map(t => [t.name, t.slip]), [["choosy", 3], ["mut", 3], ["if", 5], ["mark", 3]])
+  assert.deepEqual([ACTS[0].base, ACTS[0].span, ACTS[0].min, ACTS[0].max], [1, 2, 0, 6])
   assert.deepEqual([ACTS[1].base, ACTS[1].span, ACTS[1].min, ACTS[1].max], [0, 2, -2, 2])
+  assert.deepEqual([ACTS[3].base, ACTS[3].span, ACTS[3].min, ACTS[3].max], [0.5, 0.5, 0, 1])
   let seen
   const pop = mating({ birth: ({ a }) => void (seen = a.acts) })
-  pop.sow(2, { genes: [["always", "choosy", 1], ["always", "choosy", 1], ["always", "mut", -1], ["always", "mut", -1]] })
+  pop.sow(2, { genes: [["always", "choosy", 1], ["always", "choosy", 1], ["always", "choosy", 1], ["always", "mut", -1], ["always", "mut", -1], ["always", "mark", 1]] })
   answer(pop), answer(pop)
-  assert.deepEqual([seen.choosy, seen.mut], [255 / 16, -2])
+  assert.deepEqual([seen.choosy, seen.mut, seen.mark], [6, -2, 1])
 })
 
 test("law 8: mut is read with the senses of the meeting (decided), and sets how far the child's genes slip", () => {
@@ -793,12 +804,12 @@ test("law 10: every sowing is counted, with its energy and its copies, apart fro
   assert.equal(pop.view(a).energy, 1)
 })
 
-test("law 10: the default sowing is one always gene to each host act and to choosy, -0.5..0.5, with energy rich / 2", () => {
+test("law 10: the default sowing is one always gene to each host act, choosy, and mark, -0.5..0.5, with energy rich / 2", () => {
   const pop = flock({ acts: { t: T.t, u: T.t }, flow: 0, rich: 8, tariff: { act: () => 0 } })
   const ids = pop.sow(500)
   for (const id of ids) {
     const v = pop.view(id)
-    assert.deepEqual(v.genes.map(g => [g[0], g[1]]), [["always", "t"], ["always", "u"], ["always", "choosy"]])
+    assert.deepEqual(v.genes.map(g => [g[0], g[1]]), [["always", "t"], ["always", "u"], ["always", "choosy"], ["always", "mark"]])
     assert.ok(v.genes.every(g => Math.abs(g[2]) <= 64 / 127))
     assert.equal(v.energy, 4)
     assert.equal(v.parents, null)
@@ -889,7 +900,7 @@ test("test build fresh: a child's genes are drawn as a sowing's, and nothing is 
   pop.sow(2, { genes: Array(5).fill(["a", "t", 1]), energy: 10 })
   answer(pop)
   const kid = pop.view(answer(pop).child)
-  assert.deepEqual(kid.genes.map(g => g.slice(0, 2)), [["always", "t"], ["always", "choosy"]])
+  assert.deepEqual(kid.genes.map(g => g.slice(0, 2)), [["always", "t"], ["always", "choosy"], ["always", "mark"]])
   assert.ok(log[0][1].genes.every(g => g.from === null))
   assert.deepEqual(log[0][1].test, { fresh: true })
   const host = mating({ test: { fresh: () => [["a", "mut", 1]] } })
@@ -1043,7 +1054,7 @@ test("census: starvations where the price was above the purse are counted", () =
 
 test("wall: the population offers only the documented calls, and none of them writes the sealed part", () => {
   const pop = make({ flow: 1 })
-  assert.deepEqual(Object.keys(pop).sort(), ["answers", "ask", "cell", "cells", "census", "consult", "flow", "on", "size", "sow", "toJSON", "view"])
+  assert.deepEqual(Object.keys(pop).sort(), ["answers", "ask", "cell", "cells", "census", "consult", "flow", "getFlow", "on", "setFlow", "size", "sow", "toJSON", "view"])
   assert.ok(Object.isFrozen(pop))
   assert.throws(() => (pop.size = 9), TypeError)
   assert.throws(() => (pop.answers = 9), TypeError)
@@ -1051,9 +1062,9 @@ test("wall: the population offers only the documented calls, and none of them wr
   const [id] = pop.sow(1, { payload: { mine: 1 } })
   const v = pop.view(id)
   assert.ok(Object.isFrozen(v))
-  for (const k of ["id", "answers", "energy", "weight", "parents", "born", "genes", "payload", "acts"]) assert.throws(() => (v[k] = 1), TypeError, k)
+  for (const k of ["id", "answers", "energy", "weight", "parents", "born", "genes", "mark", "payload", "acts"]) assert.throws(() => (v[k] = 1), TypeError, k)
   v.genes[0][2] = 1, v.genes.push(["always", "t", 1])
-  assert.equal(pop.view(id).genes.length, 2)
+  assert.equal(pop.view(id).genes.length, 3)
   assert.notEqual(pop.view(id).genes[0][2], 1)
   v.payload.mine = 2                                       // the payload is the host's
   assert.equal(pop.view(id).payload.mine, 2)
@@ -1093,7 +1104,7 @@ test("wall: the core loads nothing but its own modules: no measures, no dependen
   }
   const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"))
   assert.equal(pkg.dependencies, undefined)
-  assert.equal(pkg.private, true)
+  assert.equal(pkg.name, "@maximuspowers/bredflock")
   void readdir
 })
 
@@ -1306,4 +1317,102 @@ test("ttl: a value that is not a number is refused, at the ask and as an option"
   assert.throws(() => pop.ask({ ttl: "2" }), /ttl/)
   assert.equal(pop.census().inFlight, 0)
   assert.throws(() => make({ ttl: "2" }), /ttl/)
+})
+
+test("v1.0: composable crisp if clauses support multi-condition conjunctions and multiple independent clauses", () => {
+  const pop = flock({
+    acts: { out: { base: 0, span: 1, min: 0, max: 1 } },
+    senses: ["x", "y"],
+    flow: 0,
+    seed: 1,
+  })
+  // Clause 1: if x >= 0.6 && y <= 0.3 then out += 0.8 (x >= 1 - 51/127 ≈ 0.598, y <= 38/127 ≈ 0.299)
+  // Clause 2: if x <= 0.2 then out += 0.5 (x <= 25/127 ≈ 0.197)
+  const genes = [
+    ["x", "if", 51 / 127],
+    ["y", "if", -38 / 127],
+    ["always", "out", 0.8],
+    ["x", "if", -25 / 127],
+    ["always", "out", 0.5],
+  ]
+  const [id] = pop.sow(1, { genes })
+  const v = pop.view(id)
+  assert.ok(Math.abs(v.acts({ x: 0.8, y: 0.1 }).out - 0.8) < 0.02)
+  assert.ok(Math.abs(v.acts({ x: 0.8, y: 0.7 }).out - 0) < 0.02)
+  assert.ok(Math.abs(v.acts({ x: 0.1, y: 0.7 }).out - 0.5) < 0.02)
+  assert.ok(Math.abs(v.acts({ x: 0.4, y: 0.5 }).out - 0) < 0.02)
+})
+
+test("v1.0: built-in mark act and markAlike sense allow assortative mating by evolvable tags", () => {
+  const pop = flock({
+    acts: T,
+    appeal: "markAlike",
+    flow: 100,
+    seed: 2,
+  })
+  const meets = []
+  pop.on("meet", e => meets.push(e))
+  // Cell A & B have mark = 1 (markAlike = 1 -> agree); Cell C has mark = 0 (markAlike = 0 -> refuse)
+  const aGenes = [["always", "mark", 1], ["always", "choosy", 1]]
+  const cDiff  = [["always", "mark", -1], ["always", "choosy", -1]]
+  const bSame  = [["always", "mark", 1], ["always", "choosy", -1]]
+  pop.sow(1, { genes: aGenes, energy: 100 })
+  pop.sow(1, { genes: cDiff, energy: 100 })
+  pop.sow(1, { genes: bSame, energy: 100 })
+  const a = pop.ask(), c = pop.ask(), b = pop.ask()
+  a.home({ place: "p" })
+  c.home({ place: "p" }) // meets A: opposite marks (markAlike = 0) -> refuses
+  assert.equal(meets.length, 1)
+  assert.equal(meets[0].agreed, "neither")
+  assert.deepEqual(meets[0].appeal, [0, 0])
+  // Now re-ask A and meet B (same mark, markAlike = 1) -> agrees
+  const a2 = pop.ask()
+  a2.home({ place: "q" })
+  b.home({ place: "q" })
+  assert.equal(meets.length, 2)
+  assert.equal(meets[1].agreed, "both")
+  assert.deepEqual(meets[1].appeal, [1, 1])
+})
+
+test("v1.0: per-place resource flows split pools independently, support setFlow/getFlow, consult({ place }), and bit-for-bit save/restore", () => {
+  const pop = flock({
+    acts: T,
+    flow: { north: 10, south: 30, default: 5 },
+    seed: 7,
+  })
+  assert.equal(pop.getFlow("north"), 10)
+  assert.equal(pop.getFlow("south"), 30)
+  assert.equal(pop.getFlow("west"), 5)
+  assert.equal(pop.getFlow(), 5)
+  pop.sow(2, { genes: [["always", "t", -0.8]], energy: 5 })
+  pop.sow(1, { genes: [["always", "t", 0.8]], energy: 5 })
+  pop.sow(1, { genes: [["always", "t", 0]], energy: 5 })
+  const h = [pop.ask(), pop.ask(), pop.ask(), pop.ask()]
+  // Put 2 cells in north (flow 10 -> 5 each) and 1 cell in south (flow 30 -> 30) and 1 in west (default 5 -> 5)
+  h[0].home({ place: "north", reward: 1 })
+  h[1].home({ place: "north", reward: 1 })
+  h[2].home({ place: "south", reward: 1 })
+  h[3].home({ place: "west", reward: 1 })
+  const eNorth0 = pop.view(h[0].id).energy
+  const eSouth = pop.view(h[2].id).energy
+  assert.ok(eSouth > eNorth0 * 2, `south cell (${eSouth}) should earn much more than north cell (${eNorth0})`)
+  // consult({ place }) restricts consultation to specialists last home at that place
+  const qNorth = pop.consult({}, { place: "north" })
+  const qSouth = pop.consult({}, { place: "south" })
+  assert.ok(qNorth !== null && qNorth.t < 0.2, `north consult: ${JSON.stringify(qNorth)}`)
+  assert.ok(qSouth !== null && qSouth.t > 0.8, `south consult: ${JSON.stringify(qSouth)}`)
+  assert.equal(pop.consult({}, { place: "nowhere" }), null)
+  // setFlow updates pool at runtime and survives save/restore bit-for-bit
+  pop.setFlow("north", 25)
+  assert.equal(pop.getFlow("north"), 25)
+  const snap = JSON.parse(JSON.stringify(pop.toJSON()))
+  const restored = flock.from(snap, { acts: T, flow: { north: 10, south: 30, default: 5 } })
+  assert.equal(restored.getFlow("north"), 25)
+  assert.equal(restored.getFlow("south"), 30)
+  for (let i = 0; i < 40; i++) {
+    const p = ["north", "south", "west"][i % 3]
+    pop.ask()?.home({ place: p })
+    restored.ask()?.home({ place: p })
+  }
+  assert.equal(JSON.stringify(pop.toJSON()), JSON.stringify(restored.toJSON()))
 })

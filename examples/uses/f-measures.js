@@ -10,8 +10,8 @@
 //   node examples/uses/f-measures.js neutral    five runs of 200 windows with nothing selected: how often each figure
 //                                               stayed inside its band
 import { fileURLToPath } from "node:url"
-import { flock } from "bredflock"
-import { measures } from "bredflock/measures"
+import { flock } from "@maximuspowers/bredflock"
+import { measures } from "@maximuspowers/bredflock/measures"
 
 export function run({ seed = 1, answers = 60_000, window = 1_000, neutral = false } = {}) {
   let s = seed

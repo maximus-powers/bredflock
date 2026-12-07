@@ -5,14 +5,15 @@
 // Laws 7 and 8 are read and made in strand.js.
 
 import { source } from "./rng.js"
-import { ACTS, MOST, KIND, UNEVEN, ALWAYS, CHOOSY, MUT, read, cross, kin, sown, hash, fail } from "./strand.js"
+import { ACTS, MOST, KIND, UNEVEN, ALWAYS, CHOOSY, MUT, MARK, read, cross, kin, sown, hash, fail } from "./strand.js"
 
 const AGE = 64, TTL = 10, HOST = ACTS.length
 const ONE = Symbol("the one place")
 
 // What a saved population records and a restore compares: change any law, constant or default and this must change.
-// `laws` counts those changes: 2 since the default appeal came to refuse only a copy, which the record cannot otherwise see.
-export const LAWS = { laws: 2, genes: MOST, kind: KIND, uneven: UNEVEN, acts: ACTS, age: AGE, ttl: TTL }
+// `laws` counts those changes: 3 for composable thresholded "if" clauses, calibrated choosy, evolvable mark/markAlike,
+// gentler default gene-length tariff (1/512), and optional per-place resource flows.
+export const LAWS = { laws: 3, genes: MOST, kind: KIND, uneven: UNEVEN, acts: ACTS, age: AGE, ttl: TTL }
 
 const amount = (x, what) => (Number.isFinite(x) && x >= 0 ? x : fail(`${what} must be a finite number, zero or more, not ${x}`))
 
@@ -23,7 +24,26 @@ function median(xs) {
 
 export function life(V, h, o, saved) {
   const r = source(o.seed), cells = new Map(), free = new Set(), places = new Map(), listeners = new Map(), pending = []
+  const flowMap = o.nicheFlow ? new Map(o.flowMap) : null
+  const nicheMembers = o.nicheFlow ? new Map() : null
   let clock = 0, next = 0, flow = o.flow, busy = false
+  const placeKey = p => (p === ONE ? ONE : String(p))
+  const flowFor = p => (!o.nicheFlow ? flow : flowMap.has(placeKey(p)) ? flowMap.get(placeKey(p)) : flow)
+  const leaveNiche = c => {
+    if (!nicheMembers || c.niche === undefined) return
+    const s = nicheMembers.get(c.niche)
+    if (s) { s.delete(c); if (!s.size) nicheMembers.delete(c.niche) }
+  }
+  const moveNiche = (c, nextNiche) => {
+    if (!nicheMembers || c.niche === nextNiche) return
+    leaveNiche(c)
+    c.niche = nextNiche
+    if (nextNiche !== undefined) {
+      let s = nicheMembers.get(nextNiche)
+      if (!s) nicheMembers.set(nextNiche, (s = new Set()))
+      s.add(c)
+    }
+  }
   let counts = {
     births: 0, refused: 0, poor: 0, lost: 0, unanswered: 0, starved: 0, overPurse: 0, sowings: 0, sown: 0,
     sownEnergy: 0, copies: 0, income: 0, shares: 0, flows: 0, meetings: 0, appealZero: 0, appealOne: 0, clamped: 0,
@@ -63,7 +83,10 @@ export function life(V, h, o, saved) {
       next = was.next
       counts = was.counts
       pending.length = mark
-      for (const [c, k] of copies) Object.assign(c, k)
+      for (const [c, k] of copies) {
+        if (nicheMembers && c.niche !== k.niche) moveNiche(c, k.niche)
+        Object.assign(c, k)
+      }
       throw e
     } finally {
       busy = false
@@ -81,8 +104,9 @@ export function life(V, h, o, saved) {
     on[2] = c.energy / (c.energy + o.rich)
     if (other) {
       on[3] = kin(c.genes, other.genes)
+      on[4] = 1 - Math.abs(c.mark - other.mark)
       // the default appeal prefers no kind of mate, since the host declared none: only a copy of oneself is refused
-      if (V.unlike) on[4] = on[3] < 1 ? 1 : 0
+      if (V.unlike) on[5] = on[3] < 1 ? 1 : 0
     }
     if (given != null && typeof given !== "object") fail("senses must be an object of values")
     for (const name in given) {
@@ -107,6 +131,7 @@ export function life(V, h, o, saved) {
       get parents() { return c.parents && [...c.parents] },
       get born() { return c.born },
       get genes() { return c.genes.map(([s, a, w]) => [V.senses[s], V.acts[a].name, w / 127]) },
+      get mark() { return c.mark },
       get payload() { return c.payload },
     }
     if (read === undefined) v.acts = senses => named(acts(c, senses === undefined ? null : sensing(c, senses).on), HOST)
@@ -124,6 +149,7 @@ export function life(V, h, o, saved) {
   function die(c, cause, extra) {
     cells.delete(c.id)
     free.delete(c.id)
+    leaveNiche(c)
     c.flight = null
     if (places.get(c.place) === c) places.delete(c.place)
     counts[cause]++
@@ -136,14 +162,15 @@ export function life(V, h, o, saved) {
     for (const c of cells.values()) if (c.flight && c.flight.deadline <= clock) die(c, "unanswered")
   }
 
-  // the default sowing: always to each host act, then to choosy, as the origin sowed trip, stray and choosy
+  // the default sowing: always to each host act, then to choosy and mark
   function sowing() {
     const genes = []
     for (let a = HOST; a < V.acts.length; a++) genes.push([ALWAYS, a, r.near((r.next() - 0.5) * 127)])
     genes.push([ALWAYS, CHOOSY, r.near((r.next() - 0.5) * 127)])
+    genes.push([ALWAYS, MARK, r.near((r.next() - 0.5) * 127)])
     return genes
   }
-  const born = (genes, parents) => ({ id: next++, genes, energy: 0, answers: 0, weight: 1, parents, born: clock, payload: undefined, flight: null, place: undefined })
+  const born = (genes, parents) => ({ id: next++, genes, energy: 0, answers: 0, weight: 1, mark: read(genes, null, V, o.test)[MARK], parents, born: clock, payload: undefined, flight: null, place: undefined, niche: undefined })
 
   // ---- the answer "came home": the five steps, in the origin's order -------------------------------------------------
   function home(c, reward, place, touch) {
@@ -154,16 +181,22 @@ export function life(V, h, o, saved) {
     clock++
     c.answers++
 
-    // 2. it is paid: the flow times its share, the share at most one; income above the purse is lost (law 2)
+    // 2. it is paid: the flow (global, or per-place when nicheFlow is set) times its share; income above the purse is lost (law 2)
+    const nk = placeKey(place)
+    if (o.nicheFlow) moveNiche(c, nk)
     if (reward !== undefined && !h.weight) c.weight = reward
     const w = h.weight ? (c.weight = amount(h.weight(view(c)), "a weight")) : c.weight
     let total = 0
-    if (h.total) total = amount(h.total(), "a total")
-    else for (const x of cells.values()) total += x === c ? w : h.weight ? amount(h.weight(view(x)), "a weight") : x.weight
-    const share = w > 0 ? Math.min(1, w / total) : 0
+    if (h.total) total = amount(h.total(place === ONE ? undefined : place), "a total")
+    else {
+      const pool = o.nicheFlow ? (nicheMembers.get(nk) ?? [c]) : cells.values()
+      for (const x of pool) total += x === c ? w : h.weight ? amount(h.weight(view(x)), "a weight") : x.weight
+    }
+    const activeFlow = flowFor(place)
+    const share = w > 0 && total > 0 ? Math.min(1, w / total) : 0
     counts.shares += share
     if (c.energy < o.purse) {
-      const e = Math.min(o.purse, c.energy + flow * share)
+      const e = Math.min(o.purse, c.energy + activeFlow * share)
       counts.income += e - c.energy
       c.energy = e
     }
@@ -264,10 +297,12 @@ export function life(V, h, o, saved) {
     const live = () => (cells.get(c.id) === c && c.flight === t) || fail(`cell ${c.id}: this handle is spent`)
     return Object.freeze({
       id: c.id,
-      act: senses => atomic(() => {
+      act: senses => atomic(touch => {
         live()
         if (t.acted) fail(`cell ${c.id} has already acted`)
-        const { on, clamped } = sensing(c, senses, null), values = named(acts(c, on), HOST)
+        touch(c)
+        const { on, clamped } = sensing(c, senses, null), all = acts(c, on), values = named(all, HOST)
+        c.mark = all[MARK]
         t.acted = true
         counts.clamped += clamped
         emit("act", { id: c.id, strand: hash(c.genes), values: { ...values } })
@@ -331,11 +366,12 @@ export function life(V, h, o, saved) {
     })
   }
 
-  // law 9: the read-out consults the eldest and changes nothing
-  function consult(senses, { eldest = 8 } = {}) {
+  // law 9: the read-out consults the eldest (optionally within one place) and changes nothing
+  function consult(senses, { eldest = 8, place } = {}) {
     if (!Number.isInteger(eldest) || eldest < 1) fail("eldest must be a whole number above zero")
-    if (!cells.size) return null
-    const old = [...cells.values()].sort((x, y) => y.answers - x.answers || x.id - y.id).slice(0, eldest)
+    const pool = place === undefined ? [...cells.values()] : [...cells.values()].filter(c => c.place === place || (o.nicheFlow && c.niche === placeKey(place)))
+    if (!pool.length) return null
+    const old = pool.sort((x, y) => y.answers - x.answers || x.id - y.id).slice(0, eldest)
     const reads = old.map(c => acts(c, sensing(c, senses, null).on))
     return Object.fromEntries(V.acts.slice(HOST).map((t, i) => [t.name, median(reads.map(v => v[HOST + i]))]))
   }
@@ -357,9 +393,9 @@ export function life(V, h, o, saved) {
   }
 
   function toJSON() {
-    const plain = c => ({ ...c, place: undefined, parents: c.parents && [...c.parents], genes: c.genes.map(g => [...g]), flight: c.flight && { acted: c.flight.acted, deadline: c.flight.deadline === Infinity ? null : c.flight.deadline } })
+    const plain = c => ({ ...c, place: undefined, niche: c.niche === ONE ? null : c.niche, parents: c.parents && [...c.parents], genes: c.genes.map(g => [...g]), flight: c.flight && { acted: c.flight.acted, deadline: c.flight.deadline === Infinity ? null : c.flight.deadline } })
     return {
-      record: structuredClone(o.record), flow, clock, next, rng: r.state(), counts: { ...counts },
+      record: structuredClone(o.record), flow, flows: flowMap ? [...flowMap] : null, clock, next, rng: r.state(), counts: { ...counts },
       cells: [...cells.values()].map(plain), free: [...free],
       held: [...places].map(([p, c]) => (p === ONE ? [c.id] : [c.id, p])),
     }
@@ -370,13 +406,16 @@ export function life(V, h, o, saved) {
     clock = saved.clock
     next = saved.next
     flow = saved.flow
+    if (flowMap && Array.isArray(saved.flows)) { flowMap.clear(); for (const [k, v] of saved.flows) flowMap.set(k, v) }
     counts = { ...saved.counts }
     const fits = ([s, a, w]) => Number.isInteger(s) && s >= 0 && s < V.senses.length && Number.isInteger(a) && a >= 0 && a < V.acts.length && Number.isInteger(w) && Math.abs(w) <= 127
     for (const k of saved.cells) {
       if (k.genes.length > MOST || !k.genes.every(fits) || !(k.energy >= 0)) fail(`saved cell ${k.id} is not a cell of these laws`)
-      const c = { ...k, parents: k.parents && [...k.parents], genes: k.genes.map(g => [...g]) }
+      const nk = k.niche === null ? ONE : k.niche
+      const c = { ...k, niche: undefined, mark: k.mark ?? read(k.genes, null, V, o.test)[MARK], parents: k.parents && [...k.parents], genes: k.genes.map(g => [...g]) }
       if (c.flight) c.flight = { acted: k.flight.acted, deadline: k.flight.deadline ?? Infinity }
       cells.set(c.id, c)
+      if (o.nicheFlow && nk !== undefined) moveNiche(c, nk)
     }
     for (const id of saved.free) free.add(id)
     for (const [id, ...p] of saved.held) {
@@ -393,6 +432,17 @@ export function life(V, h, o, saved) {
     consult,
     census,
     toJSON,
+    getFlow: place => (place === undefined ? flow : flowFor(place)),
+    setFlow(place, x) {
+      if (!o.nicheFlow) fail("setFlow(place, x) requires per-place flows (pass flow: { ... } in options)")
+      atomic(() => {
+        amount(x, "the flow")
+        const k = placeKey(place), prev = flowMap.has(k) ? flowMap.get(k) : flow
+        emit("flow", { place, from: prev, to: x })
+        counts.flows++
+        flowMap.set(k, x)
+      })
+    },
     view: id => (cells.has(id) ? view(cells.get(id)) : null),
     *cells() {
       for (const c of [...cells.values()]) if (cells.has(c.id)) yield view(c)

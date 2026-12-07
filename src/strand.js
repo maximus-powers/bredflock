@@ -1,19 +1,20 @@
-// Genes. Law 7: a gene is one sentence, "when I sense this, do that, more or less", and a strand is read in order, an "if"
-// gating the genes after it. Law 8: variation is blind, one crossing, a gene now and then doubled, dropped or changed in
-// kind, and a slip in every gene. The numbers are the constants of axioms.md.
+// Genes. Law 7: a gene is one sentence, "when I sense this, do that, more or less", and a strand is read in order,
+// consecutive "if" genes forming thresholded AND-clauses and an "if" after an action opening a new clause. Law 8: variation
+// is blind, one crossing, a gene now and then doubled, dropped or changed in kind, and a slip in every gene.
 //
 // A gene is [sense, act, w]: indices into the population's vocabulary and a strength, a whole number from -127 to 127.
 // The built-in senses and acts lead the vocabulary in the order below; the host's follow.
 
-export const MOST = 64, KIND = 0.004, UNEVEN = 0.05
+export const MOST = 64, KIND = 0.015, UNEVEN = 0.08
 
-export const SENSES = ["always", "age", "rich", "kin"]          // then "unlike", when the host names no appeal of its own
+export const SENSES = ["always", "age", "rich", "kin", "markAlike"]          // then "unlike", when the host names no appeal of its own
 export const ACTS = [
-  { name: "choosy", base: 8, span: 8, min: 0, max: 255 / 16, slip: 2.976 },
+  { name: "choosy", base: 1, span: 2, min: 0, max: 6, slip: 3 },
   { name: "mut", base: 0, span: 2, min: -2, max: 2, slip: 3 },
-  { name: "if", base: 0, span: 0, min: 0, max: 0, slip: 3 },
+  { name: "if", base: 0, span: 0, min: 0, max: 0, slip: 5 },
+  { name: "mark", base: 0.5, span: 0.5, min: 0, max: 1, slip: 3 },
 ]
-export const ALWAYS = 0, CHOOSY = 0, MUT = 1, IF = 2
+export const ALWAYS = 0, CHOOSY = 0, MUT = 1, IF = 2, MARK = 3
 
 // Every refusal of interface.md. It is here, not at the face, because this module is the root of the imports
 // (index.js, then life.js, then this) and strand.js refuses sown genes itself; at the face it would make a cycle.
@@ -21,16 +22,27 @@ export const fail = why => { throw new Error("bredflock: " + why) }
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
 
 // The acts of a strand against the senses `on` (one value in 0..1 for each sense), or at rest when `on` is null: at rest
-// only `always` reads 1. An "if" replaces the gate and adds nothing. A test build may read only named pairs (inert) or set
-// an act to one value (fixed).
+// only `always` reads 1. Consecutive "if" genes compose by AND (multiplying the gate); an "if" following any non-"if" gene
+// opens a new clause (replacing the gate). For non-`always` senses, positive strength gates `x >= 1 - |w|/127` and negative
+// strength gates `x <= |w|/127`, with 0 gating closed (continuous at 0 so newly mutated gates start narrow and safe).
 export function read(genes, on, V, test) {
   const sum = V.acts.map(() => 0)
-  let gate = 1
+  let gate = 1, inIf = false
   for (const [s, a, w] of genes) {
     if (test.inert && !test.inert.has(s * V.acts.length + a)) continue
     const x = on ? on[s] : s === ALWAYS ? 1 : 0, m = Math.abs(w) / 127
-    if (a === IF) gate = 1 - m + m * (w >= 0 ? x : 1 - x)
-    else sum[a] += gate * (w / 127) * x
+    if (a === IF) {
+      let pass
+      if (s === ALWAYS) pass = w >= 0 ? 1 : 1 - m
+      else if (w === 0) pass = 0
+      else if (w > 0) pass = x >= 1 - m ? 1 : 0
+      else pass = x <= m ? 1 : 0
+      gate = inIf ? gate * pass : pass
+      inIf = true
+    } else {
+      sum[a] += gate * (w / 127) * x
+      inIf = false
+    }
   }
   return V.acts.map((t, a) => test.fixed?.has(a) ? test.fixed.get(a) : clamp(t.base + t.span * sum[a], t.min, t.max))
 }
@@ -39,20 +51,25 @@ export function read(genes, on, V, test) {
 // Returns the child's genes and, for each, which parent (0 for x, 1 for y) and which position it was copied from.
 export function cross(x, y, loud, V, r, still) {
   const first = r.next() < 0.5, [P, Q] = first ? [x, y] : [y, x]
-  const cutP = Math.floor(r.next() * (P.length + 1))
-  let cutQ = Math.min(Q.length, cutP)
+  const u = r.next()
+  const cutP = Math.floor(u * (P.length + 1))
+  let cutQ = Math.floor(u * (Q.length + 1))
   if (r.next() < UNEVEN) cutQ = clamp(cutQ + (r.next() < 0.5 ? -1 : 1), 0, Q.length)   // a gene twice, or one fewer
   const genes = [], from = []
   const take = (S, i, parent) => {
     if (genes.length >= MOST) return
     let [s, a, w] = S[i]
+    let changed = false
     if (r.next() < KIND) {
+      const s0 = s, a0 = a
       if (r.next() < 0.5) s = Math.floor(r.next() * V.senses.length)
       else a = Math.floor(r.next() * V.acts.length)
+      changed = s !== s0 || a !== a0
+      if (changed && !still?.has(a)) w = Math.floor(r.next() * 255) - 127
     }
-    if (!still?.has(a)) w = clamp(r.near(w + V.acts[a].slip * loud * r.gauss()), -127, 127)
+    if (!changed && !still?.has(a)) w = clamp(r.near(w + V.acts[a].slip * loud * r.gauss()), -127, 127)
     genes.push([s, a, w])
-    from.push({ from: parent, at: i, changed: s !== S[i][0] || a !== S[i][1] })
+    from.push({ from: parent, at: i, changed })
   }
   for (let i = 0; i < cutP; i++) take(P, i, first ? 0 : 1)
   for (let i = cutQ; i < Q.length; i++) take(Q, i, first ? 1 : 0)
