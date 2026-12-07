@@ -377,7 +377,10 @@ of answers decides who meets, and the host's report decides who dies.
 
 Away from such a system, it is reasoned, though not shown, that the axioms reduce to a steady-state genetic algorithm whose
 energy sharing is reward-proportional selection, done slowly. Consent, meeting by arrival and paid births may change that.
-The experiment in [`limits.md`](limits.md) section 5 tests it directly against a steady-state algorithm on the same genome.
+The experiment in [`limits.md`](limits.md) section 5 tested it against a steady-state algorithm on the same genome: over a
+whole changing run the two were equal (mean regret 0.4336 against 0.4339), on a fixed signal the steady-state algorithm was
+better (0.1469 against 0.1581), and the population was faster only in the 2,000 trials after a change. Random pairing in
+place of meeting by arrival changed nothing measurable.
 
 **Interfaces worth borrowing.** *Adapted:* the shape of the interface follows ask-and-tell (Optuna, Nevergrad, pycma,
 pyribs), Gymnasium's split of a real end from a stop imposed from outside (Gymnasium API), and PettingZoo's stance that the

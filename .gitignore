@@ -3,3 +3,6 @@ node_modules/
 .DS_Store
 # private working notes and drafts. Never published.
 notes/
+# the 500 full result files of experiment 001 (87 MB): too large to keep here. results-summary.json beside them holds
+# every primary figure and the SHA-256 of each file; the files are reproduced exactly by harness/run.js (RESULT.md).
+docs/experiments/001-against-ordinary-methods/results/

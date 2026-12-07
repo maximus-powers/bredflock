@@ -1,12 +1,14 @@
 # Limits
 
 On any problem where an ordinary method applies, expect this algorithm to lose to it. It selects weakly, it spends trials on
-keeping a population alive, and on the one task where it has been measured it did the job worse than the mathematical
-answer run beside it. This document says where it loses, to what, and why, at full strength. Where a statement is reasoned
-and not yet measured, it says so. [`applications.md`](applications.md) says where it may still be the right tool.
+keeping a population alive, in the project it came from it did the job worse than the mathematical answer run beside it, and
+in a pre-registered comparison on a fixed and a changing signal (experiment 001, section 5) sliding-window bandits beat it on
+both while an ordinary genetic algorithm on the same genome matched it over a whole run. This document says where it loses,
+to what, and why, at full strength. Where a statement is reasoned and not yet measured, it says so. [`applications.md`](applications.md) says where it may still be the right tool.
 
 Ledgers: statements about other methods are *established* and cited ([`references.md`](references.md)). Predictions about
-this algorithm drawn from them are *ours* and marked "reasoned" until the experiment in section 5 measures them. Numbers
+this algorithm drawn from them are *ours* and marked "reasoned" unless the experiment in section 5 measured them, and then the
+row gives its figures. Numbers
 from the origin project (a web page kept alive in flight as network pings) are taken from that project's record, not
 reproduced here, and are marked so.
 
@@ -14,11 +16,11 @@ reproduced here, and are marked so.
 
 | Problem | What wins | Why | Status |
 |---|---|---|---|
-| A clear scalar score per trial, and trials are costly | A bandit (Thompson sampling, LinUCB); (1+1)-ES or CMA-ES (pycma); Optuna's TPE | These spend every trial on finding the answer. This algorithm spends trials on keeping a population alive and selects weakly (section 2) | Reasoned |
-| One sharp optimum | CMA-ES | Local energy selection applies "minimal selection pressure" (Menczer, Degeratu and Street 2000, abstract) | Reasoned |
+| A clear scalar score per trial, and trials are costly | A bandit (Thompson sampling, LinUCB); (1+1)-ES or CMA-ES (pycma); Optuna's TPE | These spend every trial on finding the answer. This algorithm spends trials on keeping a population alive and selects weakly (section 2) | Measured in experiment 001, Task A (final regret, median of 20 seeds; 0 is perfect): Thompson sampling 0.0398, sliding-window Thompson sampling 0.0880 and one run of CMA-ES with the tutorial's termination criteria 0.1274, against this algorithm's 0.1581. (1+1)-ES did worse than it (0.2484) |
+| One sharp optimum | CMA-ES | Local energy selection applies "minimal selection pressure" (Menczer, Degeratu and Street 2000, abstract) | Reasoned. On experiment 001's fixed conjunction, no arm that searched the strand genome or the parametric policy learned the conjunction, this algorithm included |
 | A sparse or needle signal | Nothing finds it without stepping stones; a designed curriculum or a shaped signal is needed | With only the hard function rewarded, 0 of 50 Avida populations found it, against 23 of 50 when simpler functions were also paid (Lenski et al. 2003) | Established for Avida |
 | A deceptive objective | Novelty search; MAP-Elites (pyribs, published as `ribs`) | An objective can lead search into dead ends (Lehman and Stanley 2011). A shared flow weighted by reward is an objective | Reasoned |
-| A drifting signal over a few discrete choices | Sliding-window or discounted UCB; Thompson sampling | These come with regret bounds for changing rewards (Garivier and Moulines 2011). This algorithm has none | Established for the baselines |
+| A drifting signal over a few discrete choices | Sliding-window or discounted UCB; Thompson sampling | These come with regret bounds for changing rewards (Garivier and Moulines 2011). This algorithm has none | Established for the baselines. Measured in experiment 001, Task B (mean regret over 10⁶ trials with 49 changes): sliding-window Thompson sampling 0.3163 and sliding-window UCB 0.3899 against this algorithm's 0.4336, both lower at 20 of 20 seeds |
 | A goal that belongs to the whole population | Difference rewards; cooperative coevolution | Aligned evaluations beat a global evaluation on a multi-rover task (Agogino and Tumer 2004). Without aligned credit, selection favors each line over the whole (section 4) | Measured in the origin project |
 | Network intrusion detection | Rule engines, threat feeds and canaries; for anomalies, an online detector such as Kitsune or plain statistics, under thresholds a person sets | Immune-inspired detectors did not scale or did not beat simpler methods ([`applications.md`](applications.md), section 3) | Established |
 | Hyperparameter tuning, engineering design | Optuna, Nevergrad, pycma | Mature, measured, and built for exactly this | Established |
@@ -31,10 +33,13 @@ clear signal. This algorithm is weaker selection than that, so its cost should b
 
 1. **Selection is weak by construction.** Nothing ranks cells. A good cell leaves more children only through a larger share
    of the flow and the chance to pay for a child when it meets a willing mate. Weak selection keeps diversity and loses on
-   sharp optima (Menczer, Degeratu and Street 2000, abstract).
+   sharp optima (Menczer, Degeratu and Street 2000, abstract). Measured in experiment 001: on the fixed signal, binary
+   tournaments on the same genome (B6) had less regret than this algorithm at every budget (0.1469 against 0.1581 at 10⁶
+   trials, lower at 17 of 20 seeds).
 2. **One answer is one meeting at most.** A child can come only when two answers arrive one after the other and both cells
    agree and can pay. Most answers make no child. In the origin project's model, about 95% of pairs that agreed found no room
-   for a child before flights were paid for (origin record).
+   for a child before flights were paid for (origin record). In experiment 001, 0.095 of meetings made a child on the fixed
+   signal and 0.143 on the changing one; 0.905 and 0.855 were pairs too poor to pay (medians over 20 seeds).
 3. **Choosiness costs the chooser.** A cell that agrees readily has more children. In every seed of the origin project's
    model, selection drove the gene for choosiness down within two simulated hours, and a flock that agrees readily is blind
    to what the whole is short of (origin record). Echo's designers had to add a rule to stop agents that accept every mate from
@@ -100,14 +105,15 @@ laws of the package. They are rules of the origin world, built on the package's 
 own mediator in the same way, and the measures will report what it does.
 
 **What these results do not say.** They come from one world, one model and a few seeds per setting. They are evidence about
-that world. They do not show how the algorithm does on another signal. Section 5 is the test for that.
+that world. They do not show how the algorithm does on another signal. Section 5 gives the test for that and its result.
 
-## 5. The experiment that would change this page
+## 5. The experiment against ordinary methods, and what it showed
 
 One harness, two tasks, five kinds of baseline, three ablations. The protocol is fixed before the first run, and no setting
 is tuned on results. The full protocol, with its exact thresholds, is
-[`experiments/001-against-ordinary-methods/PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md). This section is
-its summary.
+[`experiments/001-against-ordinary-methods/PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md), and the
+result, with every figure, is [`RESULT.md`](experiments/001-against-ordinary-methods/RESULT.md). This section is the
+summary of both.
 
 - **Task A, a clear fixed signal.** A context of two numbers, a threshold to act, a best threshold that depends on a
   conjunction of the two (so the "if" gene has something to do), noisy signal, answers delayed and out of order, and a
@@ -120,18 +126,50 @@ its summary.
   3. (1+1)-ES with a one-fifth success rule on a parametric policy (after Auger and Hansen 2013).
   4. A steady-state genetic algorithm with tournament selection *on the same genome*, with random newcomers for Task B.
   5. CMA-ES, for Task A only (Hansen 2016).
-- **Ablations of this algorithm.** A neutral shadow in which children are drawn fresh, genes that are carried but inert, and
-  random pairing in place of meeting by arrival.
+- **Ablations of this algorithm.** A no-heredity shadow in which children are drawn fresh (a partial shadow), genes that are
+  carried but inert, and random pairing in place of meeting by arrival. Two secondary arms, in no threshold: the origin
+  world's tariffs, and a host that names the mate's last reward as the appeal, so that consent has something to act on.
 
 The same-genome steady-state algorithm is the decisive baseline. It isolates what the axioms (energy, consent, meeting by
 arrival, death) cost or buy over ordinary central selection with the same representation.
 
-**How to read it.** If, on Task B, this algorithm's dynamic regret is within 1.5 times the best baseline, it recovers from a
-switch at least as fast as the same-genome algorithm, and it clearly beats its own neutral shadow, it is an engine for
+**How it was to be read** (registered before any run). If, on Task B, this algorithm's dynamic regret is within 1.5 times
+the best baseline, its regret in the 2,000 trials after a switch is within 1.1 times the same-genome algorithm's (amended
+before any run from a test on recovery), and it clearly beats its own no-heredity shadow, it is an engine for
 living systems in the narrow sense of [`applications.md`](applications.md). If it is more than twice as bad as the
-same-genome algorithm on both tasks, or does not beat its neutral shadow on Task A, the axioms cost learning and buy nothing a
+same-genome algorithm on both tasks, or does not beat its no-heredity shadow on Task A, the axioms cost learning and buy nothing a
 user can measure, and the package is a toolkit for studying emergence and nothing more. If both readings hold, "no" wins.
 Losing Task A to the bandit and to CMA-ES is expected and does not count against it.
+
+**What it showed** (20 seeds of 10⁶ trials an arm, medians; regret is 0 when perfect and about 0.75 for uniform random). By
+those rules the answer is **yes**: dynamic regret 0.4336, 1.371 times the best baseline's (sliding-window Thompson sampling,
+0.3163); regret after a switch 0.5556 against the same-genome algorithm's 0.6559; and the no-heredity shadow beaten on both
+tasks. What the yes rests on, at full strength:
+
+- The tolerances let ordinary selection through as well. The same-genome algorithm's dynamic regret is 1.372 times the best
+  baseline's, and it beats the no-heredity shadow on both tasks by as wide a margin. Of the three conditions, only the one on
+  the regret after a switch separates this algorithm from it, and that one lets through the no-heredity shadow too (0.6555,
+  within 1.1 times the same-genome algorithm's 0.6559).
+- That one advantage lies wholly in the first 2,000 trials after a switch (0.6875 against 0.7941 in the first 500; 0.5007
+  against 0.5592 from 1,000 to 2,000). From 2,000 to 20,000 trials after a switch the two are equal (0.4004 against 0.4022),
+  and so is the whole run (0.4336 against 0.4339). It reacts faster and settles no lower. In the first 500 trials the
+  no-heredity shadow reacts as fast as it (0.6925 against 0.6875), while the same-genome algorithm is above uniform random
+  there (0.7941 against 0.7578): part of the advantage is the other algorithm being slow, not this one learning. Its larger
+  population (about 70 cells against 50 strands) and the other algorithm's score over about 500 trials of outcomes are not
+  excluded as causes (reasoning, not measured).
+- On the fixed signal the same-genome algorithm beats it at every budget (0.1469 against 0.1581 at 10⁶, lower at 17 of 20
+  seeds), and so do Thompson
+  sampling (0.0398), its sliding-window form (0.0880) and one run of CMA-ES with the tutorial's termination criteria (0.1274).
+  Neither this algorithm nor any other arm searching a genome or a policy learned the conjunction: all have more regret than
+  the constant act 0.3 (0.1200).
+- On the changing signal both sliding-window bandits beat it on dynamic regret at every seed (0.3163 and 0.3899), and
+  sliding-window UCB also on the regret after a switch (0.4550 against 0.5556).
+- Its own ideas did no measurable work on the changing signal. Inert extra genes, and random pairing in place of meeting by
+  arrival, did as well there on every primary measure. Under the default appeal consent refused at most about one meeting in
+  800 and did nothing; with the mate's last reward named as the appeal, under the sown choosiness (one appeal, one sowing,
+  the only one tested), 7 of 20 fixed-signal populations collapsed, the other 13 did no better than this algorithm, and
+  every changing-signal population did worse (0.6179). The extra genes helped on the fixed signal only (0.1581 against
+  0.1823 with them inert). The origin world's tariffs gave about 6% less regret on the changing signal, short of "clearly".
 
 ## 6. What the boundary costs other uses
 
@@ -162,3 +200,9 @@ None of these touches the laws. Each is a place where the package is less conven
   interpretation did not hold (Mitchell, Hraber and Crutchfield 1993).
 - That rich axioms guarantee rich behavior. Echo had them and did not (Smith and Bedau 2000).
 - That anything in it is a new principle. Every axiom has an earlier name ([`prior-art.md`](prior-art.md)).
+- That it learns better than ordinary selection on the same genome. In experiment 001 it was equal to a steady-state GA over a
+  whole changing run and worse on a fixed signal; it was faster only in the 2,000 trials after a change (section 5).
+- That consent, meeting by arrival order or stacked, gated genes are what make it learn. Experiment 001 found no measurable
+  effect of any of them on a changing signal and a small effect of the extra genes on a fixed one. Consent did nothing under
+  the default appeal; the one appeal a host might name that was tested (the mate's last reward), under the sown choosiness,
+  made the population worse on the changing signal and split the fixed-signal runs between collapse and no gain (section 5).

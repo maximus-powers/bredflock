@@ -13,8 +13,17 @@ It is not an optimizer, and on any problem an ordinary method fits, expect it to
 costly trials, a bandit, CMA-ES or Optuna spends every trial on the answer, while this spends trials on keeping a population
 alive and selects weakly. On a drifting signal over a few choices, sliding-window bandits come with regret bounds and this has
 none. It gives no guarantee, no explanation, no stop rule and no best individual: what it has learned is the living
-population. On the one task where it has been measured it did the job worse than the mathematical answer run beside it, and
-selection favored each cell's own line over the whole. Never let it decide anything where one bad act is costly, or anything
+population. In a pre-registered comparison on a fixed and a changing signal, 20 seeds of 10⁶ trials each
+([experiment 001](docs/experiments/001-against-ordinary-methods/RESULT.md)), sliding-window Thompson sampling beat it on both
+(mean regret on the changing signal 0.316 against 0.434). On the fixed signal Thompson sampling (final regret 0.040),
+sliding-window Thompson sampling (0.088) and CMA-ES, one run with the tutorial's termination criteria and no restarts (0.127),
+all beat it (0.158). A plain steady-state genetic algorithm on the same genome matched it over the whole changing run (0.434)
+and beat it on the fixed signal (0.147). Its one edge over that algorithm was a faster reaction in the 2,000 trials after a
+change (0.556 against 0.656); in the first 500 of those, a population with no heredity reacted as fast. Meeting by arrival
+order and its extra genes showed no measurable effect on the changing signal. One appeal a host might name for consent (the
+mate's last reward), under the sown choosiness, made it worse on the changing signal and split the fixed-signal runs between
+collapse and no gain. In the project it came from, it did the job worse than the
+mathematical answer run beside it, and selection favored each cell's own line over the whole. Never let it decide anything where one bad act is costly, or anything
 an adversary can steer, such as a network's security. Where it may still be the right tool is a world with no task, where
 what you study is what the population does. [`docs/limits.md`](docs/limits.md) has the full case against it.
 

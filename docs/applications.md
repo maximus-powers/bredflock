@@ -2,7 +2,9 @@
 
 This algorithm is honest today in one role and possible in a second. It is a toolkit for studying emergent behavior in an
 evolving population, where the population's dynamics are the product. It may also be an engine for populations that live
-inside a running system and adapt while it runs, but only if the experiment in [`limits.md`](limits.md) section 5 says so.
+inside a running system and adapt while it runs. The experiment in [`limits.md`](limits.md) section 5 answered "yes" to that
+by its registered thresholds, on tolerances that an ordinary genetic algorithm on the same genome also meets; section 2.2 says
+what that does and does not license.
 It must never run a network's security. This document gives the conditions for each and the one safe shape for a security
 experiment.
 
@@ -56,8 +58,21 @@ Examples of the shape, not of tested uses:
 - Agents in a game or simulation that reproduce and die as part of play.
 
 **Condition.** Each of the six conditions in section 1 holds, *and* the experiment in [`limits.md`](limits.md) section 5
-shows the algorithm within 1.5 times the best baseline on a changing signal and at least as fast to recover as a steady-state
-genetic algorithm on the same genome. Until that result exists, this use is a hypothesis.
+shows the algorithm within 1.5 times the best baseline on a changing signal and, in the 2,000 trials after a change, within
+1.1 times a steady-state genetic algorithm on the same genome (the protocol's test, amended before any run from one on
+recovery).
+
+**What the experiment found** ([`RESULT.md`](experiments/001-against-ordinary-methods/RESULT.md); medians of 20 seeds of 10⁶
+trials). On its changing signal the algorithm's mean regret was 0.4336, 1.371 times sliding-window Thompson sampling's 0.3163;
+in the 2,000 trials after a change it was 0.5556 against the same-genome genetic algorithm's 0.6559. So the condition holds.
+But the genetic algorithm meets the first part as well (0.4339), the two are equal after the first 2,000 trials of each regime
+(0.4004 against 0.4022), and the sliding-window bandits beat both. What this licenses is narrow: where the six conditions hold
+and a population must keep acting through changes, this algorithm reacts to a change somewhat faster than an ordinary genetic
+algorithm on the same genome and otherwise does as well as it on the changing signal; on the fixed signal the genetic
+algorithm did better (0.1469 against 0.1581, lower at 17 of 20 seeds). Even the faster reaction is partly the genetic
+algorithm's slowness: in the first 500 trials after a change a population with no heredity reacted as fast as this one
+(0.6925 against 0.6875), and over the 2,000 trials it also passes the 1.1 bound (0.6555). Where a contextual bandit fits the
+problem, use the bandit.
 
 **What the host must expect.** Cheaters and exploiters early (Ray 1992). Extinctions, and so counted sowings from outside
 (Ackley and Littman 1991). No best individual: what is learned is the living population, read through the read-out

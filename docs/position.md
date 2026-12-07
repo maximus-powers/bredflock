@@ -111,6 +111,13 @@ clones, and held 30 genomes alive at eight hours where the cloning world held 5 
 alone, was a little worse for the page (24 ± 4 losses an hour against 18 ± 4) *(origin record)*. It stays because it is the law
 the author chose for this world, and the record says so.
 
+Evidence from experiment 001 ([`RESULT.md`](experiments/001-against-ordinary-methods/RESULT.md)), which does not support
+consent as a mechanism that helps a population learn. Under the package's default appeal consent refused 9.1e-5 of meetings
+on the fixed signal and 1.3e-3 on the changing one, so it did nothing there; births were limited by payment (0.905 and 0.855 of
+meetings were pairs too poor to pay). A host that named the mate's last reward as the appeal, under the sown choosiness, saw
+7 of 20 populations collapse on the fixed signal and every population do worse than the default on the changing one (mean
+regret 0.6179 against 0.4336). Consent here is the author's chosen law, not a mechanism shown to work.
+
 ### P6. A gene is one simple sentence. Sentences stack and are read in order.
 
 A gene says "when I sense this, do that, more or less". A strand holds any number of genes. They are read from first to last,
@@ -127,6 +134,14 @@ did layer: in all six runs the cells found a second strategy (small, cheap child
 mate). With the same genes made inert the flock did not change, so this was selection and not chance *(origin record)*. But the
 second strategy served the cells' lines, and the page was lost about 2.3 times as often *(origin record)*. Reading the strand in
 order was neutral: 16 ± 2 against 16 ± 6 losses an hour over six seeds *(origin record)*.
+
+Evidence from experiment 001 ([`RESULT.md`](experiments/001-against-ordinary-methods/RESULT.md)). Strands grew, from 2 genes
+to a median of 7.9 on the fixed signal, but by how they were passed on, not by selection: the Price selection term on strand
+length was at chance there. On the changing signal it was beyond chance and negative (outside its band in 0.182 of windows,
+221 of 314 below it): longer strands were selected against. With the genes beyond the sown ones made inert, the population's regret was 15% higher on the
+fixed signal (0.1823 against 0.1581) and no different on the changing one. The "if" gene did not give the conjunction it was
+put there for: the best living strand of every run scored 0.1228, worse than the constant act 0.3 (0.1200). Stacked, gated
+genes are not shown to be what makes the population learn.
 
 ### P7. Learning is local and closed. Only reading is global.
 
@@ -275,11 +290,20 @@ mediator the same way, and the measures report what it did.
   that does not pay for stepping stones will not be found. Populations that live on an energy economy often go extinct: in
   Ackley and Littman's world only 1.8% of populations reached a million steps (Ackley and Littman 1991) **[established]**. We
   found no published test of a consent-and-energy population against a bandit or a simple evolution strategy on the same
-  reward. The experiment that would settle it is pre-registered in
-  [`experiments/001-against-ordinary-methods/PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md).
-- **A plausible reduction, not shown.** Taken out of a world it owns, this design may reduce to a slow steady-state genetic
-  algorithm whose energy sharing is selection in proportion to reward. That is reasoned, not measured, and the same-genome
-  steady-state baseline in the planned experiment tests it directly.
+  reward. Experiment 001 made one, pre-registered, on a fixed and a changing signal
+  ([`RESULT.md`](experiments/001-against-ordinary-methods/RESULT.md)). Sliding-window Thompson sampling beat the population on
+  both (mean regret 0.3163 against 0.4336 on the changing signal; final regret 0.0880 against 0.1581 on the fixed one), and
+  nothing that searched a genome or a policy learned the fixed signal's conjunction **[ours]**, measured.
+- **A plausible reduction, measured on two tasks and not refuted.** Taken out of a world it owns, this design may reduce to a
+  slow steady-state genetic algorithm whose energy sharing is selection in proportion to reward. In experiment 001 the
+  same-genome steady-state GA matched the population over a whole changing run (mean regret 0.4339 against 0.4336) and beat
+  it on the fixed signal (0.1469 against 0.1581). The population's one advantage was a faster reaction in the 2,000 trials
+  after a change (0.5556 against 0.6559); from 2,000 to 20,000 trials after a change the two were equal (0.4004 against
+  0.4022) **[ours]**, measured. On these tasks the reduction describes the population, except for that faster reaction, whose
+  cause the experiment does not isolate. Part of it is the GA's slowness rather than the population's learning: in the first
+  500 trials after a change the no-heredity shadow did as well as the population (0.6925 against 0.6875), and the GA was above
+  uniform random (0.7941 against 0.7578). The population's size (about 70 cells against the GA's 50 strands) and the GA's
+  registered score over about 500 trials of outcomes are not excluded as causes (reasoning written after the runs).
 - **The improvement over time the author expected did not come.** In the origin model the losses settled within a few hours at a
   level and stayed there for 24 hours, under every rule set tried *(origin record)*.
 
@@ -288,7 +312,9 @@ mediator the same way, and the measures report what it did.
 No law here is a new principle. Each has an earlier name, given in [`ledger.md`](ledger.md) and
 [`prior-art.md`](prior-art.md). The one structural idea we found in no earlier system is small: two cells meet when their
 results arrive one after the other, which puts the meeting rule of embodied evolution behind an asynchronous callback
-**[adapted]**. Its value is unmeasured. What a paper could claim is the
-combination (consenting, paying parents with stacked, gated genes, living behind a callback, run beside a coded mathematical
-baseline inside a real system) and the measurement of the conflict between the cells' lines and the whole, rather than its
-assertion. [`novelty.md`](novelty.md) states each candidate with the experiment that would establish or sink it.
+**[adapted]**. Experiment 001 measured its value on two tasks and found none: random pairing did as well on every primary
+measure, so there it is a convenience that lets the package run behind a callback, not a mechanism. What a paper could claim
+is the combination (consenting, paying parents with stacked, gated genes, living behind a callback, run beside a coded
+mathematical baseline inside a real system) and the measurement of the conflict between the cells' lines and the whole,
+rather than its assertion. Experiment 001 found no measurable work done on a changing signal by the combination's own parts
+(consent, meeting by arrival, extra genes), so the claim rests on the measurement, which is not yet made. [`novelty.md`](novelty.md) states each candidate with the experiment that would establish or sink it.

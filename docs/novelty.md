@@ -4,11 +4,12 @@ Each candidate below gives the claim in one sentence, the nearest prior work and
 establish it, the result that would sink it, and an estimate of its strength. The candidates are ranked.
 
 **The plain answer first.** No candidate is strong enough to publish yet. Every axiom of the algorithm has an earlier name
-(table in section 3). What could be new is one combination and one measurement, and neither has been done to the standard below.
-Candidate 1 becomes a sound contribution for an artificial-life venue once the experiment in
-[`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md) and the Price measurement against a neutral shadow are
-done. "A new general learner" is not a candidate. Nothing shows the algorithm is one, and the evidence that exists points the
-other way.
+(table in section 3). What could be new is one combination and one measurement. The first part of the test of the combination
+has now been run: experiment 001 ([`RESULT.md`](experiments/001-against-ordinary-methods/RESULT.md)) answered "yes" by its
+registered thresholds, but on lenient tolerances, and it showed none of the combination's own parts doing measurable work on
+a changing signal (Candidate 1 below). The Price measurement on the origin world is not done. "A new general learner" is not a
+candidate. Nothing shows the algorithm is one, and the evidence that exists, experiment 001 now included, points the other
+way.
 
 **Conventions.** Ledger tags as in [`docs/README.md`](README.md). Numbers marked *(record, §n)* are taken from the origin
 project's record (see [`origin.md`](origin.md)).
@@ -46,17 +47,49 @@ order, is adapted, not new in principle (Candidate 1a).
    4.3), over at least ten seeds, with and without the origin world's mediating rules. The expected result is `Cov(w, z) < 0`
    in the real run, near zero in the shadow, and moved toward zero by the mediating rules.
 
+**What part 1 showed** (experiment 001, 20 seeds of 10⁶ trials, median regret; 0 is perfect, uniform random about 0.75). The
+population F beat its no-heredity shadow on both tasks (fixed signal 0.1581 against 0.4809; changing signal 0.4336 against
+0.6080), so it learns something a user can measure. It did not beat ordinary selection on the same genome: the steady-state GA
+B6 matched it over the whole changing run (0.4339) and beat it on the fixed signal (0.1469), and the GA also beats the shadow.
+F's one advantage over B6 was in the 2,000 trials after a change (0.5556 against 0.6559, at 20 of 20 seeds); from 2,000 to
+20,000 trials after a change the two were equal (0.4004 against 0.4022). That threshold also admits the no-heredity shadow
+(0.6555), and in the first 500 trials after a change the shadow did as well as F (0.6925 against 0.6875), while B6 was above
+uniform random there (0.7941 against 0.7578): part of F's edge is B6 being slow. Sliding-window Thompson sampling beat F on
+both tasks (0.0880 and 0.3163). No arm that searched the strand genome or the parametric policy learned the fixed task's
+conjunction; plain Thompson sampling on its grid of bins reached that grid's floor (0.0398 against 0.0400). The parts of the
+claim, one by one:
+- *Meeting by arrival order*: random pairing did as well on every primary measure (Candidate 1a, sunk on these tasks).
+- *Consent*: under the package's default appeal it refused 9.1e-5 of meetings on the fixed task and 1.3e-3 on the changing
+  one, so it did nothing; a host that named the mate's last reward as the appeal saw 7 of 20 fixed-task populations collapse
+  and every changing-task population do worse than F (0.6179). **Unsupported** as a mechanism that helps learning.
+- *Both parents paying*: not ablated; it is what limited births (0.905 and 0.855 of meetings were pairs too poor to pay).
+- *Stacked, gated genes*: F's regret was 13% lower than with the extra genes made inert on the fixed task (0.1581 against
+  0.1823) and no different on the changing one; the gate did not express the conjunction (the best living strand of every run scored 0.1228, the constant act 0.3
+  scores 0.1200); the Price selection term on strand length sat at chance on the fixed signal, and on the changing signal it
+  was beyond chance and negative (outside its band in 0.182 of windows, 221 of 314 below; negative over the run in 19 of 20
+  runs): longer strands were selected against. **Unsupported** as the mechanism that makes the population learn; a small
+  effect on a fixed signal only.
+
+So far the combination behaves as an ordinary GA on the same genome that reacts somewhat faster after a change, and the
+experiment does not say which part makes it faster. Two explanations that are not the method's ideas were not excluded: the
+population lived at about 70 cells against the GA's 50 strands, and the GA's registered score covers about 500 trials of
+outcomes, which would make it slow just after a change (reasoning written after the runs, not measured). What remains for the
+claim is the measurement, part 2.
+
 **Result that would sink it.** Any one of these:
 - The population does not beat its own neutral shadow on the fixed task of the protocol. Then its learning is not separable
-  from drift, and the claim about a population "behind a callback" is a claim about nothing.
+  from drift, and the claim about a population "behind a callback" is a claim about nothing. *Not tested as written in
+  experiment 001: the full neutral shadow does not act, so no arm stood in for it. The population beat the partial,
+  no-heredity shadow on both tasks, as an ordinary GA on the same genome also did.*
 - `Cov(w, z)` in the real run is not distinguishable from the shadow. Then the origin finding was drift or a side effect of the
   rules, not a conflict between levels.
 - The package, run on the origin world, does not reproduce the origin model's loss rates within their seed spread. Then the
   record's numbers do not belong to this algorithm.
 
-**Strength.** Moderate for an artificial-life venue, weak for a machine-learning venue. The conflict it measures is the one
-the theory predicts (Okasha 2005), so the contribution is a measurement in a new setting, not a surprise. What it offers that
-the prior work does not is a live system with a mathematical yardstick and a measured, not asserted, conflict.
+**Strength.** Moderate for an artificial-life venue, weak for a machine-learning venue, and weaker after experiment 001,
+which found no measurable work done by the combination's distinctive parts. The conflict it measures is the one the theory
+predicts (Okasha 2005), so the contribution is a measurement in a new setting, not a surprise. What it offers that the prior
+work does not is a live system with a mathematical yardstick and a measured, not asserted, conflict.
 
 ### Candidate 1a. Meeting by arrival order
 
@@ -75,8 +108,17 @@ more than chance does, and whether that changes the measures.
 **Result that would sink it.** Random pairing is indistinguishable from arrival-order pairing on regret, recovery and every
 measure. Then arrival order is a convenience for implementation, not a contribution.
 
-**Strength.** Small. It is a design idea, not a principle, and its value is unmeasured. It is a section of Candidate 1, not a
-paper.
+**What the random-pairing ablation showed** (experiment 001, P against F, 20 seeds, one-sided exact Mann-Whitney tests in both
+directions). Fixed signal: final regret 0.1558 against 0.1581 (*p* 0.52 and 0.50). Changing signal: dynamic regret 0.4286
+against 0.4336, regret after a change 0.5540 against 0.5556, recovery 2022 against 1791.5 trials; no Mann-Whitney *p* below
+0.19 either way. The paired Wilcoxon test, which judges nothing, gave *p* 0.035 for random pairing lower on regret after a
+change (14 of 20 seeds): if anything, random pairing did slightly better. The protocol's own rule (section 7) reads this as: meeting by arrival order is a convenience and not a mechanism on these
+tasks. The sinking condition holds on regret and recovery; the measures were not tested for equivalence. The second experiment
+above, on outcomes that arrive together because they share a cause, is not done.
+
+**Strength.** None as a contribution on present evidence. It is how the package runs behind a callback with no space and no
+clock, which is an implementation convenience. **[adapted]**, withdrawn as a candidate unless the second experiment shows an
+effect.
 
 ### Candidate 2. The selfish-cells finding, as a measurement in a live system
 
@@ -170,8 +212,9 @@ between-group term stays at chance under every setting the author is willing to 
   (Ackley and Littman 1991), and embodied evolution, whose review calls the tasks solved so far of limited interest
   (Bredeche, Haasdijk, Prieto 2018). The nearest family that reached practical use, the learning classifier systems, got there
   by dropping the wealth economy for accuracy (Bull 2014). ELSA, the closest attempt at a general optimizer by local selection,
-  says local selection applies minimal selection pressure (Menczer, Degeratu, Street 2000, abstract). The protocol may move
-  this. Today it is not a claim.
+  says local selection applies minimal selection pressure (Menczer, Degeratu, Street 2000, abstract). Experiment 001 did not
+  move this: on two tasks the population lost to sliding-window bandits and was no better than a steady-state GA on the same
+  genome over a whole run ([`RESULT.md`](experiments/001-against-ordinary-methods/RESULT.md)). It is not a claim.
 - **A built-in sense of a mate's standing.** Proposed in an earlier design as the one new idea. It hands each cell an oracle of
   its mate's fitness, which makes mate choice a selection step done by the cells. It is untested, and the package does not
   build it in. A host may declare such a sense and name it as the appeal, and its world then has a selection step. **[ours]**,

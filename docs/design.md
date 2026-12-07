@@ -44,8 +44,10 @@ same for every host.
 `package.json` exports `.` and `./measures`. There are no dependencies, no install scripts, no build step, and no access to the
 network, the file system, timers or `eval`. The package takes numbers and calls the host's functions, and gives numbers back.
 Saving is a value the host stores where it likes. **[ours]**: a component that might sit in a control path should be inert,
-pinned and vendored ([`applications.md`](applications.md), section 3). The package stays `"private": true` until the
-experiment in [`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md) has a result.
+pinned and vendored ([`applications.md`](applications.md), section 3). The package stayed `"private": true` until the
+experiment in [`PROTOCOL.md`](experiments/001-against-ordinary-methods/PROTOCOL.md) had a result. It has one
+([`RESULT.md`](experiments/001-against-ordinary-methods/RESULT.md)), and the package is still private: whether to publish is
+the author's decision.
 
 ## 3. What a host supplies
 

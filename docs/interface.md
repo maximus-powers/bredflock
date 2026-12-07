@@ -364,8 +364,10 @@ console.log(pop.census().births, pop.census().refused)
 Under the default appeal the package had before (one less `kin`, replaced before experiment 001 ran because a sown
 population could hardly breed under it) this world bred 131 times, and 195,844 of 195,994 meetings were refused. The eldest
 cells read 0.42 at both `(0.9, 0.1)` and `(0.1, 0.9)`: they did not learn the "if". It has not been run under the present
-default: its target, losses and delays are those of Task A of
-[experiment 001](experiments/001-against-ordinary-methods/PROTOCOL.md), which is not run before that experiment runs.
+default. Its target, losses and delays are those of Task A of
+[experiment 001](experiments/001-against-ordinary-methods/PROTOCOL.md), whose result
+([`RESULT.md`](experiments/001-against-ordinary-methods/RESULT.md)) is that neither the population F nor the genetic
+algorithm on its genome learned the "if" there either (theirs are the strands that were scored).
 
 To run the same world with no reward, replace the weighted `home(...)` with `home()`. Then every living cell takes an equal
 share, and the only pressure toward the right threshold is that badly wrong cells are lost. The baselines that
