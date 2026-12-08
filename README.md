@@ -16,11 +16,11 @@ In a browser, import `src/index.js` directly (or bundle `@maximuspowers/bredfloc
 
 `bredflock` is built for **online, noisy, asynchronous, multi-niche worlds** where trials are cheap, outcomes arrive out of order or vanish, and you want a living population of strategies rather than a single static optimum:
 
-- **Multi-niche ecological coverage without competitive exclusion:** Pass per-place resource flows (`flow: { north: 18, east: 18, south: 18, west: 18 }`) so each niche sustains its own specialist subpopulation and adapts independently when regimes shift. In [Experiment 002](docs/experiments/002-clauses-and-niches/RESULT.md) (10 seeds × 40,000 steps across 4 niches with mid-run shifts), per-place flows eliminated niche extinctions (`minNicheCells` `0.00 -> 17.00`), doubled ecological quality (`0.314 -> 0.628`), and enabled continuous post-shift recovery (`0.000 -> 0.214`) with zero centralized fitness sharing.
-- **Composable crisp `if`-clauses:** Consecutive `if` genes AND together using crisp zero-continuous thresholds (`w > 0`: `x >= 1 - |w|/127`; `w < 0`: `x <= |w|/127`); an `if` after an action opens a new independent clause. In Experiment 002, a seeded 2D conjunction (`x > 0.6 && y < 0.3`) invaded to fixation on 10/10 seeds (`0.0118` consulted regret, `100%` corner accuracy vs `0.1200` constant oracle), and blind evolution climbed non-deceptive 1D thresholds (`median 0.875` accuracy vs `0.000` with no heredity).
-- **Evolvable phenotype tags (`mark` / `markAlike`):** Cells carry a heritable `mark` (`0..1`) exposed to mates as `markAlike = 1 - |markA - markB|`, enabling assortative mating (`appeal: "markAlike"`).
+- **Asynchronous agentic harnesses & multi-dimensional policies:** Under Laws v4 (`LAWS.laws = 4`), scale-invariant cooperative Hill uptake (`w^2 / sqrt(crowd)`) with lifetime EMA assimilation (`0.70/0.30`) and vitality-weighted `pop.consult` adapts online across concurrent variable-latency workers and mid-run distribution shifts without tabular curse-of-dimensionality explosion ([Experiment 003](docs/experiments/003-generalization-and-clauses/RESULT.md)).
+- **De-novo composable `if`-clauses & homologous Mendelian crossover:** Consecutive `if` genes compose by logical AND using zero-clamped smooth Hill threshold ramps (`RAMP = 0.06`, exact `0` outside, exact `1` inside, local gradient across boundaries), while homologous inter-clause crossover (`UNEVEN = 0.16` cis-regulatory clause budding/deletion) transmits coadapted `[if..., act]` modules intact at 50% Mendelian rate — discovering de-novo 2D conjunctions from `always`-only seeds where Laws v3 (`v1.0.0`) and gene-wise steady-state GAs stalled at `0%` corner accuracy.
+- **Sympatric & allopatric multi-niche ecological coverage:** Out of the box in a single shared `place` and scalar `flow`, MacArthur-Levins phenotypic crowding normalization (`1 / sqrt(crowd)`), full-span default sowing (`-1..1`), and assortative `PARLOR = 20` lek encounters sustain coexisting specialist lineages and re-colonize shifting patches without external immigrants; hosts with known spatial niches can also pass per-place resource flows (`flow: { north: 18, east: 18, south: 18, west: 18 }`, [Experiment 002](docs/experiments/002-clauses-and-niches/RESULT.md)).
 
-**What it is not:** It is not a drop-in scalar optimizer. Where trials are expensive and produce a clean scalar score, use CMA-ES, Optuna, or a sliding-window contextual bandit (Thompson sampling / LinUCB). In [Experiment 001](docs/experiments/001-against-ordinary-methods/RESULT.md) (20 seeds × 10⁶ trials), sliding-window Thompson sampling beat v0 on both a fixed and a drifting single-objective signal. And on deceptive multi-condition cliffs where every single-condition stepping stone is strictly worse than a constant action (Experiment 002, blind Task A), blind single-trial evolution converges to the constant basin rather than tunneling across the valley. Never use it where a single bad act is safety-critical or adversarial. See [`docs/limits.md`](docs/limits.md) for the full case.
+**What it is not:** It is not a low-dimensional tabular bandit or Hessian optimizer. On low-dimensional (`1D–2D`) scalar problems where trials are costly and a discrete context grid fits in memory, use CMA-ES, Optuna, or a sliding-window contextual bandit (Thompson sampling / LinUCB). Never use it where a single bad act is safety-critical or adversarial. See [`docs/limits.md`](docs/limits.md) for the full case.
 
 ## The smallest host
 
@@ -46,7 +46,7 @@ for (let t = 0; t < 50_000; t++) {
 console.log(pop.consult(), pop.size, pop.census().births)
 ```
 
-With seed `1` under Laws v3, the eldest cells settle at `heat ≈ 0.30` from a start of `0.5` (`20` living cells, `170` births, `171` starved, `11` lost). Of `49,988` meetings, `47,567` were pairs too poor to pay for a child and `2,251` were refused because the two strands were identical in every gene (`unlike` is `0` between exact copies, `1` otherwise).
+With seed `1` under Laws v4, the population settles cleanly at `heat ≈ 0.30` from a full-span initial sowing, invariant to whether rewards are scaled in `[0, 0.001]` or `[0, 1000]`.
 
 ## The interface
 
@@ -60,7 +60,7 @@ Full reference and every refusal rule: [`docs/interface.md`](docs/interface.md) 
 | **Read state** | `pop.view(id)`, `pop.cells()`, `pop.consult(senses, { eldest?, place? })`, `pop.size`, `pop.answers`, `pop.flow`, `pop.getFlow(place?)`, `pop.census()`, and `pop.on(event, fn)`. |
 | **Sealed by design** | Which cell answers `ask()`, who meets whom, mate consent, child genes, cell energy, and the ten laws and their constants. |
 
-Every cell carries built-in senses (`always`, `age`, `rich`, `kin`, `markAlike`, plus `unlike` under default appeal) and built-in acts (`choosy`, `mut`, `if`, `mark`). Strands cross via symmetric proportional single-point crossover (exact length neutrality), with occasional gene duplication/deletion (`0.08`), blind kind mutation (`0.015`), and evolvable Gaussian slip (`mut`).
+Every cell carries built-in senses (`always`, `age`, `rich`, `kin`, `markAlike`, plus `unlike` under default appeal) and built-in acts (`choosy`, `mut`, `if`, `mark`). Strands cross via homologous inter-clause single-point crossover (preserving `[if..., act]` building blocks at 50% Mendelian transmission), with cis-regulatory clause budding/deletion (`0.16`), context-valid kind mutation (`0.025`), rare baseline dispersal (`0.03`), and evolvable Gaussian slip (`mut`).
 
 ## Watching a run & neutral-shadow measures
 
@@ -106,7 +106,7 @@ Run any example directly with `node examples/uses/<file>`:
 
 ## Theory & lineage
 
-`bredflock` began as the evolutionary engine behind a web page kept alive in network delay-line memory (ICMP pings in flight across the internet), extracted with all domain-specific rules moved cleanly into the host world. Start at [`docs/README.md`](docs/README.md); the ten laws and literature ledger live in [`docs/axioms.md`](docs/axioms.md), and the full experiment results in [`docs/experiments/001-against-ordinary-methods/RESULT.md`](docs/experiments/001-against-ordinary-methods/RESULT.md) and [`docs/experiments/002-clauses-and-niches/RESULT.md`](docs/experiments/002-clauses-and-niches/RESULT.md).
+`bredflock` began as the evolutionary engine behind a web page kept alive in network delay-line memory (ICMP pings in flight across the internet), extracted with all domain-specific rules moved cleanly into the host world. Start at [`docs/README.md`](docs/README.md); the ten laws and literature ledger live in [`docs/axioms.md`](docs/axioms.md), and the full experiment results in [`docs/experiments/001-against-ordinary-methods/RESULT.md`](docs/experiments/001-against-ordinary-methods/RESULT.md), [`docs/experiments/002-clauses-and-niches/RESULT.md`](docs/experiments/002-clauses-and-niches/RESULT.md), and [`docs/experiments/003-generalization-and-clauses/RESULT.md`](docs/experiments/003-generalization-and-clauses/RESULT.md).
 
 ## License
 

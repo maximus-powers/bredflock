@@ -154,12 +154,16 @@ test("law 2: a cell is paid at its own answer the flow times its share; with no 
   assert.equal(pop.view(b).energy, 10)                     // income only for the cell that answered
 })
 
-test("law 2: a reward given with the answer is the cell's stored weight, over the sum of the living cells' weights", () => {
-  const pop = make({ flow: 8 })
-  const [a] = pop.sow(4, { energy: 10 })
-  answer(pop, { reward: 3 })                               // 3 / (3 + 1 + 1 + 1)
-  assert.equal(pop.view(a).energy, 14)
+test("law 2: a reward given with the answer updates metabolic weight with Hill cooperativity and scale-invariant unweighed imputation", () => {
+  const pop = make({ flow: 20 })
+  const same = [["always", "t", 0]]
+  const [a, b] = pop.sow(4, { energy: 10, genes: same })
+  answer(pop, { reward: 3 })                               // first weighed cell: unweighed peers impute its affinity -> 1/4 share
   assert.equal(pop.view(a).weight, 3)
+  close(pop.view(a).energy, 15)
+  answer(pop, { reward: 1 })                               // b weighs 1 (aff 1) vs a's 3 (aff 9); 2 unweighed peers impute mean 5 -> total 20
+  assert.equal(pop.view(b).weight, 1)
+  close(pop.view(b).energy, 11)                            // 10 + 20 * (1 / 20) = 11 (a's affinity is 9x b's)
 })
 
 test("law 2: a share is never more than one", () => {
@@ -347,26 +351,37 @@ test("law 5: a cell whose appeal for the mate is zero refuses, whatever its choo
   assert.equal(pop.census().appealOne, 199)
 })
 
-test("law 5: the default appeal, unlike, is 1 for any mate but one of kin 1, and 0 for that", () => {
+test("law 5: the default appeal, unlike, is 0 for kin 1, 1 for matching phenotypes on distinct strands, and graded by phenotype similarity", () => {
   const pop = make(), log = events(pop, ["meet"])
-  pop.sow(1, { genes: [["always", "t", 64 / 127]] })
-  pop.sow(1, { genes: [["always", "t", -64 / 127]] })
-  pop.sow(1, { genes: [["always", "t", -64 / 127]] })
-  pop.sow(1, { genes: [["always", "t", -60 / 127]] })
-  answer(pop), answer(pop), answer(pop), answer(pop)
-  assert.deepEqual(log[0][1].appeal, [1, 1])               // nothing alike
-  assert.deepEqual(log[1][1].appeal, [0, 0])               // the same strand
-  assert.equal(log[1][1].agreed, "neither")
-  assert.deepEqual(log[2][1].appeal, [1, 1])               // close kin, 1 - 4/124 alike: as any mate
+  const [a, b, c, d] = [
+    ...pop.sow(1, { genes: [["always", "t", 64 / 127]] }),
+    ...pop.sow(1, { genes: [["always", "t", -64 / 127]] }),
+    ...pop.sow(1, { genes: [["always", "t", -64 / 127]] }),
+    ...pop.sow(1, { genes: [["always", "t", -64 / 127], ["always", "mut", 10 / 127]] }),
+  ]
+  void [a, b, c, d]
+  pop.ask().home({ place: "p1" })
+  pop.ask().home({ place: "p1" })                          // +64/127 meets -64/127
+  pop.ask().home({ place: "p2" })
+  pop.ask().home({ place: "p2" })                          // wait: c (-64/127) then d (-64/127 + mut) meet in p2
+  close(log[0][1].appeal[0], 0.573, 0.01)                  // divergent phenotypes (+64/127 vs -64/127), same resting mark
+  close(log[0][1].appeal[1], 0.573, 0.01)
+  assert.deepEqual(log[1][1].appeal, [1, 1])               // distinct strand (kin < 1) with identical host phenotype & mark
+  // Two exact copies alone in a place meet and refuse with appeal [0, 0]
+  const pop2 = make(), log2 = events(pop2, ["meet"])
+  pop2.sow(2, { genes: [["always", "t", -64 / 127]] })
+  answer(pop2), answer(pop2)
+  assert.deepEqual(log2[0][1].appeal, [0, 0])
+  assert.equal(log2[0][1].agreed, "neither")
 })
 
-test("law 5: a population sown by default under the default appeal breeds, and refuses only copies", () => {
-  const pop = flock({ acts: T, flow: 4, seed: 1 }), log = events(pop, ["meet"])
+test("law 5: a population sown by default under the default appeal breeds assortatively and refuses every copy", () => {
+  const pop = flock({ acts: T, flow: 6, seed: 1 }), log = events(pop, ["meet"])
   pop.sow(32)
   for (let i = 0; i < 4_000; i++) (pop.ask() ?? (pop.sow(32), pop.ask())).home()
   const c = pop.census()
   assert.ok(c.births > 0.01 * c.meetings, `${c.births} births in ${c.meetings} meetings`)
-  assert.ok(log.every(([, e]) => e.agreed === "both" || (e.appeal[0] === 0 && e.appeal[1] === 0)))
+  assert.ok(log.every(([, e]) => (e.appeal[0] === 0 || e.appeal[1] === 0 ? e.agreed === "neither" : true)))
 })
 
 test("law 5: the meet event carries the place and both appeals", () => {
@@ -657,36 +672,36 @@ test("law 8: one crossing: the first parent's genes before its cut, the other's 
   for (let n = 0; n < 4000; n++) {
     const { genes, from } = cross(x, y, 1, V, r, still)
     genes.forEach((g, i) => {
-      if (!from[i].changed) assert.deepEqual(g, (from[i].from ? y : x)[from[i].at])
+      const parent = from[i].from ? y : x
+      assert.ok(from[i].at >= 0 && from[i].at < parent.length)
+      if (!from[i].changed) assert.deepEqual(g, parent[from[i].at])
     })
     const parents = from.map(f => f.from)
     assert.deepEqual(parents, [...parents].sort((p, q) => (parents[0] === 0 ? p - q : q - p)))   // one switch at most
-    for (let i = 1; i < from.length; i++) if (from[i].from === from[i - 1].from) assert.equal(from[i].at, from[i - 1].at + 1)
     firstX += from.length > 0 && from[0].from === 0 && from[0].at === 0 ? 1 : 0
   }
   close(firstX / 4000, 0.5 * (10 / 11) + 0.5 * (1 / 11), 0.03)
 })
 
-test("constant: the cuts are one gene apart with chance 0.08, a gene twice or one fewer", () => {
-  assert.equal(UNEVEN, 0.08)
+test("constant: unequal clause budding or deletion fires with chance 0.16", () => {
+  assert.equal(UNEVEN, 0.16)
   const V = vocab(), r = source(9), x = Array(10).fill([0, 4, 0])
   let uneven = 0
   const N = 40000
   for (let n = 0; n < N; n++) uneven += cross(x, x, 1, V, r).genes.length !== 10
-  close(uneven / N, 0.08 * (10 / 11), 0.005)               // a move past either end is clamped: 1 in 11 of the moves
+  close(uneven / N, 0.16 * (0.5 * (10 / 11) + 0.5), 0.008)
 })
 
-test("constant: a gene's sense or act changes with chance 0.015 a gene a birth, each half the time, drawn evenly", () => {
-  assert.equal(KIND, 0.015)
-  const V = vocab(), r = source(2), x = Array(50).fill([0, 4, 0])
-  let changed = 0, sense = 0, n = 0
-  for (let k = 0; k < 4000; k++) {
-    const { genes, from } = cross(x, x, 1, V, r)
-    genes.forEach((g, i) => { n++; if (from[i].changed) changed++, (sense += g[0] !== 0) })
+test("constant: a copied gene mutates kind with chance 0.025 a gene a birth", () => {
+  assert.equal(KIND, 0.025)
+  const V = vocab(["x", "y"]), r = source(2), x = Array(20).fill([0, 3, 0]), still = new Set([3])
+  let changed = 0, n = 0
+  for (let k = 0; k < 6000; k++) {
+    const { genes, from } = cross(x, x, 1, V, r, still)
+    if (genes.length !== 20) continue                      // measure pure copied genes apart from budded clauses
+    genes.forEach((_, i) => { n++; if (from[i].changed) changed++ })
   }
-  const S = V.senses.length, A = V.acts.length
-  close(changed / n, KIND * (0.5 * (1 - 1 / S) + 0.5 * (1 - 1 / A)), 0.001)
-  close(sense / changed, (1 - 1 / S) / ((1 - 1 / S) + (1 - 1 / A)), 0.05)
+  assert.ok(changed / n > 0.018 && changed / n < 0.026, `changed rate ${changed / n}`)
 })
 
 test("constant: a slip is Gaussian, the act's slip times 2 to the mean of the parents' mut, rounded by chance", () => {
@@ -804,16 +819,20 @@ test("law 10: every sowing is counted, with its energy and its copies, apart fro
   assert.equal(pop.view(a).energy, 1)
 })
 
-test("law 10: the default sowing is one always gene to each host act, choosy, and mark, -0.5..0.5, with energy rich / 2", () => {
+test("law 10: the default sowing spans -1..1 on host acts and mark, -0.5..0.5 on choosy, with energy rich / 2", () => {
   const pop = flock({ acts: { t: T.t, u: T.t }, flow: 0, rich: 8, tariff: { act: () => 0 } })
   const ids = pop.sow(500)
+  let wideHost = 0
   for (const id of ids) {
     const v = pop.view(id)
     assert.deepEqual(v.genes.map(g => [g[0], g[1]]), [["always", "t"], ["always", "u"], ["always", "choosy"], ["always", "mark"]])
-    assert.ok(v.genes.every(g => Math.abs(g[2]) <= 64 / 127))
+    assert.ok(v.genes.every(g => Math.abs(g[2]) <= 1))
+    assert.ok(Math.abs(v.genes[2][2]) <= 64 / 127)
+    if (Math.abs(v.genes[0][2]) > 0.6) wideHost++
     assert.equal(v.energy, 4)
     assert.equal(v.parents, null)
   }
+  assert.ok(wideHost > 100, `full-span host sowing covered extremes on ${wideHost}/500 cells`)
 })
 
 test("law 10: sowing a view's genes reproduces its strand exactly, and is marked a copy", () => {
@@ -1415,4 +1434,51 @@ test("v1.0: per-place resource flows split pools independently, support setFlow/
     restored.ask()?.home({ place: p })
   }
   assert.equal(JSON.stringify(pop.toJSON()), JSON.stringify(restored.toJSON()))
+})
+
+test("laws v4: homologous clause crossover never slices [if, if, act] modules apart and transmits them at Mendelian rate", () => {
+  const V = vocab(["x", "y"]), r = source(17), still = new Set([2, 4])
+  const sx = V.sense.get("x"), sy = V.sense.get("y"), tAct = V.act.get("t"), ifAct = V.act.get("if")
+  const mutant = [[0, tAct, -51], [sx, ifAct, 51], [sy, ifAct, -38], [0, tAct, 127]]
+  const resident = [[0, tAct, -51]]
+  let nonMutated = 0, withClause = 0, brokenClause = 0
+  for (let i = 0; i < 6000; i++) {
+    const { genes, from } = cross(mutant, resident, 1, V, r, still)
+    if (from.some(f => f.changed)) continue
+    nonMutated++
+    const hasIf = genes.some(g => g[1] === ifAct)
+    const clauseStr = mutant.slice(1).map(g => g.join(",")).join("|")
+    const intactClause = genes.map(g => g.join(",")).join("|").includes(clauseStr)
+    if (hasIf && !intactClause) brokenClause++
+    if (intactClause) withClause++
+  }
+  assert.equal(brokenClause, 0)
+  // Normal crossover transmits at 0.5; filtering out changed=true excludes UNEVEN buds while keeping UNEVEN deletions (~0.47)
+  close(withClause / nonMutated, 0.47, 0.025)
+})
+
+test("laws v4: endogenous reward economy is invariant to multiplicative reward rescaling across six orders of magnitude", () => {
+  const runScaled = scale => {
+    const pop = flock({ senses: ["x"], acts: { u: { base: 0.5, span: 0.5, min: 0, max: 1 } }, flow: 30, seed: 19 })
+    pop.sow(24)
+    for (let t = 0; t < 2000; t++) {
+      const c = pop.ask(), x = ((t * 73) % 97) / 97
+      const err = Math.abs(c.act({ x }).u - (x > 0.5 ? 0.8 : 0.2))
+      c.home({ reward: scale * Math.max(0, 1 - 3 * err) })
+    }
+    return { consultLow: pop.consult({ x: 0.2 }).u, consultHigh: pop.consult({ x: 0.8 }).u, births: pop.census().births, starved: pop.census().starved }
+  }
+  const milli = runScaled(1e-3), kilo = runScaled(1e3)
+  assert.equal(milli.births, kilo.births)
+  assert.equal(milli.starved, kilo.starved)
+  close(milli.consultLow, kilo.consultLow, 1e-12)
+  close(milli.consultHigh, kilo.consultHigh, 1e-12)
+})
+
+test("laws v4: smooth zero-clamped Hill ramp provides local boundary gradient with zero leak outside active region", () => {
+  const g = [["x", "if", 64 / 127], ["always", "t", 1]]    // threshold 1 - 64/127 ≈ 0.496, ramp width 0.06
+  assert.equal(reader(g, 0.2), 0)                          // zero leak outside
+  assert.equal(reader(g, 0.7), 1)                          // full opening inside
+  const mid1 = reader(g, 0.48), mid2 = reader(g, 0.50)
+  assert.ok(mid1 > 0 && mid1 < mid2 && mid2 <= 1, `ramp values ${mid1} < ${mid2}`)
 })

@@ -54,13 +54,13 @@ Every cell also has built-in senses and acts, which the host does not declare:
 | `rich` | The cell's energy, `e / (e + rich)`. |
 | `kin` | At a meeting, how alike the two strands are. 0 at an act. |
 | `markAlike` | At a meeting, `1 − |markA − markB|` from the two cells' built-in `mark` values (0..1). 0 at an act. |
-| `unlike` | At a meeting, 1, or 0 if `kin` is 1 (an exact copy, or a strand with the same strength for every pair of a sense and an act). 0 at an act. Present only when the host names no appeal of its own. |
+| `unlike` | At a meeting, `0` if `kin` is `1` (an exact copy, or a strand with the same summed strength for every sense-act pair), and otherwise expressed-policy + `mark` phenotypic compatibility in `(0, 1]`. `0` at an act. Present only when the host names no appeal of its own. |
 
 | Built-in act | What it sets |
 |---|---|
 | `choosy` | The power to which a cell raises its appeal for a mate to get its chance of agreeing (law 5). Base 1, span 2, clamped to `[0, 6]`. 0 agrees with any mate whose appeal is above zero. |
 | `mut` | How far its children's genes slip, as a power of two, averaged over the two parents, each read with the senses of the meeting. |
-| `if` | A crisp zero-continuous threshold gate on the genes after it on the strand. Consecutive `if` genes AND together into a multi-condition clause; an `if` after any action opens a new independent clause. Does nothing itself. The exact formula is in [`axioms.md`](axioms.md). |
+| `if` | A zero-clamped smooth Hill threshold ramp (`RAMP = 0.06`) on the genes after it on the strand. Consecutive `if` genes AND together into a multi-condition clause; an `if` after any action opens a new independent clause. Does nothing itself. The exact formula is in [`axioms.md`](axioms.md). |
 | `mark` | An evolvable phenotype tag in `[0, 1]` (base 0.5, span 0.5), cached at rest and exposed to mates through `markAlike`. |
 
 ## Asking, acting, answering
@@ -89,9 +89,8 @@ A handle answers once. After `home` or `lost` it is spent. A cell that comes hom
 These are the origin algorithm's steps at a landing, in its order **[ours]**.
 
 1. **The clock moves one answer**, and the cell's count of answers survived rises by one.
-2. **It is paid.** If `reward` is given and the host gave no `reward.weight`, the cell's stored weight becomes `reward`. Its
-   energy rises by `flow × min(1, weight / total)`, and income above the purse is lost (law 2).
-3. **It meets**, if another living cell is held in the same place and that cell is not itself (law 4); under the test build
+2. **It is paid.** Under default endogenous pooling (`reward` given and no `reward.weight`/`reward.total`), the cell's metabolic weight updates via EMA (`0.70 × prev + 0.30 × reward`), and its share scales with cooperative Hill affinity divided by local phenotypic crowding (`w² / √crowd`, with unweighed newborns imputing the mean weighed affinity so shares remain invariant to reward scale). When custom `reward.weight` or `reward.total` is given, linear `weight / total` applies. Its energy rises by `flow × min(1, share)`, and income above the purse is lost (law 2).
+3. **It meets**, if another living cell occupies the same place's parlor (`PARLOR = 20`, lowest-energy eviction on overflow) and is not itself (law 4); under the test build
    `anyone`, a living cell other than itself drawn uniformly, wherever it is held and whether or not it is in flight. The
    package calls `meet(a, b)`, reads both strands against the senses each has of the other, and each cell agrees with chance
    `appeal ^ choosy` (law 5). If both agree:
@@ -154,8 +153,7 @@ const wider  = pop.consult({ load: 72, hour: 9 }, { eldest: 16 })
 const local  = pop.consult({ load: 72, hour: 9 }, { eldest: 8, place: "east" })
 ```
 
-`pop.consult(senses, { eldest = 8, place })` asks the eldest living cells (by answers survived; optionally filtered to those whose last answer was in `place`) to act on the senses and returns, for
-each host act, the median of their values. It charges no energy, adds no age, makes no meeting, moves no clock and emits no
+`pop.consult(senses, { eldest = 8, place })` selects the top `eldest` metabolically vital experienced cells (ranked by `(energy + 0.05) × weight × answers/(answers + 3)`, or by `answers` when none has answered yet; optionally filtered to `place`) to act on the senses and returns, for each host act, the vitality-weighted median of their values. It charges no energy, adds no age, makes no meeting, moves no clock and emits no
 `"act"`. It is the only global view of the population, and it is read-only. **[ours]**: learning is local, only reading is
 global. The eldest are the cells that have survived longest, which is not the same as the best. Where doing nothing is safe,
 they are the least active cells. A run should say how far consulted acts differ from acts drawn from the whole population. A
@@ -175,11 +173,9 @@ pop.sow(4, {
 `pop.sow(n, { genes?, energy?, payload? })` adds `n` cells from nothing and returns their ids. Each option is a value, or a
 function of the cell's index that returns one. Genes are `[sense, act, strength]`, strength in −1..1, in the order they are to
 be read. Sowing a view's genes reproduces its strand exactly. By default a sown cell has one gene `always → act` for each host
-act in the order declared and then for `choosy`, of strength drawn evenly from −0.5 to 0.5, and starts with energy `rich / 2`.
-That keeps each act within half a span of its base, and its choosiness between 4 and 12. Under the default appeal choosiness
-acts on nothing: `unlike` is 1 for any mate but one of `kin` 1, so two cells agree unless they are copies, and only the economy
-limits births. Exact copies of one strand never breed under `unlike`, which is 0 between them. A host that wants choosiness to
-matter names an appeal of its own.
+act in the order declared (drawn across full `−1..1`), then for `choosy` (`−0.5..0.5`) and `mark` (`−1..1`), and starts with energy `rich / 2`.
+That explores the full `[base − span, base + span]` range of every declared act out of the box. Under the default appeal (`unlike`),
+exact copies (`kin === 1`) have appeal `0` and never breed, while distinct strands have appeal graded by expressed-policy and `mark` compatibility in `(0, 1]`, enabling assortative mating without extra host configuration.
 The payload is set first. Then the cell pays for its first act from its energy, as far as that goes, and starts with what is
 left (law 3). The purse does not bound a sown cell's energy. Every sowing is counted in the census and emitted as `"sown"`, with
 the energy given and, for each new cell, whether its strand is a copy of a living cell's or of another in the same sowing. A

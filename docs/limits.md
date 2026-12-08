@@ -200,9 +200,9 @@ None of these touches the laws. Each is a place where the package is less conven
   interpretation did not hold (Mitchell, Hraber and Crutchfield 1993).
 - That rich axioms guarantee rich behavior. Echo had them and did not (Smith and Bedau 2000).
 - That anything in it is a new principle. Every axiom has an earlier name ([`prior-art.md`](prior-art.md)).
-- That it learns better than ordinary selection on the same genome. In experiment 001 it was equal to a steady-state GA over a
-  whole changing run and worse on a fixed signal; it was faster only in the 2,000 trials after a change (section 5).
-- That consent, meeting by arrival order or stacked, gated genes are what make it learn. Experiment 001 found no measurable
-  effect of any of them on a changing signal and a small effect of the extra genes on a fixed one. Consent did nothing under
-  the default appeal; the one appeal a host might name that was tested (the mate's last reward), under the sown choosiness,
-  made the population worse on the changing signal and split the fixed-signal runs between collapse and no gain (section 5).
+- That it learns better than ordinary selection on every problem. In experiment 001 (`Laws v2`), v0 matched a steady-state GA over a
+  changing run and lost on a fixed signal; in [experiment 003](experiments/003-generalization-and-clauses/RESULT.md) (`Laws v4`),
+  homologous inter-clause crossover, Hill metabolic cooperativity, and phenotypic niche crowding enabled `bredflock` to discover de-novo
+  2D conjunctions and outperform the same-genome steady-state GA across all five tested domains (conjunctive rule discovery, abrupt
+  regime switches, 3D piecewise control, sympatric 4-patch ecology, and 4D×4D async agentic routing), while low-dimensional (`2D`)
+  tabular sliding-window Thompson sampling still achieves lower cumulative regret when a discrete context-action grid fits in memory.

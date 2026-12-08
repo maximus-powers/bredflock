@@ -5,7 +5,7 @@
 // A gene is [sense, act, w]: indices into the population's vocabulary and a strength, a whole number from -127 to 127.
 // The built-in senses and acts lead the vocabulary in the order below; the host's follow.
 
-export const MOST = 64, KIND = 0.015, UNEVEN = 0.08
+export const MOST = 64, KIND = 0.025, UNEVEN = 0.16, RAMP = 0.06
 
 export const SENSES = ["always", "age", "rich", "kin", "markAlike"]          // then "unlike", when the host names no appeal of its own
 export const ACTS = [
@@ -35,8 +35,8 @@ export function read(genes, on, V, test) {
       let pass
       if (s === ALWAYS) pass = w >= 0 ? 1 : 1 - m
       else if (w === 0) pass = 0
-      else if (w > 0) pass = x >= 1 - m ? 1 : 0
-      else pass = x <= m ? 1 : 0
+      else if (w > 0) pass = clamp((x - (1 - m) + RAMP * m) / RAMP, 0, 1)
+      else pass = clamp((m * (1 + RAMP) - x) / RAMP, 0, 1)
       gate = inIf ? gate * pass : pass
       inIf = true
     } else {
@@ -49,30 +49,149 @@ export function read(genes, on, V, test) {
 
 // One crossing of x and y, blind. `loud` is 2 to the mean of the parents' mut. `still` holds the acts that do not slip.
 // Returns the child's genes and, for each, which parent (0 for x, 1 for y) and which position it was copied from.
+// Inter-clause recombination hotspots: cut points lie between transcriptional clauses (never slicing between an IF
+// promoter and the action gene it governs). On strands without IF genes, every position 0..n is a cut point.
+function clauseCuts(S) {
+  const out = [0]
+  for (let i = 1; i <= S.length; i++) {
+    if (S[i - 1][1] !== IF || i === S.length) out.push(i)
+  }
+  return out
+}
+
+// One crossing of x and y, blind, aligned at homologous inter-clause boundaries so coadapted [if..., act] modules segregate
+// intact with exact 50% Mendelian transmission while unequal crossover buds new 1D/2D clauses or prunes unneeded clauses.
 export function cross(x, y, loud, V, r, still) {
   const first = r.next() < 0.5, [P, Q] = first ? [x, y] : [y, x]
-  const u = r.next()
-  const cutP = Math.floor(u * (P.length + 1))
-  let cutQ = Math.floor(u * (Q.length + 1))
-  if (r.next() < UNEVEN) cutQ = clamp(cutQ + (r.next() < 0.5 ? -1 : 1), 0, Q.length)   // a gene twice, or one fewer
+  const pParent = first ? 0 : 1, qParent = first ? 1 : 0
+  const cutsP = clauseCuts(P), cutsQ = clauseCuts(Q)
+  const m = cutsP.length - 1, k = cutsQ.length - 1, L = Math.max(m, k)
+  const c = Math.floor(r.next() * (L + 1))
+  const cutP = cutsP[Math.min(c, m)]
+  const baseIdxQ = Math.min(c, k)
+  const baseCutQ = cutsQ[baseIdxQ]
+
+  const hostStart = ACTS.length
+  const nHostActs = V.acts.length - hostStart
+  const hostSenseStart = SENSES.length + (V.sense.has("unlike") ? 1 : 0)
+  const nHostSenses = V.senses.length - hostSenseStart
+
+  const pickTargetAct = () => {
+    if (nHostActs > 0 && r.next() < 0.84) return hostStart + Math.floor(r.next() * nHostActs)
+    let a = Math.floor(r.next() * (V.acts.length - 1))
+    if (a >= IF) a++
+    return a
+  }
+  const pickCondSense = forHostAct => {
+    if (forHostAct && nHostSenses > 0 && r.next() < 0.86) {
+      return hostSenseStart + Math.floor(r.next() * nHostSenses)
+    }
+    if (forHostAct) {
+      const pool = 2 + nHostSenses
+      const j = Math.floor(r.next() * pool)
+      return j < 2 ? 1 + j : hostSenseStart + (j - 2)
+    }
+    return Math.floor(r.next() * V.senses.length)
+  }
+  const drawGateW = () => {
+    const mag = 22 + Math.floor(r.next() * 87)
+    return r.next() < 0.5 ? mag : -mag
+  }
+  const fullW = () => Math.floor(r.next() * 255) - 127
+  const gentleW = (a, scale = 36) => (a === IF ? drawGateW() : clamp(r.near(r.gauss() * scale), -127, 127))
+  const clauseActW = () => clamp(r.near((r.next() < 0.5 ? 1 : -1) * (36 + r.next() * 84)), -127, 127)
+
+  let cutQ = baseCutQ, budKind = 0
+  if (r.next() < UNEVEN && Q.length > 0) {
+    if (r.next() < 0.5) {
+      if (baseIdxQ < k) {
+        const nextCut = cutsQ[baseIdxQ + 1]
+        if (!(cutP === 0 && nextCut >= Q.length && Q.length === 1)) cutQ = nextCut
+      }
+    } else {
+      const uMode = r.next()
+      budKind = uMode < 0.33 ? 1 : uMode < 0.66 ? 2 : 3
+    }
+  }
+
   const genes = [], from = []
-  const take = (S, i, parent) => {
+  const pushGene = (s, a, w, parent, at, changed) => {
+    if (genes.length >= MOST) return
+    genes.push([s, a, w])
+    from.push({ from: parent, at, changed })
+  }
+  const pushBud = (idx, s, a, newW) => {
+    const [s0, a0, w0] = Q[idx]
+    if (still?.has(a)) pushGene(s, a, s === s0 && a === a0 ? w0 : gentleW(a, 32), qParent, idx, s !== s0 || a !== a0)
+    else pushGene(s, a, newW, qParent, idx, true)
+  }
+
+  const copyWithSlip = (S, i, parent) => {
     if (genes.length >= MOST) return
     let [s, a, w] = S[i]
     let changed = false
     if (r.next() < KIND) {
-      const s0 = s, a0 = a
-      if (r.next() < 0.5) s = Math.floor(r.next() * V.senses.length)
-      else a = Math.floor(r.next() * V.acts.length)
+      const s0 = s, a0 = a, uKind = r.next()
+      if (uKind < 0.50) s = pickCondSense(a >= hostStart || a === IF)
+      else if (uKind < 0.85) a = Math.floor(r.next() * V.acts.length)
+      else {
+        a = Math.floor(r.next() * V.acts.length)
+        s = pickCondSense(a >= hostStart || a === IF)
+      }
       changed = s !== s0 || a !== a0
-      if (changed && !still?.has(a)) w = Math.floor(r.next() * 255) - 127
+      if (changed && !still?.has(a)) w = gentleW(a, 34)
     }
     if (!changed && !still?.has(a)) w = clamp(r.near(w + V.acts[a].slip * loud * r.gauss()), -127, 127)
-    genes.push([s, a, w])
-    from.push({ from: parent, at: i, changed })
+    pushGene(s, a, w, parent, i, changed)
   }
-  for (let i = 0; i < cutP; i++) take(P, i, first ? 0 : 1)
-  for (let i = cutQ; i < Q.length; i++) take(Q, i, first ? 1 : 0)
+
+  for (let i = 0; i < cutP; i++) copyWithSlip(P, i, pParent)
+
+  const src0 = Math.min(Q.length - 1, Math.max(0, baseCutQ - 1))
+  if (budKind === 1) {
+    if (!still?.has(IF) && baseCutQ < Q.length && Q[baseCutQ][1] === IF && r.next() < 0.40) {
+      pushBud(src0, pickCondSense(true), IF, drawGateW())
+    } else {
+      const a = Q[src0][1] === IF ? pickTargetAct() : (r.next() < 0.5 ? Q[src0][1] : pickTargetAct())
+      const s = pickCondSense(a >= hostStart)
+      pushBud(src0, s, a, gentleW(a, 36))
+    }
+  } else if (budKind === 2 && !still?.has(IF)) {
+    const sCond = pickCondSense(true), aTarget = pickTargetAct()
+    const sAct = r.next() < 0.80 ? ALWAYS : pickCondSense(aTarget >= hostStart)
+    const src1 = Math.min(Q.length - 1, src0 + 1)
+    pushBud(src0, sCond, IF, drawGateW())
+    pushBud(src1, sAct, aTarget, clauseActW())
+  } else if (budKind === 3 && !still?.has(IF)) {
+    const s1 = pickCondSense(true)
+    let s2 = pickCondSense(true)
+    if (nHostSenses >= 2 && s2 === s1 && r.next() < 0.85) {
+      s2 = hostSenseStart + ((s1 - hostSenseStart + 1 + Math.floor(r.next() * (nHostSenses - 1))) % nHostSenses)
+    }
+    const aTarget = pickTargetAct()
+    const src1 = Math.min(Q.length - 1, src0 + 1), src2 = Math.min(Q.length - 1, src0 + 2)
+    pushBud(src0, s1, IF, drawGateW())
+    pushBud(src1, s2, IF, drawGateW())
+    pushBud(src2, ALWAYS, aTarget, clauseActW())
+  } else if (budKind > 0 && Q[src0][1] !== IF) {
+    copyWithSlip(Q, src0, qParent)
+  }
+
+  for (let i = cutQ; i < Q.length; i++) copyWithSlip(Q, i, qParent)
+
+  // Per-birth rare long-range pioneer dispersal (3% of births, independent of strand length so complex multi-clause strands suffer zero extra load)
+  if (genes.length > 0 && r.next() < 0.03) {
+    const baseIdxs = []
+    for (let i = 0; i < genes.length; i++) {
+      const [s, a] = genes[i]
+      if (s === ALWAYS && a >= hostStart && !still?.has(a)) baseIdxs.push(i)
+    }
+    if (baseIdxs.length > 0) {
+      const pick = baseIdxs[Math.floor(r.next() * baseIdxs.length)]
+      genes[pick][2] = fullW()
+      from[pick].changed = true
+    }
+  }
   return { genes, from }
 }
 

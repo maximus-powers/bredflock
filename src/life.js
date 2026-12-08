@@ -5,15 +5,13 @@
 // Laws 7 and 8 are read and made in strand.js.
 
 import { source } from "./rng.js"
-import { ACTS, MOST, KIND, UNEVEN, ALWAYS, CHOOSY, MUT, MARK, read, cross, kin, sown, hash, fail } from "./strand.js"
+import { ACTS, MOST, KIND, UNEVEN, RAMP, ALWAYS, CHOOSY, MUT, MARK, read, cross, kin, sown, hash, fail } from "./strand.js"
 
-const AGE = 64, TTL = 10, HOST = ACTS.length
+const AGE = 64, TTL = 10, HOST = ACTS.length, PARLOR = 20
 const ONE = Symbol("the one place")
 
 // What a saved population records and a restore compares: change any law, constant or default and this must change.
-// `laws` counts those changes: 3 for composable thresholded "if" clauses, calibrated choosy, evolvable mark/markAlike,
-// gentler default gene-length tariff (1/512), and optional per-place resource flows.
-export const LAWS = { laws: 3, genes: MOST, kind: KIND, uneven: UNEVEN, acts: ACTS, age: AGE, ttl: TTL }
+export const LAWS = { laws: 4, genes: MOST, kind: KIND, uneven: UNEVEN, ramp: RAMP, parlor: PARLOR, acts: ACTS, age: AGE, ttl: TTL }
 
 const amount = (x, what) => (Number.isFinite(x) && x >= 0 ? x : fail(`${what} must be a finite number, zero or more, not ${x}`))
 
@@ -21,12 +19,25 @@ function median(xs) {
   xs.sort((p, q) => p - q)
   return (xs[(xs.length - 1) >> 1] + xs[xs.length >> 1]) / 2
 }
+function weightedMedian(vals, weights) {
+  const pairs = vals.map((v, i) => [v, weights[i]]).sort((a, b) => a[0] - b[0])
+  const total = weights.reduce((a, b) => a + b, 0)
+  if (!(total > 0)) return median([...vals])
+  const half = total / 2, eps = 1e-12 * total
+  let acc = 0
+  for (let i = 0; i < pairs.length; i++) {
+    acc += pairs[i][1]
+    if (acc > half + eps) return pairs[i][0]
+    if (acc >= half - eps) return i + 1 < pairs.length ? (pairs[i][0] + pairs[i + 1][0]) / 2 : pairs[i][0]
+  }
+  return pairs.at(-1)[0]
+}
 
 export function life(V, h, o, saved) {
   const r = source(o.seed), cells = new Map(), free = new Set(), places = new Map(), listeners = new Map(), pending = []
   const flowMap = o.nicheFlow ? new Map(o.flowMap) : null
   const nicheMembers = o.nicheFlow ? new Map() : null
-  let clock = 0, next = 0, flow = o.flow, busy = false
+  let clock = 0, next = 0, flow = o.flow, busy = false, lastPosClock = 0
   const placeKey = p => (p === ONE ? ONE : String(p))
   const flowFor = p => (!o.nicheFlow ? flow : flowMap.has(placeKey(p)) ? flowMap.get(placeKey(p)) : flow)
   const leaveNiche = c => {
@@ -43,6 +54,74 @@ export function life(V, h, o, saved) {
       if (!s) nicheMembers.set(nextNiche, (s = new Set()))
       s.add(c)
     }
+  }
+  const leaveParlor = c => {
+    if (c.place === undefined) return
+    const list = places.get(c.place)
+    if (list) {
+      const idx = list.indexOf(c)
+      if (idx >= 0) list.splice(idx, 1)
+      if (!list.length) places.delete(c.place)
+    }
+    c.place = undefined
+  }
+  const enterParlor = (c, place) => {
+    leaveParlor(c)
+    let list = places.get(place)
+    if (!list) places.set(place, (list = []))
+    list.unshift(c)
+    if (list.length > PARLOR) {
+      // Evict lowest-energy older occupant so well-fed niche pioneers remain available in the lek
+      let minIdx = list.length - 1, minE = list[minIdx].energy
+      for (let i = 1; i < list.length - 1; i++) {
+        if (list[i].energy < minE) { minE = list[i].energy; minIdx = i }
+      }
+      const [evicted] = list.splice(minIdx, 1)
+      if (evicted && evicted.place === place) evicted.place = undefined
+    }
+    c.place = place
+  }
+  const nHostActs = V.acts.length - HOST
+  const hostSenseStart = 5 + (V.unlike ? 1 : 0)
+  const nHostSenses = V.senses.length - hostSenseStart
+  const phenoProbes = (() => {
+    if (nHostSenses === 0) return [null]
+    const mk = fn => V.senses.map((_, i) => (i === ALWAYS ? 1 : i < hostSenseStart ? 0 : fn(i - hostSenseStart)))
+    return nHostSenses === 1
+      ? [mk(() => 0.2), mk(() => 0.8)]
+      : [mk(() => 0.2), mk(j => (j % 2 === 0 ? 0.8 : 0.2)), mk(j => (j % 2 === 0 ? 0.2 : 0.8)), mk(() => 0.8)]
+  })()
+  const policyPheno = genes => {
+    if (!nHostActs) return null
+    const out = new Float64Array(phenoProbes.length * nHostActs)
+    let k = 0
+    for (let p = 0; p < phenoProbes.length; p++) {
+      const vals = read(genes, phenoProbes[p], V, o.test)
+      for (let a = HOST; a < V.acts.length; a++) {
+        const t = V.acts[a], sp = Math.max(1e-9, t.span)
+        out[k++] = Math.min(1, Math.max(0, (vals[a] - t.base) / (2 * sp) + 0.5))
+      }
+    }
+    return out
+  }
+  const actSim = (a, b) => {
+    if (!a.pheno || !b.pheno) return 1
+    let sumQ = 0, k = 0
+    const Q = phenoProbes.length
+    for (let p = 0; p < Q; p++) {
+      let maxA = 0
+      for (let j = 0; j < nHostActs; j++, k++) {
+        const d = Math.abs(a.pheno[k] - b.pheno[k])
+        if (d > maxA) maxA = d
+      }
+      sumQ += maxA
+    }
+    return 1 - sumQ / Q
+  }
+  const phenoCompat = (a, b) => {
+    const mSim = 1 - Math.abs(a.mark - b.mark)
+    if (!a.pheno || !b.pheno) return mSim
+    return 0.15 * mSim + 0.85 * actSim(a, b)
   }
   let counts = {
     births: 0, refused: 0, poor: 0, lost: 0, unanswered: 0, starved: 0, overPurse: 0, sowings: 0, sown: 0,
@@ -68,7 +147,7 @@ export function life(V, h, o, saved) {
   // being delivered, and those are not this call's to drop.
   function atomic(fn) {
     if (busy) fail("a hook may not change the population")
-    const mark = pending.length, was = { rng: r.state(), clock, next, counts: { ...counts } }, copies = new Map()
+    const mark = pending.length, was = { rng: r.state(), clock, next, lastPosClock, counts: { ...counts } }, copies = new Map()
     const touch = c => {
       if (!copies.has(c)) copies.set(c, { ...c })
       return c
@@ -81,6 +160,7 @@ export function life(V, h, o, saved) {
       r.set(was.rng)
       clock = was.clock
       next = was.next
+      lastPosClock = was.lastPosClock
       counts = was.counts
       pending.length = mark
       for (const [c, k] of copies) {
@@ -105,8 +185,8 @@ export function life(V, h, o, saved) {
     if (other) {
       on[3] = kin(c.genes, other.genes)
       on[4] = 1 - Math.abs(c.mark - other.mark)
-      // the default appeal prefers no kind of mate, since the host declared none: only a copy of oneself is refused
-      if (V.unlike) on[5] = on[3] < 1 ? 1 : 0
+      // default appeal: refuses exact self-copies (0 at kin === 1) and otherwise enables expressed-phenotype assortative compatibility
+      if (V.unlike) on[5] = on[3] < 1 ? phenoCompat(c, other) : 0
     }
     if (given != null && typeof given !== "object") fail("senses must be an object of values")
     for (const name in given) {
@@ -150,8 +230,8 @@ export function life(V, h, o, saved) {
     cells.delete(c.id)
     free.delete(c.id)
     leaveNiche(c)
+    leaveParlor(c)
     c.flight = null
-    if (places.get(c.place) === c) places.delete(c.place)
     counts[cause]++
     emit("death", { id: c.id, cause, answers: c.answers, ...extra })
     if (!cells.size) emit("extinct", { answers: clock })
@@ -162,15 +242,18 @@ export function life(V, h, o, saved) {
     for (const c of cells.values()) if (c.flight && c.flight.deadline <= clock) die(c, "unanswered")
   }
 
-  // the default sowing: always to each host act, then to choosy and mark
+  // the default sowing: full-span exploration across declared host acts, then choosy and mark
   function sowing() {
     const genes = []
-    for (let a = HOST; a < V.acts.length; a++) genes.push([ALWAYS, a, r.near((r.next() - 0.5) * 127)])
+    for (let a = HOST; a < V.acts.length; a++) genes.push([ALWAYS, a, r.near((2 * r.next() - 1) * 127)])
     genes.push([ALWAYS, CHOOSY, r.near((r.next() - 0.5) * 127)])
-    genes.push([ALWAYS, MARK, r.near((r.next() - 0.5) * 127)])
+    genes.push([ALWAYS, MARK, r.near((2 * r.next() - 1) * 127)])
     return genes
   }
-  const born = (genes, parents) => ({ id: next++, genes, energy: 0, answers: 0, weight: 1, mark: read(genes, null, V, o.test)[MARK], parents, born: clock, payload: undefined, flight: null, place: undefined, niche: undefined })
+  const born = (genes, parents) => {
+    const restAll = read(genes, null, V, o.test)
+    return { id: next++, genes, strand: hash(genes), energy: 0, answers: 0, weight: 1, weighed: false, crowd: 1, lastFare: 1 + genes.length / 512, mark: restAll[MARK], pheno: policyPheno(genes), parents, born: clock, payload: undefined, flight: null, place: undefined, niche: undefined }
+  }
 
   // ---- the answer "came home": the five steps, in the origin's order -------------------------------------------------
   function home(c, reward, place, touch) {
@@ -181,28 +264,102 @@ export function life(V, h, o, saved) {
     clock++
     c.answers++
 
-    // 2. it is paid: the flow (global, or per-place when nicheFlow is set) times its share; income above the purse is lost (law 2)
+    // 2. it is paid: lifetime metabolic EMA assimilation + cooperative Hill uptake (beta = 2 when using endogenous pool)
     const nk = placeKey(place)
     if (o.nicheFlow) moveNiche(c, nk)
-    if (reward !== undefined && !h.weight) c.weight = reward
-    const w = h.weight ? (c.weight = amount(h.weight(view(c)), "a weight")) : c.weight
-    let total = 0
-    if (h.total) total = amount(h.total(place === ONE ? undefined : place), "a total")
-    else {
-      const pool = o.nicheFlow ? (nicheMembers.get(nk) ?? [c]) : cells.values()
-      for (const x of pool) total += x === c ? w : h.weight ? amount(h.weight(view(x)), "a weight") : x.weight
+    let w
+    if (h.weight) {
+      w = c.weight = amount(h.weight(view(c)), "a weight")
+    } else if (reward !== undefined) {
+      c.weight = c.weighed ? 0.70 * c.weight + 0.30 * reward : reward
+      c.weighed = true
+      if (reward > 0) lastPosClock = clock
+      // Strict w = 0 on zero-reward trials during normal competition; circulate residual metabolic weight only during total population blackout
+      w = reward === 0 && clock - lastPosClock <= cells.size ? 0 : c.weight
+    } else {
+      w = c.weight
     }
-    const activeFlow = flowFor(place)
-    const share = w > 0 && total > 0 ? Math.min(1, w / total) : 0
+    let total = 0, share = 0
+    if (h.total) {
+      total = amount(h.total(place === ONE ? undefined : place), "a total")
+      share = w > 0 && total > 0 ? Math.min(1, w / total) : 0
+    } else {
+      const pool = o.nicheFlow ? [...(nicheMembers.get(nk) ?? [c])] : [...cells.values()]
+      const useHill = !h.weight
+      if (useHill && c.weighed && nHostActs > 0 && pool.length > 1) {
+        let crowdSum = 0
+        for (const x of pool) {
+          const s = x === c ? 1 : actSim(c, x)
+          crowdSum += 0.30 + 0.70 * s * s
+        }
+        c.crowd = crowdSum / pool.length
+      }
+      if (useHill) {
+        const myAff = c.weighed ? (w * w) / Math.sqrt(c.crowd) : 1
+        let weighedSum = 0, weighedN = 0, unweighedN = 0
+        for (const x of pool) {
+          if (x === c) {
+            if (c.weighed) { weighedSum += myAff; weighedN++ }
+            else unweighedN++
+          } else if (x.weighed) {
+            weighedSum += (x.weight * x.weight) / Math.sqrt(x.crowd)
+            weighedN++
+          } else {
+            unweighedN++
+          }
+        }
+        if (weighedN > 0) {
+          const meanAff = weighedSum / weighedN
+          const effMy = c.weighed ? myAff : meanAff
+          total = weighedSum + unweighedN * meanAff
+          share = effMy > 0 && total > 0 ? Math.min(1, effMy / total) : 0
+        } else {
+          total = pool.length
+          share = total > 0 ? 1 / total : 0
+        }
+      } else {
+        for (const x of pool) {
+          total += x === c ? w : amount(h.weight(view(x)), "a weight")
+        }
+        share = w > 0 && total > 0 ? Math.min(1, w / total) : 0
+      }
+    }
     counts.shares += share
+    const activeFlow = flowFor(place)
     if (c.energy < o.purse) {
       const e = Math.min(o.purse, c.energy + activeFlow * share)
       counts.income += e - c.energy
       c.energy = e
     }
 
-    // 3. it meets the cell held in its place, if that is not itself (law 4); both must agree (law 5)
-    const b = o.test.anyone ? anyone(c) : places.get(place), out = { met: null, child: null, starved: false }
+    // 3. local lek encounter in its place parlor (law 4), pairing once per answer (law 5)
+    let b = undefined
+    if (o.test.anyone) {
+      b = anyone(c)
+    } else {
+      const list = (places.get(place) ?? []).filter(x => x !== c && cells.has(x.id))
+      if (list.length === 1) {
+        b = list[0]
+      } else if (list.length > 1) {
+        // Energetically ready neighbors display in the lek; under default assortative appeal, approach phenotypically closest non-copy neighbor
+        const ready = list.filter(x => x.energy >= 1.5 * x.lastFare)
+        const pool = ready.length ? ready : list
+        if (V.unlike) {
+          let bestScore = -1
+          for (const x of pool) {
+            const pc = phenoCompat(c, x)
+            if (pc <= bestScore) continue
+            const isClone = c.strand === x.strand && kin(c.genes, x.genes) >= 1
+            const sc = isClone ? -0.5 : pc
+            if (sc > bestScore) { bestScore = sc; b = x }
+          }
+          if (!b) b = pool[0]
+        } else {
+          b = pool[0]
+        }
+      }
+    }
+    const out = { met: null, child: null, starved: false }
     let child = null
     if (b && b !== c) {
       touch(b)
@@ -224,6 +381,7 @@ export function life(V, h, o, saved) {
 
     // 4. it pays for its next act, on its energy after any part it paid, or dies (laws 1 and 3)
     const f = fare(c)
+    c.lastFare = f
     out.starved = c.energy < f
     if (!out.starved) c.energy -= f
 
@@ -237,10 +395,8 @@ export function life(V, h, o, saved) {
       counts.overPurse += f > o.purse
       die(c, "starved", { price: f, energy: c.energy })     // a cell that dies at its answer does not take the place
     } else {
-      // 5. it is held in its place, and leaves any place it was held in before
-      if (places.get(c.place) === c) places.delete(c.place)
-      places.set(place, c)
-      c.place = place
+      // 5. it enters the front of its place's parlor, and leaves any place it was held in before
+      enterParlor(c, place)
       free.add(c.id)
     }
     expire()
@@ -274,7 +430,8 @@ export function life(V, h, o, saved) {
     }
     for (const p of [pa, pb]) if (!(typeof p === "number" && p >= 0)) fail(`a child's price must be [a's part, b's part], each zero or more, not [${pa}, ${pb}]`)
 
-    if (pa === Infinity || pb === Infinity || a.energy < pa + fare(a) || b.energy < pb) {
+    const fa = fare(a)
+    if (pa === Infinity || pb === Infinity || a.energy < pa + fa || b.energy < pb) {
       counts.poor++
       emit("poor", { a: a.id, b: b.id, price: [pa, pb] })
       return null
@@ -282,7 +439,9 @@ export function life(V, h, o, saved) {
     a.energy -= pa
     b.energy -= pb
     child.energy = pa + pb
-    child.energy = Math.max(0, child.energy - fare(child))     // its first act, as far as the price goes (law 3)
+    const cf = fare(child)
+    child.lastFare = cf
+    child.energy = Math.max(0, child.energy - cf)               // its first act, as far as the price goes (law 3)
     counts.births++
     const provenance = from
       ? from.map(f => ({ from: f.from ? b.id : a.id, at: f.at, changed: f.changed }))
@@ -305,7 +464,7 @@ export function life(V, h, o, saved) {
         c.mark = all[MARK]
         t.acted = true
         counts.clamped += clamped
-        emit("act", { id: c.id, strand: hash(c.genes), values: { ...values } })
+        emit("act", { id: c.id, strand: c.strand, values: { ...values } })
         return values
       }),
       home: ({ reward, place = ONE } = {}) => atomic(touch => {
@@ -345,7 +504,9 @@ export function life(V, h, o, saved) {
         const c = born(genes === undefined ? sowing() : sown(value(genes, i), V, r), null), e = amount(value(energy, i) ?? o.rich / 2, "sown energy")
         c.payload = value(payload, i)
         c.energy = e
-        c.energy = Math.max(0, e - fare(c))        // its first act, as far as its energy goes (law 3)
+        const sf = fare(c)
+        c.lastFare = sf
+        c.energy = Math.max(0, e - sf)              // its first act, as far as its energy goes (law 3)
         given += e
         made.push(c)
       }
@@ -366,14 +527,24 @@ export function life(V, h, o, saved) {
     })
   }
 
-  // law 9: the read-out consults the eldest (optionally within one place) and changes nothing
+  // law 9: the read-out consults the most metabolically vital elders (optionally within one place) and changes nothing
   function consult(senses, { eldest = 8, place } = {}) {
     if (!Number.isInteger(eldest) || eldest < 1) fail("eldest must be a whole number above zero")
     const pool = place === undefined ? [...cells.values()] : [...cells.values()].filter(c => c.place === place || (o.nicheFlow && c.niche === placeKey(place)))
     if (!pool.length) return null
-    const old = pool.sort((x, y) => y.answers - x.answers || x.id - y.id).slice(0, eldest)
-    const reads = old.map(c => acts(c, sensing(c, senses, null).on))
-    return Object.fromEntries(V.acts.slice(HOST).map((t, i) => [t.name, median(reads.map(v => v[HOST + i]))]))
+    const anyAnswered = pool.some(c => c.answers > 0)
+    const vitality = c => (c.answers > 0 ? (c.energy + 0.05) * Math.max(0.01, c.weight) * (c.answers / (c.answers + 3)) : 0)
+    const top = anyAnswered
+      ? pool.sort((x, y) => vitality(y) - vitality(x) || y.answers - x.answers || x.id - y.id).slice(0, eldest)
+      : pool.sort((x, y) => y.answers - x.answers || x.id - y.id).slice(0, eldest)
+    const reads = top.map(c => acts(c, sensing(c, senses, null).on))
+    const ws = anyAnswered ? top.map(c => Math.max(1e-6, vitality(c))) : null
+    return Object.fromEntries(
+      V.acts.slice(HOST).map((t, i) => [
+        t.name,
+        ws ? weightedMedian(reads.map(v => v[HOST + i]), ws) : median(reads.map(v => v[HOST + i])),
+      ])
+    )
   }
 
   function census() {
@@ -393,11 +564,11 @@ export function life(V, h, o, saved) {
   }
 
   function toJSON() {
-    const plain = c => ({ ...c, place: undefined, niche: c.niche === ONE ? null : c.niche, parents: c.parents && [...c.parents], genes: c.genes.map(g => [...g]), flight: c.flight && { acted: c.flight.acted, deadline: c.flight.deadline === Infinity ? null : c.flight.deadline } })
+    const plain = c => ({ id: c.id, genes: c.genes.map(g => [...g]), energy: c.energy, answers: c.answers, weight: c.weight, weighed: c.weighed, crowd: c.crowd, lastFare: c.lastFare, mark: c.mark, parents: c.parents && [...c.parents], born: c.born, payload: c.payload, niche: c.niche === ONE ? null : c.niche, flight: c.flight && { acted: c.flight.acted, deadline: c.flight.deadline === Infinity ? null : c.flight.deadline } })
     return {
-      record: structuredClone(o.record), flow, flows: flowMap ? [...flowMap] : null, clock, next, rng: r.state(), counts: { ...counts },
+      record: structuredClone(o.record), flow, flows: flowMap ? [...flowMap] : null, clock, next, lastPosClock, rng: r.state(), counts: { ...counts },
       cells: [...cells.values()].map(plain), free: [...free],
-      held: [...places].map(([p, c]) => (p === ONE ? [c.id] : [c.id, p])),
+      held: [...places].flatMap(([p, list]) => list.map(c => (p === ONE ? [c.id] : [c.id, p]))),
     }
   }
 
@@ -405,6 +576,7 @@ export function life(V, h, o, saved) {
     r.set(saved.rng)
     clock = saved.clock
     next = saved.next
+    lastPosClock = saved.lastPosClock ?? saved.clock
     flow = saved.flow
     if (flowMap && Array.isArray(saved.flows)) { flowMap.clear(); for (const [k, v] of saved.flows) flowMap.set(k, v) }
     counts = { ...saved.counts }
@@ -412,7 +584,9 @@ export function life(V, h, o, saved) {
     for (const k of saved.cells) {
       if (k.genes.length > MOST || !k.genes.every(fits) || !(k.energy >= 0)) fail(`saved cell ${k.id} is not a cell of these laws`)
       const nk = k.niche === null ? ONE : k.niche
-      const c = { ...k, niche: undefined, mark: k.mark ?? read(k.genes, null, V, o.test)[MARK], parents: k.parents && [...k.parents], genes: k.genes.map(g => [...g]) }
+      const genes = k.genes.map(g => [...g])
+      const restAll = read(genes, null, V, o.test)
+      const c = { ...k, genes, strand: hash(genes), niche: undefined, weighed: k.weighed ?? (k.answers > 0), crowd: k.crowd ?? 1, lastFare: k.lastFare ?? (1 + genes.length / 512), mark: k.mark ?? restAll[MARK], pheno: policyPheno(genes), parents: k.parents && [...k.parents], place: undefined }
       if (c.flight) c.flight = { acted: k.flight.acted, deadline: k.flight.deadline ?? Infinity }
       cells.set(c.id, c)
       if (o.nicheFlow && nk !== undefined) moveNiche(c, nk)
@@ -421,7 +595,9 @@ export function life(V, h, o, saved) {
     for (const [id, ...p] of saved.held) {
       const c = cells.get(id) ?? fail(`saved place holds cell ${id}, which is not among the saved cells`)
       const place = p.length ? p[0] : ONE
-      places.set(place, c)
+      let list = places.get(place)
+      if (!list) places.set(place, (list = []))
+      list.push(c)
       c.place = place
     }
   }
