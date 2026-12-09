@@ -57,7 +57,7 @@ Full reference and every refusal rule: [`docs/interface.md`](docs/interface.md) 
 | **Declare** in `flock(options)` | `acts` (`{ base, span, min?, max?, slip? }`) and `flow` (scalar `>= 0` or per-place `{ [place]: amount, default?: amount }`). Optional: `senses` (array of `0..1` names or `{ name: [lo, hi] }`), `purse` (income cap), `rich` (half-scale for built-in `rich`), `appeal` (`"unlike"`, `"markAlike"`, or any declared sense), `ttl`, `test` (one of five controls), `seed`. |
 | **Optional hooks** | `meet(a, b)` (senses each mate reads of the other), `birth({ a, b, child })` (child payload), `tariff.act(cell)` (default `1 + genes / 512`), `tariff.child({ a, b, child })` (default `3 * act(child)`, split half each; `Infinity` forbids), `reward.weight(cell)`, `reward.total()`. Hooks are synchronous; a throwing hook rolls back the call cleanly. |
 | **Drive the cells** | `pop.ask({ ttl? })` hands out the cell waiting longest (or `null`). `cell.act(senses)` returns host acts. `cell.home({ reward?, place? })` or `cell.lost()` answers in any order. `pop.sow(n, { genes?, energy?, payload? })` injects cells on the record. Change energy via `pop.flow = x` or `pop.setFlow(place, x)`. |
-| **Read state** | `pop.view(id)`, `pop.cells()`, `pop.consult(senses, { eldest?, place? })`, `pop.size`, `pop.answers`, `pop.flow`, `pop.getFlow(place?)`, `pop.census()`, and `pop.on(event, fn)`. |
+| **Read state** | `pop.view(id)`, `pop.cells()`, `pop.consult(senses, { eldest?, place? })`, `pop.size`, `pop.answers`, `pop.flow`, `pop.getFlow(place?)`, `pop.census()`, `pop.inspect({ place?, topStrands? })`, and `pop.on(event, fn)`. |
 | **Sealed by design** | Which cell answers `ask()`, who meets whom, mate consent, child genes, cell energy, and the ten laws and their constants. |
 
 Every cell carries built-in senses (`always`, `age`, `rich`, `kin`, `markAlike`, plus `unlike` under default appeal) and built-in acts (`choosy`, `mut`, `if`, `mark`). Strands cross via homologous inter-clause single-point crossover (preserving `[if..., act]` building blocks at 50% Mendelian transmission), with cis-regulatory clause budding/deletion (`0.16`), context-valid kind mutation (`0.025`), rare baseline dispersal (`0.03`), and evolvable Gaussian slip (`mut`).
@@ -72,7 +72,8 @@ const off = pop.on("death", ({ cause }) => { deaths[cause] = (deaths[cause] ?? 0
 for (let t = 0; t < 1_000; t++) pop.ask()?.home()
 off()
 const { living, births, lost, starved, sowings } = pop.census()
-console.log(deaths, { living, births, lost, starved, sowings })
+const { mating, acts, clauses, ecology } = pop.inspect()
+console.log(deaths, { living, births, lost, starved, sowings, niches: ecology.effectiveNiches, gated: clauses.gatedShare, agreed: mating.agreementRate, heatSd: acts.host.heat.rest.sd })
 ```
 
 Statistical measures comparing a run against neutral shadows (Price selection/transmission decomposition, evolutionary activity, takeover, MODES novelty/ecology/complexity) live in a separate entry point, `@maximuspowers/bredflock/measures`, which observes only public events and changes nothing in the population ([`docs/measures.md`](docs/measures.md)):

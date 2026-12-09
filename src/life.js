@@ -252,7 +252,7 @@ export function life(V, h, o, saved) {
   }
   const born = (genes, parents) => {
     const restAll = read(genes, null, V, o.test)
-    return { id: next++, genes, strand: hash(genes), energy: 0, answers: 0, weight: 1, weighed: false, crowd: 1, lastFare: 1 + genes.length / 512, mark: restAll[MARK], pheno: policyPheno(genes), parents, born: clock, payload: undefined, flight: null, place: undefined, niche: undefined }
+    return { id: next++, genes, strand: hash(genes), rest: restAll, energy: 0, answers: 0, weight: 1, weighed: false, crowd: 1, lastFare: 1 + genes.length / 512, mark: restAll[MARK], pheno: policyPheno(genes), parents, born: clock, payload: undefined, flight: null, place: undefined, niche: undefined }
   }
 
   // ---- the answer "came home": the five steps, in the origin's order -------------------------------------------------
@@ -547,6 +547,348 @@ export function life(V, h, o, saved) {
     )
   }
 
+  const inspectProbes = (() => {
+    if (nHostSenses === 0) return [null]
+    const mk = fn => V.senses.map((_, i) => (i === ALWAYS ? 1 : i < hostSenseStart ? 0 : fn(i - hostSenseStart)))
+    return nHostSenses === 1
+      ? [mk(() => 0.1), mk(() => 0.5), mk(() => 0.9)]
+      : [mk(() => 0.15), mk(j => (j % 2 === 0 ? 0.85 : 0.15)), mk(j => (j % 2 === 0 ? 0.15 : 0.85)), mk(() => 0.85), mk(() => 0.5)]
+  })()
+
+  function numStats(xs) {
+    const n = xs.length
+    if (!n) return { mean: null, sd: null, median: null, min: null, max: null }
+    const sorted = [...xs].sort((p, q) => p - q)
+    const mean = sorted.reduce((s, x) => s + x, 0) / n
+    const sd = Math.sqrt(sorted.reduce((s, x) => s + (x - mean) ** 2, 0) / n)
+    const med = (sorted[(n - 1) >> 1] + sorted[n >> 1]) / 2
+    return { mean, sd, median: med, min: sorted[0], max: sorted[n - 1] }
+  }
+
+  function analyzeClauses(genes) {
+    let blocks = 0, gatedBlocks = 0, conjBlocks = 0, maxDepth = 0
+    let inIf = false, curIfs = 0, curCondIfs = 0, blockOpen = false
+    for (const [s, a, w] of genes) {
+      if (o.test.inert && !o.test.inert.has(s * V.acts.length + a)) continue
+      if (a === 2) { // IF
+        if (!inIf) { curIfs = 0; curCondIfs = 0; blockOpen = false }
+        curIfs++
+        if (s !== ALWAYS && w !== 0) curCondIfs++
+        inIf = true
+      } else {
+        if (!blockOpen) {
+          blocks++
+          if (curCondIfs > 0) gatedBlocks++
+          if (curCondIfs >= 2) conjBlocks++
+          if (curCondIfs > maxDepth) maxDepth = curCondIfs
+          blockOpen = true
+        }
+        inIf = false
+      }
+    }
+    return { blocks, gatedBlocks, conjBlocks, maxDepth, trailingIfs: inIf ? curIfs : 0 }
+  }
+
+  function inspect(options = {}) {
+    if (options === null || typeof options !== "object" || Array.isArray(options)) fail("inspect options must be an object")
+    for (const k in options) if (k !== "place" && k !== "topStrands") fail(`unknown inspect option "${k}"`)
+    const { place, topStrands = 8 } = options
+    if (!Number.isInteger(topStrands) || topStrands < 0) fail("topStrands must be a whole number, zero or more")
+
+    const pool = place === undefined
+      ? [...cells.values()]
+      : [...cells.values()].filter(c => c.place === place || (o.nicheFlow && c.niche === placeKey(place)))
+    const n = pool.length
+    let inFlight = 0, held = 0, totalEnergy = 0, experienced = 0
+    const energies = [], ages = [], weighedVals = []
+
+    for (const c of pool) {
+      if (c.flight) inFlight++
+      if (c.place !== undefined) held++
+      totalEnergy += c.energy
+      energies.push(c.energy)
+      ages.push(c.answers)
+      if (c.answers > 0) experienced++
+      if (c.weighed || h.weight) weighedVals.push(c.weight)
+    }
+
+    // 1. Mating & consent
+    const agreed = counts.meetings - counts.refused
+    const mating = {
+      meetings: counts.meetings,
+      agreed,
+      refused: counts.refused,
+      poor: counts.poor,
+      births: counts.births,
+      agreementRate: counts.meetings ? agreed / counts.meetings : null,
+      birthRate: counts.meetings ? counts.births / counts.meetings : null,
+      poorRate: agreed > 0 ? counts.poor / agreed : null,
+      appealZero: counts.appealZero,
+      appealOne: counts.appealOne,
+    }
+
+    // 2. Economy & inequality
+    const eSorted = [...energies].sort((p, q) => p - q)
+    let gini = null, topDecileShare = null
+    if (n > 0) {
+      if (totalEnergy > 0) {
+        let weighted = 0
+        for (let i = 0; i < n; i++) weighted += (2 * i - n + 1) * eSorted[i]
+        gini = n > 1 ? Math.max(0, weighted / (n * totalEnergy)) : 0
+        const kTop = Math.max(1, Math.ceil(n * 0.1))
+        let topSum = 0
+        for (let i = n - kTop; i < n; i++) topSum += eSorted[i]
+        topDecileShare = topSum / totalEnergy
+      } else {
+        gini = 0
+      }
+    }
+    const eStats = numStats(eSorted), wStats = numStats(weighedVals)
+    const economy = {
+      flow: place === undefined ? flow : flowFor(place),
+      energy: { total: totalEnergy, ...eStats, gini, topDecileShare },
+      weight: { weighed: weighedVals.length, ...wStats },
+      deaths: { lost: counts.lost, starved: counts.starved, unanswered: counts.unanswered, overPurse: counts.overPurse },
+      income: counts.income,
+      sownEnergy: counts.sownEnergy,
+    }
+
+    // 3. Expressed acts (host acts at rest + probed + plasticity + consulted; built-in acts at rest)
+    const vitality = c => (c.answers > 0 ? (c.energy + 0.05) * Math.max(0.01, c.weight) * (c.answers / (c.answers + 3)) : 0)
+    const anyAns = experienced > 0
+    const elders = n
+      ? (anyAns
+          ? [...pool].sort((x, y) => vitality(y) - vitality(x) || y.answers - x.answers || x.id - y.id).slice(0, 8)
+          : [...pool].sort((x, y) => y.answers - x.answers || x.id - y.id).slice(0, 8))
+      : []
+    const elderW = anyAns ? elders.map(c => Math.max(1e-6, vitality(c))) : null
+
+    const probeReads = n && nHostSenses > 0 ? pool.map(c => inspectProbes.map(pr => acts(c, pr))) : null
+    const hostActs = {}
+    for (let a = HOST; a < V.acts.length; a++) {
+      const name = V.acts[a].name
+      const restVals = pool.map(c => c.rest[a])
+      const consulted = !n
+        ? null
+        : elderW
+          ? weightedMedian(elders.map(c => c.rest[a]), elderW)
+          : median(elders.map(c => c.rest[a]))
+      let probed, plasticity
+      if (!n) {
+        probed = numStats([])
+        plasticity = null
+      } else if (!probeReads) {
+        probed = numStats(restVals)
+        plasticity = 0
+      } else {
+        const allProbed = []
+        let rangeSum = 0
+        for (let i = 0; i < n; i++) {
+          let lo = Infinity, hi = -Infinity
+          for (let p = 0; p < inspectProbes.length; p++) {
+            const v = probeReads[i][p][a]
+            allProbed.push(v)
+            if (v < lo) lo = v
+            if (v > hi) hi = v
+          }
+          rangeSum += hi - lo
+        }
+        probed = numStats(allProbed)
+        plasticity = rangeSum / n
+      }
+      hostActs[name] = { rest: { ...numStats(restVals), consulted }, probed, plasticity }
+    }
+    const builtinActs = {
+      choosy: numStats(pool.map(c => c.rest[CHOOSY])),
+      mut: numStats(pool.map(c => c.rest[MUT])),
+      mark: numStats(pool.map(c => c.rest[MARK])),
+    }
+
+    // 4. Clauses, signed stack & living strands
+    const geneLens = [], blockCounts = []
+    let gatedCells = 0, conjunctionCells = 0, maxGateDepth = 0, unexpressedIfCells = 0
+    const stackMap = new Map(), strandMap = new Map()
+
+    for (const c of pool) {
+      geneLens.push(c.genes.length)
+      const cl = analyzeClauses(c.genes)
+      blockCounts.push(cl.blocks)
+      if (cl.gatedBlocks > 0) gatedCells++
+      if (cl.conjBlocks > 0) conjunctionCells++
+      if (cl.maxDepth > maxGateDepth) maxGateDepth = cl.maxDepth
+      if (cl.trailingIfs > 0) unexpressedIfCells++
+
+      const seenInCell = new Map()
+      for (const [s, a, w] of c.genes) {
+        const sign = w > 0 ? "+" : w < 0 ? "-" : "0"
+        const key = `${s}:${a}:${sign}`
+        let entry = stackMap.get(key)
+        if (!entry) stackMap.set(key, (entry = { s, a, sign, carriers: 0, copies: 0, weightSum: 0 }))
+        entry.copies++
+        entry.weightSum += w / 127
+        if (!seenInCell.has(key)) {
+          seenInCell.set(key, true)
+          entry.carriers++
+        }
+      }
+
+      const sk = c.genes.map(g => g.join(":")).join("|")
+      let st = strandMap.get(sk)
+      if (!st) {
+        strandMap.set(sk, (st = {
+          strand: c.strand,
+          carriers: 0,
+          energySum: 0,
+          weightSum: 0,
+          weighedN: 0,
+          answersSum: 0,
+          clauses: cl.blocks,
+          maxGateDepth: cl.maxDepth,
+          genes: c.genes.map(([s, a, w]) => [V.senses[s], V.acts[a].name, w / 127]),
+        }))
+      }
+      st.carriers++
+      st.energySum += c.energy
+      if (c.weighed || h.weight) { st.weightSum += c.weight; st.weighedN++ }
+      st.answersSum += c.answers
+    }
+
+    const stack = [...stackMap.values()]
+      .sort((p, q) => q.carriers - p.carriers || q.copies - p.copies || p.s - q.s || p.a - q.a || p.sign.localeCompare(q.sign))
+      .map(e => ({
+        sense: V.senses[e.s],
+        act: V.acts[e.a].name,
+        sign: e.sign,
+        carriers: e.carriers,
+        share: e.carriers / n,
+        copies: e.copies,
+        meanWeight: e.weightSum / e.copies,
+      }))
+
+    const topStrandList = topStrands === 0 ? [] : [...strandMap.values()]
+      .sort((p, q) => q.carriers - p.carriers || q.energySum / q.carriers - p.energySum / p.carriers || p.strand - q.strand)
+      .slice(0, topStrands)
+      .map(st => ({
+        strand: st.strand,
+        carriers: st.carriers,
+        share: st.carriers / n,
+        meanEnergy: st.energySum / st.carriers,
+        meanWeight: st.weighedN ? st.weightSum / st.weighedN : null,
+        meanAnswers: st.answersSum / st.carriers,
+        clauses: st.clauses,
+        maxGateDepth: st.maxGateDepth,
+        genes: st.genes.map(g => [...g]),
+      }))
+
+    const clauses = {
+      distinctStrands: strandMap.size,
+      genes: numStats(geneLens),
+      blocks: numStats(blockCounts),
+      gatedCells,
+      gatedShare: n ? gatedCells / n : null,
+      conjunctionCells,
+      conjunctionShare: n ? conjunctionCells / n : null,
+      maxGateDepth: n ? maxGateDepth : null,
+      unexpressedIfCells,
+      stack,
+      topStrands: topStrandList,
+    }
+
+    // 5. Ecology: niche crowding, phenotypic diversity, strand entropy, age
+    let effectiveNiches = null, meanCrowding = null, phenoSpread = null
+    let strandEntropy = null, effectiveStrands = null, dominantStrandShare = null
+    if (n > 0) {
+      let hBits = 0, maxCarriers = 0
+      for (const st of strandMap.values()) {
+        const p = st.carriers / n
+        if (p > 0) hBits -= p * Math.log2(p)
+        if (st.carriers > maxCarriers) maxCarriers = st.carriers
+      }
+      strandEntropy = hBits
+      effectiveStrands = 2 ** hBits
+      dominantStrandShare = maxCarriers / n
+
+      const sample = n <= 256 ? pool : Array.from({ length: 256 }, (_, k) => pool[Math.floor((k * n) / 256)])
+      const m = sample.length
+      if (m === 1) {
+        meanCrowding = 1
+        effectiveNiches = 1
+        phenoSpread = 0
+      } else {
+        let crowdTotal = 0, distTotal = 0
+        for (let i = 0; i < m; i++) {
+          let rowCrowd = 1
+          for (let j = 0; j < m; j++) {
+            if (i === j) continue
+            const sim = nHostActs > 0 ? actSim(sample[i], sample[j]) : 1 - Math.abs(sample[i].mark - sample[j].mark)
+            rowCrowd += sim * sim
+            distTotal += 1 - sim
+          }
+          crowdTotal += rowCrowd / m
+        }
+        meanCrowding = crowdTotal / m
+        effectiveNiches = meanCrowding > 0 ? 1 / meanCrowding : m
+        phenoSpread = distTotal / (m * (m - 1))
+      }
+    }
+    const ecology = {
+      effectiveNiches,
+      meanCrowding,
+      phenoSpread,
+      strandEntropy,
+      effectiveStrands,
+      dominantStrandShare,
+      age: { ...numStats(ages), experienced },
+    }
+
+    // 6. Places & local parlors
+    const byPlace = {}
+    let totalParlorHeld = 0
+    const activePlaces = new Set()
+    const labelOf = p => (p === ONE ? "default" : typeof p === "symbol" ? p.toString() : String(p))
+    for (const [p, list] of places) {
+      totalParlorHeld += list.length
+      activePlaces.add(o.nicheFlow ? placeKey(p) : p)
+      const label = labelOf(p)
+      if (!byPlace[label]) byPlace[label] = { held: 0, living: 0, flow: flowFor(p) }
+      byPlace[label].held += list.length
+      if (!o.nicheFlow) byPlace[label].living += list.length
+    }
+    if (o.nicheFlow) {
+      for (const k of flowMap.keys()) {
+        activePlaces.add(k)
+        const label = labelOf(k)
+        if (!byPlace[label]) byPlace[label] = { held: 0, living: 0, flow: flowFor(k) }
+      }
+      for (const [k, members] of nicheMembers) {
+        activePlaces.add(k)
+        const label = labelOf(k)
+        if (!byPlace[label]) byPlace[label] = { held: 0, living: 0, flow: flowFor(k) }
+        byPlace[label].living += members.size
+      }
+    }
+
+    return {
+      living: n,
+      inFlight,
+      held,
+      answers: clock,
+      place: place === undefined ? null : labelOf(place),
+      mating,
+      economy,
+      acts: { host: hostActs, builtin: builtinActs },
+      clauses,
+      ecology,
+      places: {
+        nicheFlow: o.nicheFlow,
+        parlorCap: PARLOR,
+        active: activePlaces.size,
+        held: totalParlorHeld,
+        byPlace,
+      },
+    }
+  }
+
   function census() {
     let energy = 0, genes = 0, inFlight = 0
     const kinds = {}
@@ -586,7 +928,7 @@ export function life(V, h, o, saved) {
       const nk = k.niche === null ? ONE : k.niche
       const genes = k.genes.map(g => [...g])
       const restAll = read(genes, null, V, o.test)
-      const c = { ...k, genes, strand: hash(genes), niche: undefined, weighed: k.weighed ?? (k.answers > 0), crowd: k.crowd ?? 1, lastFare: k.lastFare ?? (1 + genes.length / 512), mark: k.mark ?? restAll[MARK], pheno: policyPheno(genes), parents: k.parents && [...k.parents], place: undefined }
+      const c = { ...k, genes, strand: hash(genes), rest: restAll, niche: undefined, weighed: k.weighed ?? (k.answers > 0), crowd: k.crowd ?? 1, lastFare: k.lastFare ?? (1 + genes.length / 512), mark: k.mark ?? restAll[MARK], pheno: policyPheno(genes), parents: k.parents && [...k.parents], place: undefined }
       if (c.flight) c.flight = { acted: k.flight.acted, deadline: k.flight.deadline ?? Infinity }
       cells.set(c.id, c)
       if (o.nicheFlow && nk !== undefined) moveNiche(c, nk)
@@ -607,6 +949,7 @@ export function life(V, h, o, saved) {
     sow,
     consult,
     census,
+    inspect,
     toJSON,
     getFlow: place => (place === undefined ? flow : flowFor(place)),
     setFlow(place, x) {

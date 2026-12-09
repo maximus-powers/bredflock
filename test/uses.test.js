@@ -15,7 +15,7 @@ const hosts = {
   "e-two-islands": { seed: 2, short: { requests: 9_000 } },
   "g-niche-speciation": { seed: 5, short: { steps: 6_000 } },
 }
-const CALLS = ["ask", "sow", "consult", "census", "toJSON", "view", "cells", "cell", "on", "size", "answers", "flow", "getFlow", "setFlow"]
+const CALLS = ["ask", "sow", "consult", "census", "inspect", "toJSON", "view", "cells", "cell", "on", "size", "answers", "flow", "getFlow", "setFlow"]
 const pops = out => [].concat(out.pop)
 const fingerprint = out => JSON.stringify([out.report, pops(out).map(p => p.toJSON())])
 

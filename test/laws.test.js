@@ -1073,7 +1073,7 @@ test("census: starvations where the price was above the purse are counted", () =
 
 test("wall: the population offers only the documented calls, and none of them writes the sealed part", () => {
   const pop = make({ flow: 1 })
-  assert.deepEqual(Object.keys(pop).sort(), ["answers", "ask", "cell", "cells", "census", "consult", "flow", "getFlow", "on", "setFlow", "size", "sow", "toJSON", "view"])
+  assert.deepEqual(Object.keys(pop).sort(), ["answers", "ask", "cell", "cells", "census", "consult", "flow", "getFlow", "inspect", "on", "setFlow", "size", "sow", "toJSON", "view"])
   assert.ok(Object.isFrozen(pop))
   assert.throws(() => (pop.size = 9), TypeError)
   assert.throws(() => (pop.answers = 9), TypeError)

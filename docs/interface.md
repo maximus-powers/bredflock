@@ -275,12 +275,13 @@ A hook that throws, or returns a value the package refuses, stops the call that 
 before that call. A hook may read the population but not change it: `ask`, `sow`, an answer, `act` or setting the flow from
 inside a hook is refused. Setting a flow that is negative or not finite is refused.
 
-## Census and measures
+## Census, inspection and measures
 
 ```js
-pop.size            // living cells, including those in flight that have not been answered
-pop.answers         // the clock: answers so far
-pop.census()        // a snapshot
+pop.size                                     // living cells, including those in flight that have not been answered
+pop.answers                                  // the clock: answers so far
+pop.census()                                 // fast flat snapshot of counts, energy and unsigned sense>act tallies
+pop.inspect({ place: "east", topStrands: 8 }) // rich structured diagnostics (read-only, pure JSON, zero side effects)
 ```
 
 `pop.census()` returns `living`, `inFlight`, `answers`, `flow`, the total and mean `energy`, `meanGenes`, `kinds` (how many
@@ -291,6 +292,22 @@ flow), `shares` (the sum of the shares paid), `flows` (changes of the flow), `me
 exactly 0 or 1), and `clamped` (sense values outside their range). A window is the difference between two snapshots. With a
 total equal to the real sum of weights, `shares` grows by about one for each round in which every living cell answers once; a
 faster growth shows a total below the real sum. Where each meeting took place is in the `"meet"` event.
+
+`pop.inspect({ place?, topStrands = 8 })` is a strictly read-only core diagnostic snapshot (making zero PRNG draws, emitting no
+events, keeping no record of the dead, and returning pure JSON-safe defensive copies). When `place` is passed, cell-level sections
+are scoped to cells belonging to that place (the same scoping rule as `pop.consult` with `{ place }`); `topStrands` sets how many
+dominant living strands are listed (`0` omits them). Unknown options or a negative/non-integer `topStrands` are refused. Empty or
+extinct scopes return `null` (never `NaN`) for undefined statistics.
+
+| Section | Fields |
+|---|---|
+| Top-level | `living`, `inFlight`, `held` (parlor-occupied cells in scope), `answers`, `place` (`null` or place label). |
+| `mating` | `meetings`, `agreed` (`meetings − refused`), `refused`, `poor`, `births`, `agreementRate` (`agreed / meetings`), `birthRate` (`births / meetings`), `poorRate` (`poor / agreed`, separating economic carrying-capacity limits from consent boycotts), `appealZero`, `appealOne`. |
+| `economy` | `flow` (global or scoped place flow), `energy: { total, mean, sd, median, min, max, gini, topDecileShare }`, `weight: { weighed, mean, sd, median, min, max }`, `deaths: { lost, starved, unanswered, overPurse }`, `income`, `sownEnergy`. |
+| `acts` | `host[name]: { rest: { mean, sd, median, min, max, consulted }, probed: { mean, sd, median, min, max }, plasticity }` and `builtin: { choosy, mut, mark }` (at rest). `rest.consulted` is the top-8 elder vitality median at rest; `probed` evaluates across a canonical sensory probe grid, and `plasticity` is the mean within-cell `(maxProbe − minProbe)` range (`0` for constitutive specialists, `> 0` for context-responsive policies). |
+| `clauses` | `distinctStrands`, `genes` and `blocks` (`{ mean, sd, median, min, max }`), `gatedCells` and `gatedShare` (cells with `>= 1` expressed conditional `if`-block), `conjunctionCells` and `conjunctionShare` (cells with `>= 1` expressed `2D+` `[if, if, ..., act]` AND-block), `maxGateDepth`, `unexpressedIfCells` (trailing `if`s governing no action), signed `stack` (`[{ sense, act, sign, carriers, share, copies, meanWeight }]`), and `topStrands` (`[{ strand, carriers, share, meanEnergy, meanWeight, meanAnswers, clauses, maxGateDepth, genes }]`, where `strand` matches `"act"` event hashes). |
+| `ecology` | `effectiveNiches` (`1 / meanCrowding`, similarity-sensitive phenotypic diversity where `1` is monomorphic and `M` reflects `M` orthogonal expressed niches), `meanCrowding`, `phenoSpread`, `strandEntropy` (Shannon bits), `effectiveStrands` (`2 ^ strandEntropy`), `dominantStrandShare`, and `age: { mean, sd, median, min, max, experienced }`. |
+| `places` | `nicheFlow`, `parlorCap`, `active` (distinct active places), `held` (total cells across parlors), and `byPlace: { [label]: { held, living, flow } }`. |
 
 The measures that set a population against chance are a separate entry, `@maximuspowers/bredflock/measures`, which the core does not load
 ([`measures.md`](measures.md), section 7, has every field):

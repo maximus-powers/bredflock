@@ -1,6 +1,6 @@
 # `@maximuspowers/bredflock` — Agent Integration Guide
 
-> **Package:** `@maximuspowers/bredflock` (v1.1.0, `Laws v4`, zero-dependency ESM, Node `>= 18` & browsers)  
+> **Package:** `@maximuspowers/bredflock` (v1.2.0, `Laws v4`, zero-dependency ESM, Node `>= 18` & browsers)  
 > **Repository:** https://github.com/maximus-powers/bredflock  
 > **Specification:** `SPEC.md` | **Laws:** `docs/axioms.md` | **API Reference:** `docs/interface.md`
 
@@ -48,6 +48,9 @@ if (cell) {
 
 // Read-only vitality-weighted consultation (never alters population):
 const advice = pop.consult({ complexity: 0.8, ambiguity: 0.6, budgetPressure: 0.2 })
+
+// Rich read-only diagnostics (mating rates, energy Gini, resting/probed acts & plasticity, signed clause stack, effective niches, places):
+const diag = pop.inspect()
 ```
 
 ## Key Laws v4 Capabilities

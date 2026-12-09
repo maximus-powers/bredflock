@@ -38,7 +38,7 @@
 ## Public Surface
 
 - **`@maximuspowers/bredflock`**: `flock(options)`, `flock.from(saved, options)`
-  - Population object (frozen): `ask({ ttl? })`, `sow(n, opts?)`, `consult(senses, { eldest?, place? })`, `census()`, `toJSON()`, `view(id)`, `cells()`, `cell(id)`, `on(event, fn)`, `size`, `answers`, `flow` (get/set), `getFlow(place?)`, `setFlow(place, x)`.
+  - Population object (frozen): `ask({ ttl? })`, `sow(n, opts?)`, `consult(senses, { eldest?, place? })`, `census()`, `inspect({ place?, topStrands? })`, `toJSON()`, `view(id)`, `cells()`, `cell(id)`, `on(event, fn)`, `size`, `answers`, `flow` (get/set), `getFlow(place?)`, `setFlow(place, x)`.
   - Cell handle (frozen): `id`, `act(senses?)`, `home({ reward?, place? })`, `lost()`.
 - **`@maximuspowers/bredflock/measures`**: `measures(pop, opts?)`, `measures.from(saved, pop, opts?)`
   - Read-only statistical instrumentation against neutral shadows (Price decomposition, selection/transmission, evolutionary activity, takeover, MODES novelty/ecology/complexity, trait bands).
@@ -51,5 +51,5 @@
 
 ## Verification
 
-- `npm test` runs 166 deterministic unit, law, measure, example, README, and experiment harness tests (`node --test`).
+- `npm test` runs 172 deterministic unit, law, inspection, measure, example, README, and experiment harness tests (`node --test`).
 - Zero external runtime dependencies; ESM-only; Node `>= 18` and modern browsers.
