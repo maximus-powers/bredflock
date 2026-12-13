@@ -1,6 +1,6 @@
 // Experiment 003: Complexity-Theoretic Generalization Across Five Domains (Laws v4).
 //
-// Reproducible, zero-dependency multi-domain evaluation of @maximuspowers/bredflock under Laws v4 (`LAWS.laws = 4`),
+// Reproducible, zero-dependency multi-domain evaluation of bredflock under Laws v4 (`LAWS.laws = 4`),
 // comparing endogenous local-economy evolution against its neutral no-heredity shadow (`test: { fresh: true }`),
 // a steady-state tournament GA on the exact same strand genome, (1+1)-ES, and sliding-window contextual Thompson sampling:
 //   1. De-novo 2D conjunction discovery from `always`-only default sowing (Task A: x > 0.6 && y < 0.3 ? 0.8 : 0.3)

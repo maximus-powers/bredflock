@@ -13,7 +13,7 @@ any order are not a distinction of this design. Nevergrad already allows them.
 ## Creating a population
 
 ```js
-import { flock } from "@maximuspowers/bredflock"
+import { flock } from "bredflock"
 
 const pop = flock({
   senses: { load: [0, 100], hour: [0, 24] },             // or ["load", "hour"] for senses already in 0..1
@@ -309,11 +309,11 @@ extinct scopes return `null` (never `NaN`) for undefined statistics.
 | `ecology` | `effectiveNiches` (`1 / meanCrowding`, similarity-sensitive phenotypic diversity where `1` is monomorphic and `M` reflects `M` orthogonal expressed niches), `meanCrowding`, `phenoSpread`, `strandEntropy` (Shannon bits), `effectiveStrands` (`2 ^ strandEntropy`), `dominantStrandShare`, and `age: { mean, sd, median, min, max, experienced }`. |
 | `places` | `nicheFlow`, `parlorCap`, `active` (distinct active places), `held` (total cells across parlors), and `byPlace: { [label]: { held, living, flow } }`. |
 
-The measures that set a population against chance are a separate entry, `@maximuspowers/bredflock/measures`, which the core does not load
+The measures that set a population against chance are a separate entry, `bredflock/measures`, which the core does not load
 ([`measures.md`](measures.md), section 7, has every field):
 
 ```js
-import { measures } from "@maximuspowers/bredflock/measures"
+import { measures } from "bredflock/measures"
 const m = measures(pop, { traits, shadows: 19, seed: 0 })   // traits: { name: an act's name, or a function of the strand }
 const w = m.close()                                         // this window's figures; the next window opens
 const again = measures.from(m.toJSON(), restoredPop, { traits, shadows: 19, seed: 0 })
@@ -343,7 +343,7 @@ is lost half the time. This is a simplified form of the first task of the planne
 evidence that the method learns this task well, and the README must not present it as such.
 
 ```js
-import { flock } from "@maximuspowers/bredflock"
+import { flock } from "bredflock"
 
 let s = 7
 const rand = () => (s = (s * 16807) % 2147483647) / 2147483647      // the world's own randomness

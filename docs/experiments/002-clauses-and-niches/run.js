@@ -1,7 +1,7 @@
 // Experiment 002: Composable crisp if-clauses, length-neutral crossover, and per-place resource niches with
 // evolvable phenotype marks (Laws v3).
 //
-// Reproducible, zero-dependency benchmark directly testing the structural upgrades in @maximuspowers/bredflock v1.0.0:
+// Reproducible, zero-dependency benchmark directly testing the structural upgrades in bredflock v1.0.0:
 //   Part 1 — Conjunction expressiveness & stepping-stone dynamics (Task A: x > 0.6 && y < 0.3, exact Exp 001 metric,
 //            plus non-deceptive 1D step x > 0.6):
 //              (a) Task A seeded invasion (8 of 48 cells start with the 2-condition if-clause): verifies crisp if-clauses
@@ -15,7 +15,7 @@
 //
 // Usage: node docs/experiments/002-clauses-and-niches/run.js [--seeds 10] [--trials 100000] [--steps 40000]
 
-import { flock } from "@maximuspowers/bredflock"
+import { flock } from "bredflock"
 
 const argv = process.argv.slice(2)
 const arg = (k, d) => {

@@ -8,7 +8,7 @@
 2. **Hidden crossover length ratchet + harsh gene tax**: v0 drew `cutQ = min(Q.length, cutP)`, which biased expected child length upward whenever parents differed in length (`7.942` mean child length from parents of length `4` and `10`, a `+13.5%` bloat ratchet per crossing). v0's `1 + genes / 64` tariff compensated by aggressively pruning strands toward 1 gene, starving neutral gene duplication.
 3. **Single global resource pool (competitive exclusion)**: With one scalar `flow` shared across all living cells, the single highest-paying niche starved all other niches to extinction.
 
-Laws v3 (`@maximuspowers/bredflock@1.0.0`) addresses all three without breaking any of the ten axioms:
+Laws v3 (`bredflock@1.0.0`) addresses all three without breaking any of the ten axioms:
 - **Composable crisp zero-continuous `if` clauses** (`w > 0`: `x >= 1 - |w|/127`, `w < 0`: `x <= |w|/127`, `w = 0`: closed; consecutive `if`s AND together; an `if` after an action opens a new clause).
 - **Symmetric proportional crossover** (`u ~ U[0,1)`, `cutP = floor(u*(P+1))`, `cutQ = floor(u*(Q+1))`) with blind weight redraw on kind change and gentle default tariff (`1 + genes / 512`).
 - **First-class per-place resource flows** (`flow: { [place]: amount, default }`, `getFlow`/`setFlow`, `consult({ place })`) and evolvable phenotype tags (`mark` / `markAlike`).

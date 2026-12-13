@@ -1123,7 +1123,7 @@ test("wall: the core loads nothing but its own modules: no measures, no dependen
   }
   const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"))
   assert.equal(pkg.dependencies, undefined)
-  assert.equal(pkg.name, "@maximuspowers/bredflock")
+  assert.equal(pkg.name, "bredflock")
   void readdir
 })
 

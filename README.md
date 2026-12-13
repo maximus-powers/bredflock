@@ -13,7 +13,7 @@ Standard genetic algorithms work like a breeding program: run a batch of candida
 There is no "best individual" to read out at the end. What the system learns is the living population itself.
 
 ```sh
-npm install @maximuspowers/bredflock
+npm install bredflock
 ```
 
 ## How the loop works

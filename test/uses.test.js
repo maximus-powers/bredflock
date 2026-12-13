@@ -24,7 +24,7 @@ for (const [name, { seed, short }] of Object.entries(hosts)) {
 
   test(`${name} imports only the package by its name`, () => {
     const imports = [...readFileSync(file, "utf8").matchAll(/^import .* from "(.*)"$/gm)].map(m => m[1])
-    assert.deepEqual(imports.filter(m => !m.startsWith("node:")), ["@maximuspowers/bredflock"])
+    assert.deepEqual(imports.filter(m => !m.startsWith("node:")), ["bredflock"])
   })
 
   test(`${name} runs and reports`, async () => {
