@@ -1,6 +1,6 @@
 // Experiment 003: Complexity-Theoretic Generalization Across Five Domains (Laws v4).
 //
-// Reproducible, zero-dependency multi-domain evaluation of bredflock under Laws v4 (`LAWS.laws = 4`),
+// Reproducible, zero-dependency multi-domain evaluation of evolutionary-flock under Laws v4 (`LAWS.laws = 4`),
 // comparing endogenous local-economy evolution against its neutral no-heredity shadow (`test: { fresh: true }`),
 // a steady-state tournament GA on the exact same strand genome, (1+1)-ES, and sliding-window contextual Thompson sampling:
 //   1. De-novo 2D conjunction discovery from `always`-only default sowing (Task A: x > 0.6 && y < 0.3 ? 0.8 : 0.3)
@@ -407,19 +407,19 @@ if (!isMainThread) {
 
   for (const [domain, title, tr, arms, render] of [
     ["taskA", `1. DE-NOVO 2D CONJUNCTION DISCOVERY (${FAST ? 150_000 : 300_000} trials, lower regret = better)`, FAST ? 150_000 : 300_000,
-      [["flock", "bredflock (Laws v4)"], ["fresh", "fresh shadow"], ["ga0", "Same-Genome GA"], ["es", "(1+1)-ES"], ["ts", "SW-Thompson (5x5x11)"]],
+      [["flock", "evolutionary-flock (Laws v4)"], ["fresh", "fresh shadow"], ["ga0", "Same-Genome GA"], ["es", "(1+1)-ES"], ["ts", "SW-Thompson (5x5x11)"]],
       rs => `RA=${fmt(rs.map(x => x.RA))} | consultRA=${fmt(rs.map(x => x.consultRA))} | cornerAcc=${mean(rs.map(x => x.cornerAcc)).toFixed(3)} | bgAcc=${mean(rs.map(x => x.bgAcc)).toFixed(3)}`],
     ["taskB", `2. NON-STATIONARY ABRUPT SWITCHES + DRIFT (${FAST ? 140_000 : 300_000} trials, lower regret = better)`, FAST ? 140_000 : 300_000,
-      [["flock", "bredflock (Laws v4)"], ["fresh", "fresh shadow"], ["ga", "Same-Genome GA"], ["es", "(1+1)-ES"], ["ts", "SW-Thompson (5x5x11)"]],
+      [["flock", "evolutionary-flock (Laws v4)"], ["fresh", "fresh shadow"], ["ga", "Same-Genome GA"], ["es", "(1+1)-ES"], ["ts", "SW-Thompson (5x5x11)"]],
       rs => `DR=${fmt(rs.map(x => x.DR))} | postSwitchAR=${fmt(rs.map(x => x.AR))}`],
     ["nonlinear3d", `3. 3D CONTINUOUS + MULTI-CLAUSE NONLINEAR CONTROL (${FAST ? 120_000 : 250_000} trials, lower regret = better)`, FAST ? 120_000 : 250_000,
-      [["flock", "bredflock (Laws v4)"], ["fresh", "fresh shadow"], ["ga0", "Same-Genome GA"], ["es", "(1+1)-ES"], ["ts", "SW-Thompson (5^3x11)"]],
+      [["flock", "evolutionary-flock (Laws v4)"], ["fresh", "fresh shadow"], ["ga0", "Same-Genome GA"], ["es", "(1+1)-ES"], ["ts", "SW-Thompson (5^3x11)"]],
       rs => `tailReg=${fmt(rs.map(x => x.tailReg))} | consultGridReg=${fmt(rs.map(x => x.consultReg))}`],
     ["sympatric", `4. SYMPATRIC 4-PATCH ECOLOGY IN ONE SHARED PLACE (${FAST ? 60_000 : 120_000} steps, higher harvest = better)`, FAST ? 60_000 : 120_000,
-      [["flock", "bredflock (Laws v4)"], ["ga0", "Same-Genome GA (0 imm)"], ["ga", "Same-Genome GA (8% imm)"], ["es", "(1+1)-ES"]],
+      [["flock", "evolutionary-flock (Laws v4)"], ["ga0", "Same-Genome GA (0 imm)"], ["ga", "Same-Genome GA (8% imm)"], ["es", "(1+1)-ES"]],
       rs => `harvest=${fmt(rs.map(x => x.harvestRate))} | patchesCovered=${mean(rs.map(x => x.coveredPatches)).toFixed(2)}/4 | minPatchShare=${mean(rs.map(x => x.minPatchShare)).toFixed(3)}`],
     ["agent", `5. ASYNC 4D x 4D AGENTIC HARNESS ROUTING (${FAST ? 80_000 : 160_000} runs, higher utility = better)`, FAST ? 80_000 : 160_000,
-      [["flock", "bredflock (Laws v4)"], ["fresh", "fresh shadow"], ["ga", "Same-Genome GA"], ["es", "(1+1)-ES"], ["ts4", "SW-Thompson (4^4x3^4)"]],
+      [["flock", "evolutionary-flock (Laws v4)"], ["fresh", "fresh shadow"], ["ga", "Same-Genome GA"], ["es", "(1+1)-ES"], ["ts4", "SW-Thompson (4^4x3^4)"]],
       rs => `tailUtil=${fmt(rs.map(x => x.tailUtility))} | passRate=${mean(rs.map(x => x.passRate)).toFixed(3)} | timeoutRate=${mean(rs.map(x => x.timeoutRate)).toFixed(3)}`],
   ]) {
     console.log(`--- ${title} ---`)

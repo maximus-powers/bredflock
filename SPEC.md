@@ -1,8 +1,8 @@
-# `bredflock` — Specification (Laws v4)
+# `evolutionary-flock` — Specification (Laws v4)
 
 ## Summary
 
-`bredflock` is a zero-dependency ES module implementing an open-ended, local-economy evolutionary population engine without centralized fitness ranking. Cells live inside a host system: the host asks for a cell (`pop.ask()`), supplies observations (`cell.act(senses)`), and asynchronously reports survival or loss (`cell.home({ reward, place })` or `cell.lost()`). Survival, energy, encounters, mutual-consent mating, inheritance, and death follow ten fixed laws (`LAWS.laws = 4`).
+`evolutionary-flock` is a zero-dependency ES module implementing an open-ended, local-economy evolutionary population engine without centralized fitness ranking. Cells live inside a host system: the host asks for a cell (`pop.ask()`), supplies observations (`cell.act(senses)`), and asynchronously reports survival or loss (`cell.home({ reward, place })` or `cell.lost()`). Survival, energy, encounters, mutual-consent mating, inheritance, and death follow ten fixed laws (`LAWS.laws = 4`).
 
 ## Ten Fixed Laws
 
@@ -37,10 +37,10 @@
 
 ## Public Surface
 
-- **`bredflock`**: `flock(options)`, `flock.from(saved, options)`
+- **`evolutionary-flock`**: `flock(options)`, `flock.from(saved, options)`
   - Population object (frozen): `ask({ ttl? })`, `sow(n, opts?)`, `consult(senses, { eldest?, place? })`, `census()`, `inspect({ place?, topStrands? })`, `toJSON()`, `view(id)`, `cells()`, `cell(id)`, `on(event, fn)`, `size`, `answers`, `flow` (get/set), `getFlow(place?)`, `setFlow(place, x)`.
   - Cell handle (frozen): `id`, `act(senses?)`, `home({ reward?, place? })`, `lost()`.
-- **`bredflock/measures`**: `measures(pop, opts?)`, `measures.from(saved, pop, opts?)`
+- **`evolutionary-flock/measures`**: `measures(pop, opts?)`, `measures.from(saved, pop, opts?)`
   - Read-only statistical instrumentation against neutral shadows (Price decomposition, selection/transmission, evolutionary activity, takeover, MODES novelty/ecology/complexity, trait bands).
 
 ## Determinism & Persistence

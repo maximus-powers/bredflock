@@ -18,7 +18,7 @@ export const ALWAYS = 0, CHOOSY = 0, MUT = 1, IF = 2, MARK = 3
 
 // Every refusal of interface.md. It is here, not at the face, because this module is the root of the imports
 // (index.js, then life.js, then this) and strand.js refuses sown genes itself; at the face it would make a cycle.
-export const fail = why => { throw new Error("bredflock: " + why) }
+export const fail = why => { throw new Error("evolutionary-flock: " + why) }
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x))
 
 // The acts of a strand against the senses `on` (one value in 0..1 for each sense), or at rest when `on` is null: at rest

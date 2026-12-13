@@ -1,10 +1,10 @@
 // The population on the task (PROTOCOL.md 4.3), shared by F, F+, S, I, P and C. At each trial the package hands out a cell by
 // its own rule; if none is free, the read-out acts and its outcome reaches no cell. A signal comes home as the reward, a loss
 // as lost(). Every answer is in one place. Below 2 living cells the harness sows 50, counted. The full neutral shadow runs
-// inside through bredflock/measures wherever the measures accept the build, and changes nothing in the run.
+// inside through evolutionary-flock/measures wherever the measures accept the build, and changes nothing in the run.
 
-import { flock } from "bredflock"
-import { measures } from "bredflock/measures"
+import { flock } from "evolutionary-flock"
+import { measures } from "evolutionary-flock/measures"
 import { read } from "../../../../../src/strand.js"
 import { LAWS } from "../../../../../src/life.js"
 import { vocabulary } from "../../../../../src/shadow.js"

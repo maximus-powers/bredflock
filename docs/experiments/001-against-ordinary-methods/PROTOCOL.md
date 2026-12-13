@@ -341,7 +341,7 @@ say the same in their headers.
     shadows and the method seed as their seed. Choosiness at rest and strand length are also read by the harness itself.
 12. *F+ (4.3).* "The default price of a child" is taken at the length of a sown strand, two genes: 3 (1 + 2/64), so the purse
     is 8,000 / 3,600 × 3.09375 = 6.875.
-13. *S (4.4).* `bredflock/measures` refuses a population under the test build of fresh genes, which has nothing to inherit, so
+13. *S (4.4).* `evolutionary-flock/measures` refuses a population under the test build of fresh genes, which has nothing to inherit, so
     S runs without the full neutral shadow. Its choosiness and strand length come from the harness alone.
 14. *P (4.4) cannot be built through the documented interface.* A cell meets only the cell held in its answer's place, a cell
     is held only after an answer of its own, and the arriving cell then takes the place of the cell it met (law 4). A cell

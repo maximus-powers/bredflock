@@ -201,10 +201,10 @@ For every population run, per window and at the end:
 
 ## 7. The measures as built
 
-`src/measures.js` and `src/shadow.js`, exported as `bredflock/measures`. The core does not load them.
+`src/measures.js` and `src/shadow.js`, exported as `evolutionary-flock/measures`. The core does not load them.
 
 ```js
-import { measures } from "bredflock/measures"
+import { measures } from "evolutionary-flock/measures"
 
 const m = measures(pop, { traits: { timeout: "timeout", eager: c => c.acts({ load: 90 }).timeout } })
 const w = m.close()                                  // closes the window, returns its figures, opens the next

@@ -1,14 +1,14 @@
 {
-  "name": "bredflock",
+  "name": "evolutionary-flock",
   "version": "0.1.0",
-  "description": "Evolution without a fitness function: a zero-dependency population engine driven by resource flows, mutual consent, evolvable marks, and composable rule strands.",
+  "description": "Open-ended local-economy evolutionary algorithm (bring your own fitness function)",
   "author": "Maximus Powers",
   "license": "MIT",
   "type": "module",
   "main": "./src/index.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/maximus-powers/bredflock.git"
+    "url": "git+https://github.com/maximus-powers/bredflock.git"
   },
   "homepage": "https://github.com/maximus-powers/bredflock#readme",
   "bugs": {

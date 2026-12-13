@@ -14,7 +14,7 @@ async function run(code) {
   const printed = [], log = console.log
   console.log = (...xs) => printed.push(xs)
   try {
-    await import("data:text/javascript," + encodeURIComponent(code.replaceAll('from "@maximuspowers/bredflock"', `from "${entry}"`).replaceAll('from "@maximuspowers/bredflock/measures"', `from "${measures}"`).replaceAll('from "bredflock"', `from "${entry}"`).replaceAll('from "bredflock/measures"', `from "${measures}"`)))
+    await import("data:text/javascript," + encodeURIComponent(code.replaceAll('from "evolutionary-flock"', `from "${entry}"`).replaceAll('from "evolutionary-flock/measures"', `from "${measures}"`).replaceAll('from "evolutionary-flock"', `from "${entry}"`).replaceAll('from "evolutionary-flock/measures"', `from "${measures}"`)))
   } finally {
     console.log = log
   }

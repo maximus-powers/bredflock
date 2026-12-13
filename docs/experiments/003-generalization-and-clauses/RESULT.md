@@ -28,7 +28,7 @@ node docs/experiments/003-generalization-and-clauses/run.js --seeds 12
 
 ### 1. Origin Delay-Line Collective Memory (`examples/origin`)
 
-| Regime | `bredflock v1.0.0` (Laws v3) | `bredflock` (Laws v4) | Change |
+| Regime | `evolutionary-flock v1.0.0` (Laws v3) | `evolutionary-flock` (Laws v4) | Change |
 |---|---:|---:|---:|
 | **1A. Standard (`197 kB/s`, `PAGE` sizes)** | `7.00 ± 1.90` losses/hr (med `6.75`) | **`6.17 ± 2.32` losses/hr (med `5.75`)** | **−14.8% med losses** |
 | **1B. Stressed live-site (`134 kB/s`, 3-piece, `140 B` launch cost)** | `11.58 ± 2.18` losses/hr (med `11.25`) | **`7.00 ± 2.74` losses/hr (med `6.50`)** | **−42.2% med losses** |
@@ -37,8 +37,8 @@ node docs/experiments/003-generalization-and-clauses/run.js --seeds 12
 
 | Arm | Online Tail Regret `RA` | Consulted Grid Regret `consultRA` | Corner Accuracy | Background Accuracy |
 |---|---:|---:|---:|---:|
-| `bredflock v1.0.0` (Laws v3) | `0.1857 ± 0.0067` (`0.1859`) | `0.1407 ± 0.0137` (`0.1387`) | `0.000` | `1.000` |
-| **`bredflock` (Laws v4)** | **`0.1049 ± 0.0157` (`0.1073`)** | **`0.0457 ± 0.0179` (`0.0387`)** | **`0.876`** | **`0.992`** |
+| `evolutionary-flock v1.0.0` (Laws v3) | `0.1857 ± 0.0067` (`0.1859`) | `0.1407 ± 0.0137` (`0.1387`) | `0.000` | `1.000` |
+| **`evolutionary-flock` (Laws v4)** | **`0.1049 ± 0.0157` (`0.1073`)** | **`0.0457 ± 0.0179` (`0.0387`)** | **`0.876`** | **`0.992`** |
 | `fresh` no-heredity shadow | `0.5725 ± 0.0048` (`0.5745`) | `0.1694 ± 0.0403` (`0.1574`) | `0.000` | `1.000` |
 | Same-Genome Steady-State GA (`B6`) | `0.2052 ± 0.0193` (`0.2102`) | `0.1256 ± 0.0192` (`0.1311`) | `0.048` | `1.000` |
 | `(1+1)-ES` (`B5`) | `0.9806 ± 0.0107` (`0.9759`) | `0.9787 ± 0.0109` (`0.9760`) | `0.003` | `0.004` |
@@ -48,8 +48,8 @@ node docs/experiments/003-generalization-and-clauses/run.js --seeds 12
 
 | Arm | Dynamic Regret `DR` | Post-Switch Regret `AR` (2,000 trials) | Mean Sowings (`1.0` = 0 extinctions) |
 |---|---:|---:|---:|
-| `bredflock v1.0.0` (Laws v3) | `0.4279 ± 0.0220` (`0.4251`) | `0.5575 ± 0.0546` (`0.5608`) | `5.6` |
-| **`bredflock` (Laws v4)** | **`0.4030 ± 0.0151` (`0.4017`)** | **`0.5326 ± 0.0408` (`0.5194`)** | **`1.8`** |
+| `evolutionary-flock v1.0.0` (Laws v3) | `0.4279 ± 0.0220` (`0.4251`) | `0.5575 ± 0.0546` (`0.5608`) | `5.6` |
+| **`evolutionary-flock` (Laws v4)** | **`0.4030 ± 0.0151` (`0.4017`)** | **`0.5326 ± 0.0408` (`0.5194`)** | **`1.8`** |
 | `fresh` no-heredity shadow | `0.5955 ± 0.0176` (`0.5971`) | `0.6565 ± 0.0175` (`0.6536`) | `5.1` |
 | Same-Genome Steady-State GA (`B6`) | `0.4405 ± 0.0179` (`0.4386`) | `0.6263 ± 0.0389` (`0.6288`) | `1.0` |
 | `(1+1)-ES` (`B5`) | `0.8353 ± 0.0465` (`0.8416`) | `0.8812 ± 0.0297` (`0.8872`) | `1.0` |
@@ -61,8 +61,8 @@ Target: `u*(x, y, z) = 0.18 + 0.34*x + 0.38*I(y > 0.55 & z < 0.45) - 0.30*I(x > 
 
 | Arm | Online Tail Regret | Consulted `15³` Grid Regret |
 |---|---:|---:|
-| `bredflock v1.0.0` (Laws v3) | `0.4686 ± 0.0452` (`0.4808`) | `0.4572 ± 0.0631` (`0.4737`) |
-| **`bredflock` (Laws v4)** | **`0.3216 ± 0.0568` (`0.3482`)** | **`0.2315 ± 0.0665` (`0.2439`)** |
+| `evolutionary-flock v1.0.0` (Laws v3) | `0.4686 ± 0.0452` (`0.4808`) | `0.4572 ± 0.0631` (`0.4737`) |
+| **`evolutionary-flock` (Laws v4)** | **`0.3216 ± 0.0568` (`0.3482`)** | **`0.2315 ± 0.0665` (`0.2439`)** |
 | `fresh` no-heredity shadow | `0.6498 ± 0.0034` (`0.6499`) | `0.4966 ± 0.0108` (`0.4925`) |
 | Same-Genome Steady-State GA | `0.3667 ± 0.0337` (`0.3575`) | `0.2831 ± 0.0509` (`0.2629`) |
 | `(1+1)-ES` | `0.9601 ± 0.0090` (`0.9560`) | `0.9631 ± 0.0083` (`0.9612`) |
@@ -72,8 +72,8 @@ Target: `u*(x, y, z) = 0.18 + 0.34*x + 0.38*I(y > 0.55 & z < 0.45) - 0.30*I(x > 
 
 | Arm | Tail Harvest Rate (higher = better) | Patches Covered (`/4`) | Min Patch Visit Share |
 |---|---:|---:|---:|
-| `bredflock v1.0.0` (Laws v3) | `0.6019 ± 0.1744` (`0.6588`) | `2.25 / 4` | `0.029` |
-| **`bredflock` (Laws v4, 0 immigrants)** | **`0.9565 ± 0.1009` (`0.9688`)** | **`3.08 / 4`** | **`0.037`** |
+| `evolutionary-flock v1.0.0` (Laws v3) | `0.6019 ± 0.1744` (`0.6588`) | `2.25 / 4` | `0.029` |
+| **`evolutionary-flock` (Laws v4, 0 immigrants)** | **`0.9565 ± 0.1009` (`0.9688`)** | **`3.08 / 4`** | **`0.037`** |
 | Same-Genome GA (0 external immigrants) | `0.7392 ± 0.1060` (`0.6753`) | `2.42 / 4` | `0.012` |
 | Same-Genome GA (8% external immigrants) | `0.8435 ± 0.0256` (`0.8422`) | `3.08 / 4` | `0.041` |
 | `(1+1)-ES` | `0.2964 ± 0.0747` (`0.3294`) | `0.67 / 4` | `0.008` |
@@ -85,8 +85,8 @@ Target: `u*(x, y, z) = 0.18 + 0.34*x + 0.38*I(y > 0.55 & z < 0.45) - 0.30*I(x > 
 
 | Arm | Tail Net Utility (higher = better) | Task Pass Rate | Budget Timeout Rate |
 |---|---:|---:|---:|
-| `bredflock v1.0.0` (Laws v3) | `0.5344 ± 0.0582` (`0.5122`) | `66.7%` | `0.1%` |
-| **`bredflock` (Laws v4)** | **`0.6221 ± 0.0404` (`0.6218`)** | **`74.9%`** | **`0.2%`** |
+| `evolutionary-flock v1.0.0` (Laws v3) | `0.5344 ± 0.0582` (`0.5122`) | `66.7%` | `0.1%` |
+| **`evolutionary-flock` (Laws v4)** | **`0.6221 ± 0.0404` (`0.6218`)** | **`74.9%`** | **`0.2%`** |
 | `fresh` no-heredity shadow | `0.2421 ± 0.0017` (`0.2421`) | `34.8%` | `1.1%` |
 | Same-Genome Steady-State GA | `0.5393 ± 0.0517` (`0.5387`) | `66.6%` | `0.2%` |
 | `(1+1)-ES` | `0.1297 ± 0.0565` (`0.1469`) | `20.9%` | `1.1%` |
@@ -96,4 +96,4 @@ Target: `u*(x, y, z) = 0.18 + 0.34*x + 0.38*I(y > 0.55 & z < 0.45) - 0.30*I(x > 
 
 1. **De-novo conjunctive clauses now evolve from `always`-only seeds:** Homologous inter-clause crossover + cis-regulatory clause budding reduced Task A consulted regret from `0.1407` (`0%` corner accuracy) to **`0.0457` (median `0.0387`, `87.6%` corner accuracy)** — overturning the `v1.0.0` stagnation documented in Experiment 002 Part 1.
 2. **Endogenous local economy beats centralized tournaments on the same genome across all five domains:** Laws v4 beats the same-genome steady-state tournament GA on Task A (`0.0457` vs `0.1256`), Task B (`DR 0.4030` vs `0.4405`, `AR 0.5326` vs `0.6263`), 3D control (`0.3216` vs `0.3667`), sympatric ecology (`0.9565` vs `0.7392`), and 4D×4D agentic routing (`0.6221` vs `0.5393`).
-3. **Where tabular bandits win vs where compositional evolution wins:** On 2D non-stationary tabular tracking (`Task B`, `25 × 11 = 275` cells), `SW-Thompson` still achieves lower overall dynamic regret (`0.3109` vs `0.4030`), though `bredflock` recovers slightly faster in the first 2,000 trials post-switch (`0.5326` vs `0.5512`). Once context × action dimensionality rises to `4D × 4D` (`20,736` coarse bandit arms with delayed async feedback), tabular Thompson sampling collapses (`0.2625` utility, `36.8%` pass rate) while `bredflock` composes compact multi-clause policies (`0.6221` utility, `74.9%` pass rate).
+3. **Where tabular bandits win vs where compositional evolution wins:** On 2D non-stationary tabular tracking (`Task B`, `25 × 11 = 275` cells), `SW-Thompson` still achieves lower overall dynamic regret (`0.3109` vs `0.4030`), though `evolutionary-flock` recovers slightly faster in the first 2,000 trials post-switch (`0.5326` vs `0.5512`). Once context × action dimensionality rises to `4D × 4D` (`20,736` coarse bandit arms with delayed async feedback), tabular Thompson sampling collapses (`0.2625` utility, `36.8%` pass rate) while `evolutionary-flock` composes compact multi-clause policies (`0.6221` utility, `74.9%` pass rate).

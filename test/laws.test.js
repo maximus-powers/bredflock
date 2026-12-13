@@ -991,7 +991,7 @@ test("options: every option is checked, and an unknown one is refused", () => {
     { ...ok, appeal: "nose" }, { ...ok, purse: -1 }, { ...ok, rich: 0 }, { ...ok, ttl: 0 }, { ...ok, seed: 1.5 },
     { ...ok, meet: 1 }, { ...ok, tariff: { act: 1 } }, { ...ok, reward: { total: "x" } }, { ...ok, took: 1 },
   ]
-  for (const o of bad) assert.throws(() => flock(o), /bredflock/, JSON.stringify(o))
+  for (const o of bad) assert.throws(() => flock(o), /evolutionary-flock/, JSON.stringify(o))
 })
 
 test("options: a sense left out of meet reads 0, and meet must return two sets of senses", () => {
@@ -1123,7 +1123,7 @@ test("wall: the core loads nothing but its own modules: no measures, no dependen
   }
   const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"))
   assert.equal(pkg.dependencies, undefined)
-  assert.equal(pkg.name, "bredflock")
+  assert.equal(pkg.name, "evolutionary-flock")
   void readdir
 })
 
@@ -1316,7 +1316,7 @@ test("saving: a saved place that holds a cell not among the saved cells is refus
   answer(pop, { place: 1 })
   const s = JSON.parse(JSON.stringify(pop.toJSON()))
   s.held = [[12345, 1]]
-  assert.throws(() => flock.from(s, { acts: T, flow: 0 }), /bredflock: saved place/)
+  assert.throws(() => flock.from(s, { acts: T, flow: 0 }), /evolutionary-flock: saved place/)
 })
 
 test("pop.cell(id) gives a handle to any living cell in flight, and null for one that is not", () => {

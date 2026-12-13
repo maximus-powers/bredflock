@@ -1,6 +1,6 @@
-# `bredflock` — Agent Integration Guide
+# `evolutionary-flock` — Agent Integration Guide
 
-> **Package:** `bredflock` (v0.1.0, `Laws v4`, zero-dependency ESM, Node `>= 18` & browsers)  
+> **Package:** `evolutionary-flock` (v0.1.0, `Laws v4`, zero-dependency ESM, Node `>= 18` & browsers)  
 > **Repository:** https://github.com/maximus-powers/bredflock  
 > **Specification:** `SPEC.md` | **Laws:** `docs/axioms.md` | **API Reference:** `docs/interface.md`
 
@@ -23,7 +23,7 @@ A zero-dependency, complexity-theory-grounded evolutionary population engine wit
 ## Minimal Integration
 
 ```js
-import { flock } from "bredflock"
+import { flock } from "evolutionary-flock"
 
 const pop = flock({
   senses: { complexity: [0, 1], ambiguity: [0, 1], budgetPressure: [0, 1] },
@@ -59,7 +59,7 @@ const diag = pop.inspect()
 - **Smooth zero-clamped Hill `if` ramps (`RAMP = 0.06`):** Zero leak outside active thresholds, exact `1` inside, and non-zero local boundary gradient so Gaussian weight slips smoothly tune thresholds.
 - **Scale-invariant cooperative metabolic uptake & niche crowding:** Lifetime EMA assimilation (`0.70/0.30`), Hill cooperativity (`w^2`), MacArthur-Levins niche-crowding normalization (`1 / sqrt(crowd)`), and mean-imputed unweighed newborns make `reward` invariant across 6+ orders of magnitude while preventing competitive exclusion in a single shared `place`.
 - **Assortative parlor lek & full-span sowing:** Default `sow(n)` explores the full `[base - span, base + span]` action range, and default `unlike` pairs compatible non-copy specialists in a local `PARLOR = 20` lek.
-- **Persistence & neutral-shadow measures:** `pop.toJSON()` / `flock.from(saved, options)` restore bit-for-bit deterministically; `bredflock/measures` attaches zero-side-effect Price decomposition.
+- **Persistence & neutral-shadow measures:** `pop.toJSON()` / `flock.from(saved, options)` restore bit-for-bit deterministically; `evolutionary-flock/measures` attaches zero-side-effect Price decomposition.
 
 ## Guardrails (Do Not Violate)
 

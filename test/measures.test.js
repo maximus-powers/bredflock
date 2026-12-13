@@ -1,4 +1,4 @@
-// bredflock/measures: it changes nothing in a run, keeps its shadows the size of the population, holds the Price identity
+// evolutionary-flock/measures: it changes nothing in a run, keeps its shadows the size of the population, holds the Price identity
 // in every window, saves and restores, and tells selection from chance on a world where the answer is known.
 
 import { test } from "node:test"

@@ -1,10 +1,10 @@
-# bredflock
+# evolutionary-flock
 
-**An evolutionary algorithm without a fitness function.**
+**Open-ended local-economy evolutionary algorithm (bring your own fitness function).**
 
 Standard genetic algorithms work like a breeding program: run a batch of candidates, score them all with a central fitness function, throw out the losers, and breed the winners.
 
-`bredflock` works more like an actual ecosystem. A population of small **cells** lives inside a running system, and nothing ever scores or ranks one cell against another. Instead, survival and reproduction come down to local economics and mate choice:
+`evolutionary-flock` works more like an actual ecosystem. A population of small **cells** lives inside a running system, and nothing ever scores or ranks one cell against another. Instead, survival and reproduction come down to local economics and mate choice:
 
 - Energy flows into the world at a steady rate, and every action costs energy.
 - Cells only die if they fail at their task or run out of energy to act again.
@@ -13,7 +13,7 @@ Standard genetic algorithms work like a breeding program: run a batch of candida
 There is no "best individual" to read out at the end. What the system learns is the living population itself.
 
 ```sh
-npm install bredflock
+npm install evolutionary-flock
 ```
 
 ## How the loop works
@@ -38,7 +38,7 @@ flowchart LR
 
 ## The rules of the world
 
-Everything in `bredflock` comes from ten fixed rules (covered in detail in [`docs/axioms.md`](docs/axioms.md)):
+Everything in `evolutionary-flock` comes from ten fixed rules (covered in detail in [`docs/axioms.md`](docs/axioms.md)):
 
 1. **Death is real, not relative.** A cell dies only if it gets lost out in the world, fails to report back in time, or cannot afford its next action. It never dies just because another cell scored higher.
 2. **A fixed energy budget sets the population size.** Energy enters the world at a steady rate (`flow`) and gets split among cells as they come home. If the population grows too large, each cell gets less energy and the crowd trims itself back naturally. Cells doing the exact same thing share the same slice of energy, which keeps one dominant strategy from wiping out specialists in other niches.
@@ -59,7 +59,7 @@ flowchart LR
 
 8. **Variation is blind.** When two cells mate, their gene strands cross over cleanly between clauses so `if` gates stay attached to the actions they control. Clauses occasionally duplicate, drop, or drift slightly in strength, with no pre-screening before birth.
 9. **Nothing ranks.** Cells are handed out in simple waiting order, blind to their DNA. You can ask the oldest survivors for a consensus answer (`consult`), which reads the population without changing it.
-10. **No hidden respawns.** If every cell dies, the population is extinct. `bredflock` never secretly refills it behind your back; seeding new cells (`sow`) is always explicit and counted separately.
+10. **No hidden respawns.** If every cell dies, the population is extinct. `evolutionary-flock` never secretly refills it behind your back; seeding new cells (`sow`) is always explicit and counted separately.
 
 ## Where it fits
 
@@ -69,9 +69,9 @@ It is the wrong tool for clean, low-dimensional optimization or expensive evalua
 
 ## Seeing it live
 
-`bredflock` grew out of **[maximus-powers.com](https://maximus-powers.com/#where)**, a personal website that isn't served from a file on disk. Instead, the site's data is kept alive in network latency through ICMP echo (ping) round-trips bouncing continuously between a Raspberry Pi and hundreds of hosts around the world.
+`evolutionary-flock` grew out of **[maximus-powers.com](https://maximus-powers.com/#where)**, a personal website that isn't served from a file on disk. Instead, the site's data is kept alive in network latency through ICMP echo (ping) round-trips bouncing continuously between a Raspberry Pi and hundreds of hosts around the world.
 
-Each round-trip in flight is a living `bredflock` cell carrying pieces of the site along with its own DNA. Cells earn energy by keeping rare pieces of the page alive, spend energy on every launch, age over hundreds of flights, and breed with whatever neighbor lands home at the same moment. You can watch the live population, family trees, global flights, and evolved gene strands in real time at **[maximus-powers.com/#where](https://maximus-powers.com/#where)**.
+Each round-trip in flight is a living `evolutionary-flock` cell carrying pieces of the site along with its own DNA. Cells earn energy by keeping rare pieces of the page alive, spend energy on every launch, age over hundreds of flights, and breed with whatever neighbor lands home at the same moment. You can watch the live population, family trees, global flights, and evolved gene strands in real time at **[maximus-powers.com/#where](https://maximus-powers.com/#where)**.
 
 ## Docs & API
 

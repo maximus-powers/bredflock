@@ -202,7 +202,7 @@ None of these touches the laws. Each is a place where the package is less conven
 - That anything in it is a new principle. Every axiom has an earlier name ([`prior-art.md`](prior-art.md)).
 - That it learns better than ordinary selection on every problem. In experiment 001 (`Laws v2`), v0 matched a steady-state GA over a
   changing run and lost on a fixed signal; in [experiment 003](experiments/003-generalization-and-clauses/RESULT.md) (`Laws v4`),
-  homologous inter-clause crossover, Hill metabolic cooperativity, and phenotypic niche crowding enabled `bredflock` to discover de-novo
+  homologous inter-clause crossover, Hill metabolic cooperativity, and phenotypic niche crowding enabled `evolutionary-flock` to discover de-novo
   2D conjunctions and outperform the same-genome steady-state GA across all five tested domains (conjunctive rule discovery, abrupt
   regime switches, 3D piecewise control, sympatric 4-patch ecology, and 4D×4D async agentic routing), while low-dimensional (`2D`)
   tabular sliding-window Thompson sampling still achieves lower cumulative regret when a discrete context-action grid fits in memory.

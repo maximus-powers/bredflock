@@ -3,7 +3,7 @@
 // Cells decide where to forage (or act on niche context), carry a heritable mark (0..1), and mate assortatively by
 // markAlike. When one niche shifts its target mid-run, its subpopulation adapts without wiping out the other niches.
 import { fileURLToPath } from "node:url"
-import { flock } from "bredflock"
+import { flock } from "evolutionary-flock"
 
 export function run({ seed = 1, steps = 25_000 } = {}) {
   let s = seed

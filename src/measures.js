@@ -1,4 +1,4 @@
-// bredflock/measures: the measures of docs/measures.md, a separate entry the core does not load. It reads a population only
+// evolutionary-flock/measures: the measures of docs/measures.md, a separate entry the core does not load. It reads a population only
 // through documented calls (pop.on, pop.cells(), pop.view(), pop.census(), and the record in pop.toJSON()), draws only from
 // a seeded source of its own, and changes nothing, so a run is the same whether or not it is measured.
 //
