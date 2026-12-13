@@ -1,181 +1,84 @@
-# `@maximuspowers/bredflock`
+# bredflock
 
-**Evolution without a fitness function.**
+**An evolutionary algorithm without a fitness function.**
 
-Most evolutionary algorithms work from the outside in: run a generation of candidates, score every individual with a global objective function, rank them, discard the losers, and breed the top performers.
+Standard genetic algorithms work like a breeding program: run a batch of candidates, score them all with a central fitness function, throw out the losers, and breed the winners.
 
-`bredflock` works from the inside out, like a living ecology. A population of small **cells** lives inside your running system. Nothing ranks, compares, or selects a "best" cell. Instead:
+`bredflock` works more like an actual ecosystem. A population of small **cells** lives inside a running system, and nothing ever scores or ranks one cell against another. Instead, survival and reproduction come down to local economics and mate choice:
 
-- **Energy flows into the world at a fixed rate**, and every action costs energy.
-- **Cells die only when the world kills them or they run out of energy**—never because another cell scored higher.
-- **Children are born locally** when two surviving neighbors meet, mutually consent to mate, and both invest their own saved energy.
+- Energy flows into the world at a steady rate, and every action costs energy.
+- Cells only die if they fail at their task or run out of energy to act again.
+- New cells are born only when two surviving neighbors meet, both agree to mate, and both can afford to split the cost of a child.
 
-What the system learns is not a single static parameter vector—it is **the living population itself**.
-
-Zero dependencies. No build step. Pure ES modules for Node 18+ and modern browsers.
+There is no "best individual" to read out at the end. What the system learns is the living population itself.
 
 ```sh
 npm install @maximuspowers/bredflock
 ```
 
----
+## How the loop works
 
-## How It Works
-
-Your system (**the host**) owns time, tasks, and the outside world. `bredflock` seals the population's internal ecology behind a narrow boundary: you hand cells observations, let them act asynchronously, and report back—in any order—whether each cell made it home or was lost.
+Your program owns the outside world. You hand a cell some inputs (its **senses**), read what it decides to do (its **acts**), and send it out to do real work. Whenever that work finishes, in whatever order responses come back, you report whether the cell made it back or was lost.
 
 ```mermaid
 flowchart LR
-  subgraph Host["Your System (The Host World)"]
-    Ask["1. pop.ask()"] --> Act["2. cell.act(senses)"]
-    Act --> Trial["3. Async work in real world"]
-  end
-
-  subgraph Flock["bredflock (Sealed Ecology)"]
-    Pool["Living Cell Pool"] --> Ask
-    Earn["Earn share of energy flow"] --> Meet["Meet neighbor in local parlor"]
-    Meet --> Consent{"Both consent & afford child?"}
-    Consent -- "Yes" --> Birth["Crossover + mutation -> Child"]
-    Consent -- "No" --> Fare["Pay next act tariff"]
-    Birth -- "New child" --> Pool
-    Birth -- "Parent continues" --> Fare
-    Fare -- "Can pay" --> Stay["Remain alive in parlor"]
-    Fare -- "Empty" --> Starve["Starved (dies)"]
-    Stay --> Pool
-    Lost["Lost in world (dies)"]
-  end
-
-  Trial -- "cell.home({ reward, place })" --> Earn
-  Trial -- "cell.lost() or TTL timeout" --> Lost
+  Pool["Living cells"] --> Out["1. Cell reads senses & acts"]
+  Out --> World["2. Sent out into your system"]
+  World -- "Failed / timed out" --> Dead["Dies"]
+  World -- "Made it back" --> Earn["3. Earns share of energy"]
+  Earn --> Meet["4. Meets a surviving neighbor"]
+  Meet --> Mate{"Both agree & can afford a kid?"}
+  Mate -- "Yes" --> Kid["New child joins pool"]
+  Mate -- "No" --> Pay["5. Pays energy for next trip"]
+  Kid -- "Child enters" --> Pool
+  Mate -- "Yes (parent continues)" --> Pay
+  Pay -- "Has enough" --> Pool
+  Pay -- "Out of energy" --> Dead
 ```
 
-### The Host–Population Boundary
+## The rules of the world
 
-| Your System Defines (Host World) | `bredflock` Enforces (Sealed Laws) |
-|---|---|
-| **Senses** — normalized (`0..1`) observations a cell can read | **Dispatch** — `ask()` always hands out the cell waiting longest, blind to genes |
-| **Acts** — continuous outputs (`base`, `span`, bounds) a cell produces | **Metabolism** — energy accounting, crowding normalization, and starvation |
-| **Energy Flow & Tariffs** — resource inflow (`flow`) and action/birth costs | **Mating** — local neighbor encounters and mutual mate consent |
-| **Outcomes** — whether an in-flight cell returned (`home`) or died (`lost`) | **Heredity** — clause-preserving crossover, structural budding, and weight slip |
+Everything in `bredflock` comes from ten fixed rules (covered in detail in [`docs/axioms.md`](docs/axioms.md)):
 
----
-
-## The Evolutionary Model (Ten Fixed Laws)
-
-Everything inside `bredflock` emerges from ten fixed laws organized around four core mechanisms. No central controller overrides them.
-
-### 1. Metabolism & Natural Carrying Capacity
-Instead of a fixed population size or tournament culling, population size and specialist diversity self-regulate through a closed energy economy:
-
-1. **Minimal-criterion & energy death *(Law 1)*:** A cell dies only when lost in the world (`cell.lost()`), unanswered within its time-to-live (`ttl`), or unable to pay for its next act (`starved`). Nothing ever kills a cell by rank, age cap, or replacement.
-2. **Finite resource flow *(Law 2)*:** Energy enters only through `flow` (globally or per `place` niche) and is paid out as cells return home. Reward weights assimilate over a cell's lifetime and normalize against phenotypically similar neighbors (niche crowding), making the economy invariant to reward scale while allowing distinct niche specialists to coexist without one wiping out the rest.
-3. **Every act costs *(Law 3)*:** At each return, a cell pays the tariff for its next act out of its saved energy. If it cannot pay, it starves.
-
-### 2. Composable Rule Genomes
-Rather than optimizing a fixed array of floats, each cell carries an ordered, variable-length strand (up to 64 genes) of simple condition-action rules that compose into nonlinear logic:
+1. **Death is real, not relative.** A cell dies only if it gets lost out in the world, fails to report back in time, or cannot afford its next action. It never dies just because another cell scored higher.
+2. **A fixed energy budget sets the population size.** Energy enters the world at a steady rate (`flow`) and gets split among cells as they come home. If the population grows too large, each cell gets less energy and the crowd trims itself back naturally. Cells doing the exact same thing share the same slice of energy, which keeps one dominant strategy from wiping out specialists in other niches.
+3. **Every action has a price.** Before a cell can go back out, it pays for its next trip from its saved energy.
+4. **Mating is local.** There is no global breeding pool. Each location (`place`) holds a small group of recent survivors, and a returning cell only meets a neighbor right there.
+5. **Both mates have to say yes.** Each cell judges a prospective mate using its own genes and decides how picky to be. If either one refuses, nothing happens.
+6. **Both parents pay for the child.** Having offspring costs energy. Both parents have to afford their share (while keeping enough to fund their own next trip), and what they pay becomes the child's starting energy.
+7. **Genes are small stackable rules.** Instead of a fixed array of numbers, a cell's DNA is a variable-length list of simple rules: *"when I sense X, push Y up (or down)."* Alongside whatever senses and actions your system defines, every cell can also sense its own age, energy reserves, and similarity to a mate, and tune how picky it is or how fast its kids mutate. Special `if` genes act as gates on the rules after them, so cells can chain conditions together into richer behavior over time.
 
 ```mermaid
 flowchart LR
-  In["Senses (0..1)"] --> G1["always -> act A (+w)"]
-  G1 --> IF1["if sense X >= threshold"]
-  IF1 -- "AND" --> IF2["if sense Y <= threshold"]
-  IF2 -- "gates clause" --> G2["sense Z -> act B (-w)"]
-  G2 --> IF3["if rich >= threshold"]
-  IF3 -- "new clause" --> G3["kin -> choosy (+w)"]
-  G3 --> Out["Sum around base -> Acts"]
+  G1["always: base behavior"] --> IF1["if low on energy"]
+  IF1 -- "AND" --> IF2["if mate looks unfamiliar"]
+  IF2 -- "gates next rule" --> G2["be pickier about mating"]
+  G2 --> IF3["if environment looks risky"]
+  IF3 -- "new clause" --> G3["act more conservatively"]
 ```
 
-4. **Sequential sentences & `if` clauses *(Law 7)*:**
-   - **Action genes** read *"when **sense** is high, push **act** up or down by **weight**."* Active contributions sum around each act's `base` value.
-   - **Conditional `if` genes** output no action of their own—they gate the genes that follow them using smooth threshold ramps. Consecutive `if` genes combine via logical **AND**; an `if` gene after an action gene opens a new independent clause.
-   - **Built-in self & social awareness:** Alongside the senses and acts you declare, every cell automatically perceives its own state and prospective mates, and evolves its own reproductive behavior:
+8. **Variation is blind.** When two cells mate, their gene strands cross over cleanly between clauses so `if` gates stay attached to the actions they control. Clauses occasionally duplicate, drop, or drift slightly in strength, with no pre-screening before birth.
+9. **Nothing ranks.** Cells are handed out in simple waiting order, blind to their DNA. You can ask the oldest survivors for a consensus answer (`consult`), which reads the population without changing it.
+10. **No hidden respawns.** If every cell dies, the population is extinct. `bredflock` never secretly refills it behind your back; seeding new cells (`sow`) is always explicit and counted separately.
 
-     | Built-in Senses | Meaning | Built-in Acts | Meaning |
-     |---|---|---|---|
-     | `always` | Constant baseline (`1`) | `choosy` | How picky the cell is when judging a mate (`0..6`) |
-     | `age` | Lifetime survival maturity | `mut` | How much offspring gene weights slip (`2^mut`) |
-     | `rich` | Saved energy relative to wealth scale | `mark` | Evolvable phenotypic tag (`0..1`) for assortative recognition |
-     | `kin` | Genetic similarity to a prospective mate | `if` | Conditional threshold gate on subsequent genes |
-     | `markAlike` / `unlike` | Tag similarity / non-clone phenotypic compatibility | | |
+## Where it fits
 
-### 3. Local Encounters, Mutual Consent & Inheritance
-Reproduction is completely decentralized—driven by who meets whom, whether both agree, and whether both can pay:
+This model is built for messy, asynchronous, ongoing systems where trials are cheap, results arrive out of order (or vanish), conditions shift over time, and keeping a diverse mix of strategies alive matters more than converging on a single static point.
 
-```mermaid
-flowchart TD
-  A["Returning Cell A"] --> Consent["Mutual Consent: each agrees with p = appeal ^ choosy"]
-  B["Local Parlor Neighbor B"] --> Consent
-  Consent -- "Either refuses" --> NoMate["No birth (energy untouched)"]
-  Consent -- "Both agree" --> Afford{"Can both pay child tariff (+ A's next act)?"}
-  Afford -- "No" --> Poor["No birth (insufficient energy)"]
-  Afford -- "Yes" --> Cross["Inter-clause crossover (keeps [if..., act] modules intact)"]
-  Cross --> Vary["Clause budding / pruning + Gaussian slip scaled by parents' mut"]
-  Vary --> Child["New Child Cell (funded by parents' invested energy)"]
-```
+It is the wrong tool for clean, low-dimensional optimization or expensive evaluations where Bayesian optimization, CMA-ES, or standard contextual bandits can solve the problem directly in fewer steps, and it should never run safety-critical decisions where a single bad mutation causes real harm.
 
-5. **Local parlor encounters *(Law 4)*:** Each `place` maintains a bounded local parlor of recent survivors. Returning cells encounter an energetically ready neighbor in that same `place`—there is no global mating pool.
-6. **Mutual consent *(Law 5)*:** Both meeting cells independently evaluate `appeal ^ choosy` using their own meeting senses and genes. A child is attempted only if **both** agree.
-7. **Biparental investment *(Law 6)*:** Both parents pay their share of the child's tariff out of their own reserves (and the returning parent must still retain enough to fund its own next act). Their payment becomes the child's starting energy.
-8. **Blind, clause-preserving variation *(Law 8)*:** Recombination cuts only *between* `[if..., act]` clauses so multi-condition rules segregate intact rather than being sliced apart. Unequal crossover occasionally buds new conditional clauses or prunes unneeded ones, genes occasionally mutate in kind, and weights slip blindly—with zero pre-birth screening.
+## Seeing it live
 
-### 4. Population Integrity
-9. **No ranking *(Law 9)*:** No internal step ever ranks cells or crowns a "best" individual. `pop.consult(senses)` offers a strictly read-only, vitality-weighted consensus over the eldest living cells without feeding back into survival.
-10. **Host as explicit seed bank *(Law 10)*:** Only `pop.sow()` creates cells from nothing. `bredflock` never silently refills an extinct population behind your back, and every sowing is logged separately from births.
+`bredflock` grew out of **[maximus-powers.com](https://maximus-powers.com/#where)**, a personal website that isn't served from a file on disk. Instead, the site's data is kept alive in network latency through ICMP echo (ping) round-trips bouncing continuously between a Raspberry Pi and hundreds of hosts around the world.
 
----
+Each round-trip in flight is a living `bredflock` cell carrying pieces of the site along with its own DNA. Cells earn energy by keeping rare pieces of the page alive, spend energy on every launch, age over hundreds of flights, and breed with whatever neighbor lands home at the same moment. You can watch the live population, family trees, global flights, and evolved gene strands in real time at **[maximus-powers.com/#where](https://maximus-powers.com/#where)**.
 
-## Interface at a Glance
+## Docs & API
 
-```js
-import { flock } from "@maximuspowers/bredflock"
+Zero dependencies, pure ES modules (Node 18+ and browsers).
 
-const pop = flock({
-  senses: ["signal"],
-  acts: { response: { base: 0.5, span: 0.5, min: 0, max: 1 } },
-  flow: 20,
-})
-
-pop.sow(32)
-
-const cell = pop.ask()
-const { response } = cell.act({ signal: 0.8 })
-cell.home({ reward: 1 }) // or cell.lost()
-
-console.log(pop.consult({ signal: 0.8 }), response)
-```
-
-- **Create & seed:** `flock(options)` configures `senses`, `acts`, `flow` (scalar or `{ [place]: amount }`), and optional world hooks (`meet`, `birth`, `tariff`, `reward`); `pop.sow(n)` seeds initial cells.
-- **Drive asynchronously:** `pop.ask()` checks out a cell; `cell.act(senses)` reads its response; `cell.home({ reward?, place? })` or `cell.lost()` resolves the trial whenever it finishes.
-- **Observe & measure:** `pop.consult(senses)` reads consensus output; `pop.census()`, `pop.inspect()`, and `pop.on(event, fn)` expose live diagnostics; `@maximuspowers/bredflock/measures` attaches zero-side-effect neutral-shadow Price selection analysis.
-- **Save & restore:** `pop.toJSON()` and `flock.from(saved, options)` serialize and restore living cells, in-flight handles, flows, and PRNG state deterministically.
-
----
-
-## Where It Fits (and Where It Doesn't)
-
-- **Built for:** Online, asynchronous, noisy, or shifting environments where trials are cheap, outcomes return out of order or drop completely, multiple niches coexist, or maintaining a living ecology of conditional rules matters more than converging to a single point.
-- **Not built for:** Low-dimensional static optimization with expensive evaluations (use CMA-ES, Bayesian optimization, or contextual bandits instead), or safety-critical / adversarial settings where a single bad exploratory act is unacceptable.
-
----
-
-## Seeing It Live
-
-`bredflock` was extracted from **[maximus-powers.com](https://maximus-powers.com/#where)**—a website stored not on disk, but in flight inside ICMP echo (ping) round-trips bouncing continuously between a Raspberry Pi and hundreds of hosts around the world.
-
-Each echo in flight is a living `bredflock` cell carrying pieces of the site's compressed bytes alongside its own gene strand. Cells earn energy from keeping scarce pieces of the page aloft, pay energy for every launch, age over hundreds of round-trips, and breed with neighbors during the brief window when two cells land home together—competing against an erasure-code baseline under a tightening bandwidth squeeze.
-
-You can watch the live population, family lineages, global flights, resource-squeeze curves, and the prefix tree of every gene strand the cells have evolved at **[maximus-powers.com/#where](https://maximus-powers.com/#where)**.
-
----
-
-## Documentation
-
-- [`SPEC.md`](SPEC.md) — Formal Laws v4 specification, constants, and determinism guarantees
-- [`docs/axioms.md`](docs/axioms.md) — The ten laws in full, with literature citations across established, adapted, and novel ledgers
-- [`docs/interface.md`](docs/interface.md) — Complete API contract, world hooks, events, and refusal rules
-- [`docs/measures.md`](docs/measures.md) — Neutral-shadow statistical instrumentation (`@maximuspowers/bredflock/measures`)
-- [`docs/limits.md`](docs/limits.md) & [`docs/README.md`](docs/README.md) — Boundary trade-offs, prior art, and reproducible experiments
-
-## License
+- **API & integration:** [`docs/interface.md`](docs/interface.md) and [`AGENT.md`](AGENT.md)
+- **Formal spec:** [`SPEC.md`](SPEC.md)
+- **Theory, citations & experiments:** [`docs/README.md`](docs/README.md), [`docs/axioms.md`](docs/axioms.md), and [`docs/limits.md`](docs/limits.md)
 
 [MIT](LICENSE) © 2026 Maximus Powers

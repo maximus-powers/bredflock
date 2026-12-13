@@ -1,6 +1,6 @@
 {
   "name": "@maximuspowers/bredflock",
-  "version": "1.2.0",
+  "version": "0.1.0",
   "description": "Evolution without a fitness function: a zero-dependency population engine driven by resource flows, mutual consent, evolvable marks, and composable rule strands.",
   "author": "Maximus Powers",
   "license": "MIT",
@@ -40,5 +40,8 @@
   },
   "scripts": {
     "test": "node --test"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

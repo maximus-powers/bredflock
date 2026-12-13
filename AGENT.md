@@ -1,6 +1,6 @@
 # `@maximuspowers/bredflock` — Agent Integration Guide
 
-> **Package:** `@maximuspowers/bredflock` (v1.2.0, `Laws v4`, zero-dependency ESM, Node `>= 18` & browsers)  
+> **Package:** `@maximuspowers/bredflock` (v0.1.0, `Laws v4`, zero-dependency ESM, Node `>= 18` & browsers)  
 > **Repository:** https://github.com/maximus-powers/bredflock  
 > **Specification:** `SPEC.md` | **Laws:** `docs/axioms.md` | **API Reference:** `docs/interface.md`
 
