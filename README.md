@@ -1,113 +1,180 @@
 # `@maximuspowers/bredflock`
 
-Evolution without a fitness function. A population of small cells lives inside your running system: you ask for a cell, it acts on what you let it sense, and later — in any order — you answer that it came home (with a weight and a place, if you like) or that it was lost. Who lives, who meets, who breeds, and what a child inherits follow from ten fixed laws of finite resource flow, act tariffs, local encounter, mutual consent, ordered clause strands, and blind variation. Nothing ranks one cell against another.
+**Evolution without a fitness function.**
 
-Zero dependencies. No build step. Runs as ES modules on Node 18+ and modern browsers.
+Most evolutionary algorithms work from the outside in: run a generation of candidates, score every individual with a global objective function, rank them, discard the losers, and breed the top performers.
 
-## Install
+`bredflock` works from the inside out, like a living ecology. A population of small **cells** lives inside your running system. Nothing ranks, compares, or selects a "best" cell. Instead:
+
+- **Energy flows into the world at a fixed rate**, and every action costs energy.
+- **Cells die only when the world kills them or they run out of energy**—never because another cell scored higher.
+- **Children are born locally** when two surviving neighbors meet, mutually consent to mate, and both invest their own saved energy.
+
+What the system learns is not a single static parameter vector—it is **the living population itself**.
+
+Zero dependencies. No build step. Pure ES modules for Node 18+ and modern browsers.
 
 ```sh
 npm install @maximuspowers/bredflock
 ```
 
-In a browser, import `src/index.js` directly (or bundle `@maximuspowers/bredflock`).
+---
 
-## What it is for — and what it is not
+## How It Works
 
-`bredflock` is built for **online, noisy, asynchronous, multi-niche worlds** where trials are cheap, outcomes arrive out of order or vanish, and you want a living population of strategies rather than a single static optimum:
+Your system (**the host**) owns time, tasks, and the outside world. `bredflock` seals the population's internal ecology behind a narrow boundary: you hand cells observations, let them act asynchronously, and report back—in any order—whether each cell made it home or was lost.
 
-- **Asynchronous agentic harnesses & multi-dimensional policies:** Under Laws v4 (`LAWS.laws = 4`), scale-invariant cooperative Hill uptake (`w^2 / sqrt(crowd)`) with lifetime EMA assimilation (`0.70/0.30`) and vitality-weighted `pop.consult` adapts online across concurrent variable-latency workers and mid-run distribution shifts without tabular curse-of-dimensionality explosion ([Experiment 003](docs/experiments/003-generalization-and-clauses/RESULT.md)).
-- **De-novo composable `if`-clauses & homologous Mendelian crossover:** Consecutive `if` genes compose by logical AND using zero-clamped smooth Hill threshold ramps (`RAMP = 0.06`, exact `0` outside, exact `1` inside, local gradient across boundaries), while homologous inter-clause crossover (`UNEVEN = 0.16` cis-regulatory clause budding/deletion) transmits coadapted `[if..., act]` modules intact at 50% Mendelian rate — discovering de-novo 2D conjunctions from `always`-only seeds where Laws v3 (`v1.0.0`) and gene-wise steady-state GAs stalled at `0%` corner accuracy.
-- **Sympatric & allopatric multi-niche ecological coverage:** Out of the box in a single shared `place` and scalar `flow`, MacArthur-Levins phenotypic crowding normalization (`1 / sqrt(crowd)`), full-span default sowing (`-1..1`), and assortative `PARLOR = 20` lek encounters sustain coexisting specialist lineages and re-colonize shifting patches without external immigrants; hosts with known spatial niches can also pass per-place resource flows (`flow: { north: 18, east: 18, south: 18, west: 18 }`, [Experiment 002](docs/experiments/002-clauses-and-niches/RESULT.md)).
+```mermaid
+flowchart LR
+  subgraph Host["Your System (The Host World)"]
+    Ask["1. pop.ask()"] --> Act["2. cell.act(senses)"]
+    Act --> Trial["3. Async work in real world"]
+  end
 
-**What it is not:** It is not a low-dimensional tabular bandit or Hessian optimizer. On low-dimensional (`1D–2D`) scalar problems where trials are costly and a discrete context grid fits in memory, use CMA-ES, Optuna, or a sliding-window contextual bandit (Thompson sampling / LinUCB). Never use it where a single bad act is safety-critical or adversarial. See [`docs/limits.md`](docs/limits.md) for the full case.
+  subgraph Flock["bredflock (Sealed Ecology)"]
+    Pool["Living Cell Pool"] --> Ask
+    Earn["Earn share of energy flow"] --> Meet["Meet neighbor in local parlor"]
+    Meet --> Consent{"Both consent & afford child?"}
+    Consent -- "Yes" --> Birth["Crossover + mutation -> Child"]
+    Consent -- "No" --> Fare["Pay next act tariff"]
+    Birth -- "New child" --> Pool
+    Birth -- "Parent continues" --> Fare
+    Fare -- "Can pay" --> Stay["Remain alive in parlor"]
+    Fare -- "Empty" --> Starve["Starved (dies)"]
+    Stay --> Pool
+    Lost["Lost in world (dies)"]
+  end
 
-## The smallest host
+  Trial -- "cell.home({ reward, place })" --> Earn
+  Trial -- "cell.lost() or TTL timeout" --> Lost
+```
 
-A world where the right heat is `0.3`. A cell that misses by more than `0.25` is lost; the rest come home weighted by how close they came.
+### The Host–Population Boundary
+
+| Your System Defines (Host World) | `bredflock` Enforces (Sealed Laws) |
+|---|---|
+| **Senses** — normalized (`0..1`) observations a cell can read | **Dispatch** — `ask()` always hands out the cell waiting longest, blind to genes |
+| **Acts** — continuous outputs (`base`, `span`, bounds) a cell produces | **Metabolism** — energy accounting, crowding normalization, and starvation |
+| **Energy Flow & Tariffs** — resource inflow (`flow`) and action/birth costs | **Mating** — local neighbor encounters and mutual mate consent |
+| **Outcomes** — whether an in-flight cell returned (`home`) or died (`lost`) | **Heredity** — clause-preserving crossover, structural budding, and weight slip |
+
+---
+
+## The Evolutionary Model (Ten Fixed Laws)
+
+Everything inside `bredflock` emerges from ten fixed laws organized around four core mechanisms. No central controller overrides them.
+
+### 1. Metabolism & Natural Carrying Capacity
+Instead of a fixed population size or tournament culling, population size and specialist diversity self-regulate through a closed energy economy:
+
+1. **Minimal-criterion & energy death *(Law 1)*:** A cell dies only when lost in the world (`cell.lost()`), unanswered within its time-to-live (`ttl`), or unable to pay for its next act (`starved`). Nothing ever kills a cell by rank, age cap, or replacement.
+2. **Finite resource flow *(Law 2)*:** Energy enters only through `flow` (globally or per `place` niche) and is paid out as cells return home. Reward weights assimilate over a cell's lifetime and normalize against phenotypically similar neighbors (niche crowding), making the economy invariant to reward scale while allowing distinct niche specialists to coexist without one wiping out the rest.
+3. **Every act costs *(Law 3)*:** At each return, a cell pays the tariff for its next act out of its saved energy. If it cannot pay, it starves.
+
+### 2. Composable Rule Genomes
+Rather than optimizing a fixed array of floats, each cell carries an ordered, variable-length strand (up to 64 genes) of simple condition-action rules that compose into nonlinear logic:
+
+```mermaid
+flowchart LR
+  In["Senses (0..1)"] --> G1["always -> act A (+w)"]
+  G1 --> IF1["if sense X >= threshold"]
+  IF1 -- "AND" --> IF2["if sense Y <= threshold"]
+  IF2 -- "gates clause" --> G2["sense Z -> act B (-w)"]
+  G2 --> IF3["if rich >= threshold"]
+  IF3 -- "new clause" --> G3["kin -> choosy (+w)"]
+  G3 --> Out["Sum around base -> Acts"]
+```
+
+4. **Sequential sentences & `if` clauses *(Law 7)*:**
+   - **Action genes** read *"when **sense** is high, push **act** up or down by **weight**."* Active contributions sum around each act's `base` value.
+   - **Conditional `if` genes** output no action of their own—they gate the genes that follow them using smooth threshold ramps. Consecutive `if` genes combine via logical **AND**; an `if` gene after an action gene opens a new independent clause.
+   - **Built-in self & social awareness:** Alongside the senses and acts you declare, every cell automatically perceives its own state and prospective mates, and evolves its own reproductive behavior:
+
+     | Built-in Senses | Meaning | Built-in Acts | Meaning |
+     |---|---|---|---|
+     | `always` | Constant baseline (`1`) | `choosy` | How picky the cell is when judging a mate (`0..6`) |
+     | `age` | Lifetime survival maturity | `mut` | How much offspring gene weights slip (`2^mut`) |
+     | `rich` | Saved energy relative to wealth scale | `mark` | Evolvable phenotypic tag (`0..1`) for assortative recognition |
+     | `kin` | Genetic similarity to a prospective mate | `if` | Conditional threshold gate on subsequent genes |
+     | `markAlike` / `unlike` | Tag similarity / non-clone phenotypic compatibility | | |
+
+### 3. Local Encounters, Mutual Consent & Inheritance
+Reproduction is completely decentralized—driven by who meets whom, whether both agree, and whether both can pay:
+
+```mermaid
+flowchart TD
+  A["Returning Cell A"] --> Consent["Mutual Consent: each agrees with p = appeal ^ choosy"]
+  B["Local Parlor Neighbor B"] --> Consent
+  Consent -- "Either refuses" --> NoMate["No birth (energy untouched)"]
+  Consent -- "Both agree" --> Afford{"Can both pay child tariff (+ A's next act)?"}
+  Afford -- "No" --> Poor["No birth (insufficient energy)"]
+  Afford -- "Yes" --> Cross["Inter-clause crossover (keeps [if..., act] modules intact)"]
+  Cross --> Vary["Clause budding / pruning + Gaussian slip scaled by parents' mut"]
+  Vary --> Child["New Child Cell (funded by parents' invested energy)"]
+```
+
+5. **Local parlor encounters *(Law 4)*:** Each `place` maintains a bounded local parlor of recent survivors. Returning cells encounter an energetically ready neighbor in that same `place`—there is no global mating pool.
+6. **Mutual consent *(Law 5)*:** Both meeting cells independently evaluate `appeal ^ choosy` using their own meeting senses and genes. A child is attempted only if **both** agree.
+7. **Biparental investment *(Law 6)*:** Both parents pay their share of the child's tariff out of their own reserves (and the returning parent must still retain enough to fund its own next act). Their payment becomes the child's starting energy.
+8. **Blind, clause-preserving variation *(Law 8)*:** Recombination cuts only *between* `[if..., act]` clauses so multi-condition rules segregate intact rather than being sliced apart. Unequal crossover occasionally buds new conditional clauses or prunes unneeded ones, genes occasionally mutate in kind, and weights slip blindly—with zero pre-birth screening.
+
+### 4. Population Integrity
+9. **No ranking *(Law 9)*:** No internal step ever ranks cells or crowns a "best" individual. `pop.consult(senses)` offers a strictly read-only, vitality-weighted consensus over the eldest living cells without feeding back into survival.
+10. **Host as explicit seed bank *(Law 10)*:** Only `pop.sow()` creates cells from nothing. `bredflock` never silently refills an extinct population behind your back, and every sowing is logged separately from births.
+
+---
+
+## Interface at a Glance
 
 ```js
 import { flock } from "@maximuspowers/bredflock"
 
-const options = {
-  acts: { heat: { base: 0.5, span: 0.5, min: 0, max: 1 } },   // base value, and how far one full gene moves it
-  flow: 20,                                                   // energy shared among cells as they answer
-  seed: 1,
-}
-const pop = flock(options)
-pop.sow(32)                                                   // cells from nothing, counted
+const pop = flock({
+  senses: ["signal"],
+  acts: { response: { base: 0.5, span: 0.5, min: 0, max: 1 } },
+  flow: 20,
+})
 
-for (let t = 0; t < 50_000; t++) {
-  const cell = pop.ask() ?? (pop.sow(32), pop.ask())          // after an extinction, sowing again is your call
-  const miss = Math.abs(cell.act().heat - 0.3)
-  if (miss > 0.25) cell.lost()                                // the world took it
-  else cell.home({ reward: 1 - miss })                        // it came home, with a weight
-}
-console.log(pop.consult(), pop.size, pop.census().births)
+pop.sow(32)
+
+const cell = pop.ask()
+const { response } = cell.act({ signal: 0.8 })
+cell.home({ reward: 1 }) // or cell.lost()
+
+console.log(pop.consult({ signal: 0.8 }), response)
 ```
 
-With seed `1` under Laws v4, the population settles cleanly at `heat ≈ 0.30` from a full-span initial sowing, invariant to whether rewards are scaled in `[0, 0.001]` or `[0, 1000]`.
+- **Create & seed:** `flock(options)` configures `senses`, `acts`, `flow` (scalar or `{ [place]: amount }`), and optional world hooks (`meet`, `birth`, `tariff`, `reward`); `pop.sow(n)` seeds initial cells.
+- **Drive asynchronously:** `pop.ask()` checks out a cell; `cell.act(senses)` reads its response; `cell.home({ reward?, place? })` or `cell.lost()` resolves the trial whenever it finishes.
+- **Observe & measure:** `pop.consult(senses)` reads consensus output; `pop.census()`, `pop.inspect()`, and `pop.on(event, fn)` expose live diagnostics; `@maximuspowers/bredflock/measures` attaches zero-side-effect neutral-shadow Price selection analysis.
+- **Save & restore:** `pop.toJSON()` and `flock.from(saved, options)` serialize and restore living cells, in-flight handles, flows, and PRNG state deterministically.
 
-## The interface
+---
 
-Full reference and every refusal rule: [`docs/interface.md`](docs/interface.md) | Formal spec: [`SPEC.md`](SPEC.md) | Agent guide: [`AGENT.md`](AGENT.md).
+## Where It Fits (and Where It Doesn't)
 
-| | |
-|---|---|
-| **Declare** in `flock(options)` | `acts` (`{ base, span, min?, max?, slip? }`) and `flow` (scalar `>= 0` or per-place `{ [place]: amount, default?: amount }`). Optional: `senses` (array of `0..1` names or `{ name: [lo, hi] }`), `purse` (income cap), `rich` (half-scale for built-in `rich`), `appeal` (`"unlike"`, `"markAlike"`, or any declared sense), `ttl`, `test` (one of five controls), `seed`. |
-| **Optional hooks** | `meet(a, b)` (senses each mate reads of the other), `birth({ a, b, child })` (child payload), `tariff.act(cell)` (default `1 + genes / 512`), `tariff.child({ a, b, child })` (default `3 * act(child)`, split half each; `Infinity` forbids), `reward.weight(cell)`, `reward.total()`. Hooks are synchronous; a throwing hook rolls back the call cleanly. |
-| **Drive the cells** | `pop.ask({ ttl? })` hands out the cell waiting longest (or `null`). `cell.act(senses)` returns host acts. `cell.home({ reward?, place? })` or `cell.lost()` answers in any order. `pop.sow(n, { genes?, energy?, payload? })` injects cells on the record. Change energy via `pop.flow = x` or `pop.setFlow(place, x)`. |
-| **Read state** | `pop.view(id)`, `pop.cells()`, `pop.consult(senses, { eldest?, place? })`, `pop.size`, `pop.answers`, `pop.flow`, `pop.getFlow(place?)`, `pop.census()`, `pop.inspect({ place?, topStrands? })`, and `pop.on(event, fn)`. |
-| **Sealed by design** | Which cell answers `ask()`, who meets whom, mate consent, child genes, cell energy, and the ten laws and their constants. |
+- **Built for:** Online, asynchronous, noisy, or shifting environments where trials are cheap, outcomes return out of order or drop completely, multiple niches coexist, or maintaining a living ecology of conditional rules matters more than converging to a single point.
+- **Not built for:** Low-dimensional static optimization with expensive evaluations (use CMA-ES, Bayesian optimization, or contextual bandits instead), or safety-critical / adversarial settings where a single bad exploratory act is unacceptable.
 
-Every cell carries built-in senses (`always`, `age`, `rich`, `kin`, `markAlike`, plus `unlike` under default appeal) and built-in acts (`choosy`, `mut`, `if`, `mark`). Strands cross via homologous inter-clause single-point crossover (preserving `[if..., act]` building blocks at 50% Mendelian transmission), with cis-regulatory clause budding/deletion (`0.16`), context-valid kind mutation (`0.025`), rare baseline dispersal (`0.03`), and evolvable Gaussian slip (`mut`).
+---
 
-## Watching a run & neutral-shadow measures
+## Seeing It Live
 
-Events arrive after the call that emitted them (`act`, `meet`, `birth`, `poor`, `death`, `sown`, `flow`, `extinct`), and a throwing listener never disrupts the population. Continuing from the sample above:
+`bredflock` was extracted from **[maximus-powers.com](https://maximus-powers.com/#where)**—a website stored not on disk, but in flight inside ICMP echo (ping) round-trips bouncing continuously between a Raspberry Pi and hundreds of hosts around the world.
 
-```js
-const deaths = {}
-const off = pop.on("death", ({ cause }) => { deaths[cause] = (deaths[cause] ?? 0) + 1 })
-for (let t = 0; t < 1_000; t++) pop.ask()?.home()
-off()
-const { living, births, lost, starved, sowings } = pop.census()
-const { mating, acts, clauses, ecology } = pop.inspect()
-console.log(deaths, { living, births, lost, starved, sowings, niches: ecology.effectiveNiches, gated: clauses.gatedShare, agreed: mating.agreementRate, heatSd: acts.host.heat.rest.sd })
-```
+Each echo in flight is a living `bredflock` cell carrying pieces of the site's compressed bytes alongside its own gene strand. Cells earn energy from keeping scarce pieces of the page aloft, pay energy for every launch, age over hundreds of round-trips, and breed with neighbors during the brief window when two cells land home together—competing against an erasure-code baseline under a tightening bandwidth squeeze.
 
-Statistical measures comparing a run against neutral shadows (Price selection/transmission decomposition, evolutionary activity, takeover, MODES novelty/ecology/complexity) live in a separate entry point, `@maximuspowers/bredflock/measures`, which observes only public events and changes nothing in the population ([`docs/measures.md`](docs/measures.md)):
+You can watch the live population, family lineages, global flights, resource-squeeze curves, and the prefix tree of every gene strand the cells have evolved at **[maximus-powers.com/#where](https://maximus-powers.com/#where)**.
 
-```js
-import { measures } from "@maximuspowers/bredflock/measures"
-const m = measures(pop, { traits: { heat: "heat" } })         // attach before continuing; zero side effects
-for (let t = 0; t < 2_000; t++) pop.ask()?.home({ reward: 1 }); console.log(m.close().traits.heat.selection)
-```
+---
 
-## Saving and restoring
+## Documentation
 
-A saved population is pure JSON. `flock.from(saved, options)` restores living cells, in-flight handles (`again.cell(id)`), held places, scalar or per-place flows, counts, and PRNG state bit-for-bit deterministically — refusing any mismatch in laws, test build, vocabulary, `nicheFlow` mode, `purse`, or `rich` (one history, one algorithm). Use strings or numbers as `place` keys if you serialize.
-
-```js
-const text = JSON.stringify(pop.toJSON())                     // store it anywhere
-const again = flock.from(JSON.parse(text), options)           // identical cells, clock, flows and PRNG state
-again.ask().home()
-```
-
-## Example hosts
-
-Run any example directly with `node examples/uses/<file>`:
-
-- [`a-request-policy.js`](examples/uses/a-request-policy.js): per-call timeout and retries across two backends with hangs, outages, and a flow regulator.
-- [`b-late-verdicts.js`](examples/uses/b-late-verdicts.js): detectors whose flags are confirmed or refuted hundreds of events later via payloads.
-- [`c-grid-creatures.js`](examples/uses/c-grid-creatures.js): open-ended creatures on a grid with food, hazards, and tile-local encounters.
-- [`d-slow-judge.js`](examples/uses/d-slow-judge.js): prompts as payloads, a slow noisy judge, a named appeal, and acts read at birth.
-- [`e-two-islands.js`](examples/uses/e-two-islands.js): two populations saving, crashing, restoring, and restarting on schema evolution.
-- [`g-niche-speciation.js`](examples/uses/g-niche-speciation.js): four shifting ecological niches with per-place resource flows and `markAlike` assortative mating.
-
-## Theory & lineage
-
-`bredflock` began as the evolutionary engine behind a web page kept alive in network delay-line memory (ICMP pings in flight across the internet), extracted with all domain-specific rules moved cleanly into the host world. Start at [`docs/README.md`](docs/README.md); the ten laws and literature ledger live in [`docs/axioms.md`](docs/axioms.md), and the full experiment results in [`docs/experiments/001-against-ordinary-methods/RESULT.md`](docs/experiments/001-against-ordinary-methods/RESULT.md), [`docs/experiments/002-clauses-and-niches/RESULT.md`](docs/experiments/002-clauses-and-niches/RESULT.md), and [`docs/experiments/003-generalization-and-clauses/RESULT.md`](docs/experiments/003-generalization-and-clauses/RESULT.md).
+- [`SPEC.md`](SPEC.md) — Formal Laws v4 specification, constants, and determinism guarantees
+- [`docs/axioms.md`](docs/axioms.md) — The ten laws in full, with literature citations across established, adapted, and novel ledgers
+- [`docs/interface.md`](docs/interface.md) — Complete API contract, world hooks, events, and refusal rules
+- [`docs/measures.md`](docs/measures.md) — Neutral-shadow statistical instrumentation (`@maximuspowers/bredflock/measures`)
+- [`docs/limits.md`](docs/limits.md) & [`docs/README.md`](docs/README.md) — Boundary trade-offs, prior art, and reproducible experiments
 
 ## License
 
